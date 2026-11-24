@@ -300,8 +300,19 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views > .user-control
 #camera-views > .user-controls button,
 #camera-views .camera-view .control-bar,
 #camera-views .camera-view .control-bar button,
+#camera-views .camera-view .control-bar input,
+#camera-views .camera-view .control-bar range-picker,
+#camera-views .camera-view .bottom,
 #camera-views .camera-view .bottom .user-controls,
-#camera-views .camera-view .bottom .user-controls button {
+#camera-views .camera-view .bottom .user-controls button,
+#camera-views .camera-view .bottom input,
+#camera-views .camera-view .bottom range-picker,
+#camera-views .camera-view .volume-bar,
+#camera-views .camera-view .volume-bar *,
+#camera-views .camera-view .user-volume,
+#camera-views .camera-view .av-volume,
+#camera-views .camera-view input[type="range"],
+#camera-views .camera-view range-picker {
     pointer-events: all !important;
 }
 
@@ -457,10 +468,12 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .b
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
+    overflow: visible !important;
 }
 
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .player-name {
     min-height: 0 !important;
+    min-width: 0 !important;
     flex: 1 1 auto !important;
     display: flex !important;
     align-items: center !important;
@@ -477,16 +490,47 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .p
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
+    pointer-events: none !important;
 }
 
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .user-controls {
     color: #2b221b !important;
+    flex: 0 0 auto !important;
+    position: relative !important;
+    z-index: 25 !important;
 }
 
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .user-controls button {
     color: #2b221b !important;
     background: rgba(68, 48, 24, 0.12) !important;
     border-color: rgba(68, 48, 24, 0.25) !important;
+}
+
+/* Garantizar que el control de volumen de otros usuarios sea SIEMPRE visible y editable en Modo Grande */
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .volume-bar,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .user-volume,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .av-volume,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view input[type="range"],
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view range-picker {
+    z-index: 25 !important;
+    pointer-events: all !important;
+    cursor: pointer !important;
+    user-select: auto !important;
+    accent-color: #0284c7;
+}
+
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .volume-bar,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .user-volume,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom input[type="range"],
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom range-picker {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    min-width: 74px !important;
+    max-width: 120px !important;
+}
+
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:focus-within {
+    z-index: 6 !important;
 }
 
 /* ==========================================================================
