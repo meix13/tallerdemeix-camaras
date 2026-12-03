@@ -35,14 +35,13 @@ function getUserTilt(userId) {
 
 function setMainCamerasHidden(hidden) {
   hideMainCameras = Boolean(hidden);
-  const el = document.getElementById("camera-views");
-  if (!el) return;
-  if (hideMainCameras) {
-    el.dataset.tdmPrevDisplay = el.style.display || "";
-    el.style.display = "none";
-  } else {
-    el.style.display = el.dataset.tdmPrevDisplay || "";
-    delete el.dataset.tdmPrevDisplay;
+  document.body.classList.toggle("tdm-ext-cams-hidden", hideMainCameras);
+  if (popoutWin && !popoutWin.closed) {
+    const btnHide = popoutWin.document.getElementById("btn-hide-main");
+    if (btnHide) {
+      btnHide.classList.toggle("active", hideMainCameras);
+      btnHide.textContent = hideMainCameras ? "Mostrar en Foundry" : "Ocultar en Foundry";
+    }
   }
 }
 
@@ -403,9 +402,9 @@ function buildPopoutDocument(win) {
 
   const btnHide = doc.getElementById("btn-hide-main");
   btnHide.classList.toggle("active", hideMainCameras);
+  btnHide.textContent = hideMainCameras ? "Mostrar en Foundry" : "Ocultar en Foundry";
   btnHide.onclick = () => {
     setMainCamerasHidden(!hideMainCameras);
-    btnHide.classList.toggle("active", hideMainCameras);
   };
 
   doc.getElementById("btn-fullscreen").onclick = () => {
@@ -588,6 +587,8 @@ export function openExternalCamerasWindow() {
   }
 
   buildPopoutDocument(popoutWin);
+  // Al sacar las cámaras a ventana externa, ocultamos automáticamente la barra de Foundry para dar más espacio al tablero
+  setMainCamerasHidden(true);
   syncPopoutWindow();
 
   popoutWin.addEventListener("beforeunload", () => {

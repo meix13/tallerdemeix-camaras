@@ -9,6 +9,16 @@
     display: none !important;
 }
 
+/* 0b. OCULTAR BARRA DE CÁMARAS EN FOUNDRY CUANDO ESTÁN EN VENTANA EXTERNA (MÁS ESPACIO PARA EL TABLERO) */
+body.tdm-ext-cams-hidden:not(.do-cam-center-active) #camera-views,
+body.tdm-ext-cams-hidden:not(.do-cam-center-active) #do-cam-resize-handle {
+    display: none !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
 /* ==========================================================================
    1. REDIMENSIONADO Y SCROLL DE LA BARRA IZQUIERDA EN MODO NORMAL
    ========================================================================== */
