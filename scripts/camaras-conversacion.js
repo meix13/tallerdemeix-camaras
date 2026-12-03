@@ -1,5 +1,5 @@
 /**
- * Dorso Oscuro - Modo Conversación de Cámaras y Salas Privadas (Foundry VTT v12 / v13 / v14)
+ * El Taller de Meix - Cámaras, Salas Privadas y Ventana Externa (Foundry VTT v12 / v13 / v14)
  *
  * Permite al Máster:
  *  - Alternar las cámaras (#camera-views) entre su barra normal y el Centro de la pantalla
@@ -9,11 +9,12 @@
  *  - Crear Salas Privadas instantáneas (Máster + X jugadores) sin desconectar LiveKit,
  *    dejando que los jugadores que quedan fuera sigan viéndose y hablando entre ellos.
  *  - Redimensionar libremente el ancho de la barra izquierda de cámaras en Modo Normal.
+ *  - Sacar las cámaras a una Ventana Externa para arrastrarla a un segundo monitor.
  */
 
-const MODULE_ID = "dorso-oscuro-camaras";
+const MODULE_ID = "tallerdemeix-camaras";
 const SOCKET_NAME = `module.${MODULE_ID}`;
-const LOCAL_WIDTH_STORAGE_KEY = "dorso-oscuro-camaras.normalWidth";
+const LOCAL_WIDTH_STORAGE_KEY = "tallerdemeix-camaras.normalWidth";
 
 const DEFAULT_CONFIG = {
     active: false,                      // true = Cámaras en el centro (Modo Conversación) | false = Barra normal
@@ -1152,7 +1153,7 @@ function renderOrUpdateTopBar(conf, effectivePeek) {
    5. BARRA DEL MÁSTER (ACOPLADA EN V13/V14 O ARRASTRABLE LIBREMENTE)
    ========================================================================== */
 
-const GM_BAR_POS_STORAGE_KEY = "dorso-oscuro-camaras.gmBarPos";
+const GM_BAR_POS_STORAGE_KEY = "tallerdemeix-camaras.gmBarPos";
 let gmBarResizeListenerBound = false;
 
 function loadGmBarCustomPos() {
@@ -1971,7 +1972,7 @@ Hooks.once("init", () => {
     }
 
     // API pública para macros o integración con otros módulos
-    window.DorsoCamaras = {
+    window.TallerDeMeixCamaras = {
         openConfig: () => openGmModal(),
         openPrivateModal: () => openPrivateRoomModal(),
         activateCenter: (layout = null) => {
@@ -1989,6 +1990,7 @@ Hooks.once("init", () => {
         startPrivate: (userIds = [], bringToCenter = false) => startPrivateRoom(userIds, bringToCenter),
         endPrivate: () => endPrivateRoom()
     };
+    window.DorsoCamaras = window.TallerDeMeixCamaras;
 });
 
 Hooks.on("getSceneControlButtons", (controls) => {
