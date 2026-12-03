@@ -1,25 +1,24 @@
-# Dorso Oscuro - Modo Conversación de Cámaras (`dorso-oscuro-camaras`)
+# El Taller de Meix — Cámaras y Salas Privadas (`tallerdemeix-camaras`)
 
-Módulo para **Foundry VTT (v12 / v13 / v14)** que permite al Máster alternar en tiempo real las cámaras de vídeo y avatares (`#camera-views`) entre su **barra normal** y el **centro de la pantalla (Modo Conversación)**, crear **Salas Privadas instantáneas** con jugadores elegidos y redimensionar libremente la columna izquierda de cámaras.
+Módulo para **Foundry VTT (v12 / v13 / v14)** que amplía y transforma la experiencia de vídeo y cámaras de tu mesa: lleva las cámaras al **centro de la pantalla** con estética de fotografías **Polaroid envejecidas**, permite crear **Salas Privadas instantáneas**, redimensionar libremente la barra lateral y **sacar las cámaras a una Ventana Externa** para arrastrarlas a un segundo monitor.
 
-Totalmente compatible con **LiveKit (`avclient-livekit`)**, WebRTC nativo de Foundry y módulos de retratos/avatares.
+Diseñado para trabajar junto a **[El Taller de Meix — LiveKit A/V](https://tallerdemeix.com)** (`tallerdemeix-livekit`), aunque también es compatible con WebRTC nativo de Foundry.
 
 ## Características principales
 
-1. **Alternancia instantánea (Barra Normal ↔ Centro con Pantalla Completa por defecto):**
-   - El Máster puede enviar las cámaras de todos los jugadores al centro o devolverlas a su barra normal desde el botón flotante inferior, la barra de herramientas de escena, la barra superior o el atajo `Alt + C`.
-   - Al activarse, entra por defecto en **Pantalla Completa** plegando automáticamente el panel lateral derecho de Foundry (como si el usuario hubiera pulsado el botón de plegar), pero permitiendo desplegarlo encima en cualquier momento o cambiar al modo con hueco lateral fijo.
-2. **Escalado exacto sin recortes (Container Queries) y Scroll de seguridad:**
-   - Tanto en **Modo Cuadrícula** como en **Modo Destacar Orador (Spotlight)**, las cámaras calculan su tamaño real sobre el contenedor disponible (`cqw`/`cqh`) teniendo en cuenta la proporción (`4:3` o `16:9`) y si la barra derecha está abierta o cerrada, evitando que ninguna cámara quede cortada. Incluye además scroll vertical de respaldo.
-3. **Sistema de Salas Privadas instantáneas (Máster + X jugadores):**
-   - El Máster puede elegir a uno o varios jugadores y llevarlos a una **Sala Privada** con un clic (y finalizarla en cualquier momento para reunir a todos).
-   - **Sin cortes ni reconexiones de LiveKit:** El grupo del Privado (Máster + elegidos) solo se ve y escucha entre sí, mientras que los jugadores que quedan fuera permanecen en la **Sala Principal** pudiendo seguir viéndose y hablando entre ellos sin escuchar nada del privado.
-4. **Barra izquierda redimensionable en Modo Normal:**
-   - En el modo normal de Foundry, incluye un tirador lateral de arrastre en el borde derecho de las cámaras (y un control deslizante en ajustes) para ampliar o reducir libremente el tamaño de la columna de cámaras (`160px` a `580px`) con scroll vertical.
+1. **Modo Conversación al Centro (estética Polaroid):**
+   - El Máster alterna las cámaras de todos los jugadores entre la barra normal y el centro de la pantalla (con botón flotante, barra de herramientas de escena o atajo `Alt + C`).
+   - Entra en **Pantalla Completa** plegando el sidebar derecho (desplegable encima en cualquier momento) con escalado inteligente sin recortes (`4:3` o `16:9`).
+   - Dos distribuciones: **Cuadrícula** y **Destacar Orador** (manual hasta 2 protagonistas o automático por voz con retardos configurables).
+2. **Ventana Externa para 2º Monitor (para Máster y jugadores):**
+   - Cualquier participante puede abrir las cámaras en una ventana independiente con la **misma estética Polaroid**, arrastrarla a un segundo monitor y maximizarla sin reconectar ni duplicar ancho de banda.
+   - Permite **destacar localmente a 1 o 2 personas** (solo para ti, sin afectar al resto de la mesa), cambiar proporción `4:3 / 16:9`, poner Pantalla Completa y ocultar las cámaras en la ventana principal de Foundry.
+3. **Salas Privadas instantáneas (Máster + X jugadores):**
+   - Crea conversaciones privadas con un clic sin desconectar LiveKit: el grupo privado solo se ve y escucha entre sí mientras el resto sigue hablando con normalidad en la Sala Principal.
+4. **Barra lateral redimensionable en Modo Normal:**
+   - Tirador lateral de arrastre y ajuste deslizante (`160px` a `580px`) con scroll vertical suave.
 
-## Instalación en Foundry VTT
+## Instalación
 
-URL del Manifiesto:
-```text
-https://raw.githubusercontent.com/meix13/dorso-oscuro-camaras/main/module.json
-```
+Disponible para suscriptores en **[https://tallerdemeix.com](https://tallerdemeix.com)**.
+Copia tu URL personal de manifiesto desde tu panel de suscriptor y pégala en Foundry VTT → *Add-on Modules → Install Module → Manifest URL*.
