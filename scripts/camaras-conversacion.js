@@ -12,6 +12,8 @@
  *  - Sacar las cámaras a una Ventana Externa para arrastrarla a un segundo monitor.
  */
 
+import { t, loadLangOverride } from "./i18n.js";
+
 const MODULE_ID = "tallerdemeix-camaras";
 const SOCKET_NAME = `module.${MODULE_ID}`;
 const LOCAL_WIDTH_STORAGE_KEY = "tallerdemeix-camaras.normalWidth";
@@ -284,7 +286,7 @@ function ensureNormalSidebarResizeHandle() {
             ev.preventDefault();
             ev.stopPropagation();
             applyNormalSidebarWidth(250, true);
-            ui.notifications?.info("Ancho de barra de cámaras restablecido (250px).");
+            ui.notifications?.info(t("TDM_CAM.NotifyWidthReset"));
         });
     }
 
@@ -570,7 +572,7 @@ function ensureCameraContainerHelpers(conf) {
                     const additive = ev.ctrlKey || ev.shiftKey || ev.metaKey;
                     await selectSpotlightSpeaker(userId, additive);
                     const uName = game.users?.get(userId)?.name || "Jugador";
-                    ui.notifications?.info(`Orador destacado en grande: ${uName}`);
+                    ui.notifications?.info(t("TDM_CAM.NotifySpotlight", { name: uName }));
                 });
                 viewEl.appendChild(pinBtn);
             }
@@ -919,7 +921,7 @@ function renderOrUpdatePrivateBanner(conf) {
     const isGM = Boolean(game.user?.isGM);
     const amIInPrivate = isUserInPrivateRoom(game.user?.id, conf);
     const participantNames = getPrivateParticipantNames(conf);
-    const namesText = participantNames.length > 0 ? participantNames.join(", ") : "Solo Máster";
+    const namesText = participantNames.length > 0 ? participantNames.join(", ") : t("TDM_CAM.GMOnly");
 
     banner.className = amIInPrivate ? "is-in-private" : "is-in-main";
 
@@ -929,22 +931,19 @@ function renderOrUpdatePrivateBanner(conf) {
                 <span class="do-cam-priv-dot"></span>
                 <span class="do-cam-priv-badge">
                     <i class="fa-solid fa-user-lock"></i>
-                    SALA PRIVADA
+                    ${t("TDM_CAM.PrivBadge")}
                 </span>
-                <span class="do-cam-priv-info">
-                    Máster + <strong>${namesText}</strong>
-                    <small>(El resto sigue hablando en la Sala Principal)</small>
-                </span>
+                <span class="do-cam-priv-info">${t("TDM_CAM.PrivInfo", { names: namesText })}</span>
             </div>
             ${isGM ? `
             <div class="do-cam-priv-banner-actions">
-                <button type="button" class="do-cam-btn do-cam-btn-amber" id="do-cam-priv-edit-btn" title="Añadir o quitar jugadores de esta Sala Privada">
+                <button type="button" class="do-cam-btn do-cam-btn-amber" id="do-cam-priv-edit-btn" title="${t("TDM_CAM.PrivPlayersTitle")}">
                     <i class="fa-solid fa-user-plus"></i>
-                    <span>Jugadores</span>
+                    <span>${t("TDM_CAM.PrivPlayersBtn")}</span>
                 </button>
-                <button type="button" class="do-cam-btn do-cam-btn-danger" id="do-cam-priv-end-btn" title="Finalizar el privado y devolver a todos a la Sala Principal">
+                <button type="button" class="do-cam-btn do-cam-btn-danger" id="do-cam-priv-end-btn" title="${t("TDM_CAM.PrivEndTitle")}">
                     <i class="fa-solid fa-unlock"></i>
-                    <span>Finalizar Privado</span>
+                    <span>${t("TDM_CAM.PrivEndBtn")}</span>
                 </button>
             </div>
             ` : ""}
@@ -954,12 +953,9 @@ function renderOrUpdatePrivateBanner(conf) {
             <div class="do-cam-priv-banner-left">
                 <span class="do-cam-priv-badge is-main-room">
                     <i class="fa-solid fa-users"></i>
-                    SALA PRINCIPAL
+                    ${t("TDM_CAM.MainRoomBadge")}
                 </span>
-                <span class="do-cam-priv-info">
-                    El Máster está en privado con <strong>${namesText}</strong>.
-                    <small>Podéis seguir hablando entre vosotros.</small>
-                </span>
+                <span class="do-cam-priv-info">${t("TDM_CAM.MainRoomInfo", { names: namesText })}</span>
             </div>
         `;
     }
@@ -1010,7 +1006,7 @@ function renderOrUpdateTopBar(conf, effectivePeek) {
             const isSelected = !conf.spotlightAutoVoice && pinnedSet.has(uid);
             const shortName = u.character?.name || u.name;
             return `
-                <button type="button" class="do-cam-btn do-cam-speaker-pill ${isSelected ? "do-cam-btn-amber is-active" : ""}" data-speaker-uid="${uid}" title="Clic: Poner a ${u.name} como Orador en grande para todos | Ctrl+Clic: Poner a 2 personas a la vez">
+                <button type="button" class="do-cam-btn do-cam-speaker-pill ${isSelected ? "do-cam-btn-amber is-active" : ""}" data-speaker-uid="${uid}" title="${t("TDM_CAM.SpeakerPillTitle", { name: u.name })}">
                     <i class="fa-solid ${u.isGM ? "fa-crown" : "fa-user"}"></i>
                     <span>${shortName}</span>
                 </button>
@@ -1019,20 +1015,20 @@ function renderOrUpdateTopBar(conf, effectivePeek) {
 
         gmSpeakerPillsHtml = `
             <span class="do-cam-sep"></span>
-            <div class="do-cam-speaker-bar" title="Elige quién se ve en grande en el Modo Orador">
-                <span class="do-cam-speaker-label"><i class="fa-solid fa-star"></i> En grande:</span>
+            <div class="do-cam-speaker-bar" title="${t("TDM_CAM.SpeakerBarTitle")}">
+                <span class="do-cam-speaker-label"><i class="fa-solid fa-star"></i> ${t("TDM_CAM.SpeakerLabel")}</span>
                 ${userButtons}
-                <button type="button" class="do-cam-btn ${conf.spotlightAutoVoice ? "is-active" : ""}" id="do-cam-top-autovoice-btn" title="${conf.spotlightAutoVoice ? "Modo Voz Automático activo (con retardo). Pulsa para volver a elección manual del Máster" : "Activar cambio automático por voz (con retardo anti-saltos)"}">
+                <button type="button" class="do-cam-btn ${conf.spotlightAutoVoice ? "is-active" : ""}" id="do-cam-top-autovoice-btn" title="${conf.spotlightAutoVoice ? t("TDM_CAM.AutoVoiceOnTitle") : t("TDM_CAM.AutoVoiceOffTitle")}">
                     <i class="fa-solid fa-microphone-lines"></i>
-                    <span>Auto Voz</span>
+                    <span>${t("TDM_CAM.AutoVoice")}</span>
                 </button>
             </div>
         `;
     }
 
     const modeBadgeText = effectivePeek
-        ? "VIENDO ESCENA"
-        : (conf.layout === "spotlight" ? "CONVERSACIÓN · ORADOR" : "CONVERSACIÓN");
+        ? t("TDM_CAM.BadgePeeking")
+        : (conf.layout === "spotlight" ? t("TDM_CAM.BadgeSpotlight") : t("TDM_CAM.BadgeConversation"));
 
     topbar.innerHTML = `
         <div class="do-cam-topbar-left">
@@ -1045,30 +1041,30 @@ function renderOrUpdateTopBar(conf, effectivePeek) {
 
         <div class="do-cam-topbar-actions">
             ${canPeek ? `
-            <button type="button" class="do-cam-btn" id="do-cam-peek-btn" title="${effectivePeek ? "Volver a poner las cámaras en grande en el centro" : "Pasar las cámaras a la barra normal temporalmente para ver la escena"}">
+            <button type="button" class="do-cam-btn" id="do-cam-peek-btn" title="${effectivePeek ? t("TDM_CAM.PeekBackTitle") : t("TDM_CAM.PeekSceneTitle")}">
                 <i class="fa-solid ${effectivePeek ? "fa-users-viewfinder" : "fa-map"}"></i>
-                <span>${effectivePeek ? "Volver a Cámaras" : "Ver Escena"}</span>
+                <span>${effectivePeek ? t("TDM_CAM.PeekBack") : t("TDM_CAM.PeekScene")}</span>
             </button>
             ` : ""}
 
             ${!effectivePeek ? `
-            <button type="button" class="do-cam-btn ${localFullscreen ? "is-active" : ""}" id="do-cam-fs-btn" title="${localFullscreen ? "Salir de Pantalla Completa y dejar espacio fijo a la barra derecha" : "Pantalla Completa (pliega la barra derecha, aunque puedes desplegarla encima)"}">
+            <button type="button" class="do-cam-btn ${localFullscreen ? "is-active" : ""}" id="do-cam-fs-btn" title="${localFullscreen ? t("TDM_CAM.FullscreenOnTitle") : t("TDM_CAM.FullscreenOffTitle")}">
                 <i class="fa-solid ${localFullscreen ? "fa-compress" : "fa-expand"}"></i>
-                <span>${localFullscreen ? "Pantalla Completa" : "Con Barra Derecha"}</span>
+                <span>${localFullscreen ? t("TDM_CAM.FullscreenOn") : t("TDM_CAM.FullscreenOff")}</span>
             </button>
             ` : ""}
 
             ${isGM ? `
             <span class="do-cam-sep"></span>
 
-            <button type="button" class="do-cam-btn ${conf.layout === "grid" ? "is-active" : ""}" id="do-cam-top-grid-btn" title="Modo Cuadrícula: Todas las cámaras del mismo tamaño">
+            <button type="button" class="do-cam-btn ${conf.layout === "grid" ? "is-active" : ""}" id="do-cam-top-grid-btn" title="${t("TDM_CAM.GridTitle")}">
                 <i class="fa-solid fa-table-cells-large"></i>
-                <span>Cuadrícula</span>
+                <span>${t("TDM_CAM.Grid")}</span>
             </button>
 
-            <button type="button" class="do-cam-btn ${conf.layout === "spotlight" ? "is-active" : ""}" id="do-cam-top-spot-btn" title="Modo Destacar Orador: El Máster elige quién se ve en grande arriba">
+            <button type="button" class="do-cam-btn ${conf.layout === "spotlight" ? "is-active" : ""}" id="do-cam-top-spot-btn" title="${t("TDM_CAM.SpotlightTitle")}">
                 <i class="fa-solid fa-person-rays"></i>
-                <span>Orador</span>
+                <span>${t("TDM_CAM.Spotlight")}</span>
             </button>
 
             ${gmSpeakerPillsHtml}
@@ -1144,7 +1140,7 @@ function renderOrUpdateTopBar(conf, effectivePeek) {
 
         topbar.querySelector("#do-cam-top-off-btn")?.addEventListener("click", async () => {
             await updateConfig({ active: false });
-            ui.notifications?.info("Cámaras devueltas a la barra normal para todos.");
+            ui.notifications?.info(t("TDM_CAM.NotifyReturned"));
         });
     }
 }
@@ -1286,7 +1282,7 @@ function bindGmBarDrag(bar) {
         ev.stopPropagation();
         clearGmBarCustomPos();
         positionGmBar(bar, getCameraViewsElement(), getConfig());
-        ui.notifications?.info("Barra de cámaras devuelta a su posición acoplada.");
+        ui.notifications?.info(t("TDM_CAM.NotifyBarDocked"));
     });
 
     handle.addEventListener("pointerdown", (ev) => {
@@ -1342,23 +1338,23 @@ function renderOrUpdateGmBar(conf) {
     setClass(bar, "is-center-active", conf.active);
 
     bar.innerHTML = `
-        <span class="do-cam-gm-drag-handle" title="Arrastra para mover la barra a cualquier lugar (doble clic para devolverla a su sitio)">
+        <span class="do-cam-gm-drag-handle" title="${t("TDM_CAM.BarDragTitle")}">
             <i class="fa-solid fa-grip-vertical"></i>
         </span>
-        <button type="button" class="do-cam-btn do-cam-gm-bar-main ${conf.active ? "do-cam-btn-success" : ""}" id="do-cam-bar-toggle" title="${conf.active ? "Devolver cámaras a la barra normal (Alt+C)" : "Activar Modo Conversación en el centro para todos (Alt+C)"}">
+        <button type="button" class="do-cam-btn do-cam-gm-bar-main ${conf.active ? "do-cam-btn-success" : ""}" id="do-cam-bar-toggle" title="${conf.active ? t("TDM_CAM.BarToggleOnTitle") : t("TDM_CAM.BarToggleOffTitle")}">
             <i class="fa-solid ${conf.active ? "fa-users-viewfinder" : "fa-video"}"></i>
-            <span>${conf.active ? "Centro" : "Al Centro"}</span>
+            <span>${conf.active ? t("TDM_CAM.BarCenterOn") : t("TDM_CAM.BarCenterOff")}</span>
         </button>
-        <button type="button" class="do-cam-btn do-cam-gm-bar-priv ${conf.privateActive ? "do-cam-btn-amber is-active" : ""}" id="do-cam-bar-priv" title="${conf.privateActive ? "Sala Privada activa (clic para gestionar o finalizar)" : "Abrir Sala Privada con jugadores elegidos"}">
+        <button type="button" class="do-cam-btn do-cam-gm-bar-priv ${conf.privateActive ? "do-cam-btn-amber is-active" : ""}" id="do-cam-bar-priv" title="${conf.privateActive ? t("TDM_CAM.BarPrivOnTitle") : t("TDM_CAM.BarPrivOffTitle")}">
             <i class="fa-solid ${conf.privateActive ? "fa-user-lock" : "fa-lock"}"></i>
-            <span>${conf.privateActive ? `Privado (${conf.privateUserIds.length})` : "Privado"}</span>
+            <span>${conf.privateActive ? t("TDM_CAM.BarPrivOn", { count: conf.privateUserIds.length }) : t("TDM_CAM.BarPrivOff")}</span>
         </button>
         ${conf.privateActive ? `
-        <button type="button" class="do-cam-btn do-cam-btn-danger do-cam-gm-bar-endpriv" id="do-cam-bar-end-priv" title="Finalizar Sala Privada y reunir a todos inmediatamente">
+        <button type="button" class="do-cam-btn do-cam-btn-danger do-cam-gm-bar-endpriv" id="do-cam-bar-end-priv" title="${t("TDM_CAM.BarEndPrivTitle")}">
             <i class="fa-solid fa-unlock"></i>
         </button>
         ` : ""}
-        <button type="button" class="do-cam-btn do-cam-gm-bar-cfg" id="do-cam-bar-settings" title="Configurar Modo Conversación, Orador y Tamaño de Barra">
+        <button type="button" class="do-cam-btn do-cam-gm-bar-cfg" id="do-cam-bar-settings" title="${t("TDM_CAM.BarSettingsTitle")}">
             <i class="fa-solid fa-sliders"></i>
         </button>
     `;
@@ -1381,9 +1377,7 @@ function renderOrUpdateGmBar(conf) {
         const nextActive = !cur.active;
         await updateConfig({ active: nextActive }, nextActive);
         ui.notifications?.info(
-            nextActive
-                ? "Modo Conversación ACTIVADO: Cámaras en el centro (Pantalla Completa)."
-                : "Modo Conversación DESACTIVADO: Cámaras en la barra normal."
+            nextActive ? t("TDM_CAM.NotifyCenterOn") : t("TDM_CAM.NotifyCenterOff")
         );
     });
 
@@ -1424,8 +1418,8 @@ async function startPrivateRoom(userIds, alsoBringToCenter = false) {
     const names = getPrivateParticipantNames({ privateUserIds: cleanIds });
     ui.notifications?.info(
         names.length
-            ? `🔒 Sala Privada activa con: ${names.join(", ")}. El resto sigue en la Sala Principal.`
-            : "🔒 Sala Privada activa (solo Máster). Los jugadores siguen en la Sala Principal."
+            ? t("TDM_CAM.NotifyPrivOn", { names: names.join(", ") })
+            : t("TDM_CAM.NotifyPrivGMOnly")
     );
 }
 
@@ -1435,7 +1429,7 @@ async function endPrivateRoom() {
         privateActive: false,
         privateUserIds: []
     });
-    ui.notifications?.info("🔓 Sala Privada finalizada: Todos los jugadores han vuelto a la Sala Principal.");
+    ui.notifications?.info(t("TDM_CAM.NotifyPrivEnd"));
 }
 
 function openPrivateRoomModal() {
@@ -1470,7 +1464,7 @@ function renderPrivateModalContent(backdrop, conf) {
     const selectedSet = new Set(conf.privateUserIds || []);
 
     const playersHtml = players.length === 0
-        ? `<div class="do-cam-empty-msg">No hay jugadores creados en el mundo.</div>`
+        ? `<div class="do-cam-empty-msg">${t("TDM_CAM.NoPlayers")}</div>`
         : players.map(u => {
             const isSelected = selectedSet.has(u.id);
             const charName = u.character?.name || "";
@@ -1485,7 +1479,7 @@ function renderPrivateModalContent(backdrop, conf) {
                             <strong>${u.name}</strong>
                         </div>
                         <div class="do-cam-priv-user-sub">
-                            ${charName ? `PJ: ${charName}` : (u.active ? "Conectado" : "Desconectado")}
+                            ${charName ? `${charName}` : (u.active ? t("TDM_CAM.Online") : t("TDM_CAM.Offline"))}
                         </div>
                     </div>
                     <div class="do-cam-priv-check-icon">
@@ -1500,11 +1494,11 @@ function renderPrivateModalContent(backdrop, conf) {
             <div class="do-cam-gm-header">
                 <div class="do-cam-gm-title">
                     <i class="fa-solid fa-user-lock"></i>
-                    <span>SALA PRIVADA DE LIVEKIT / CÁMARAS</span>
+                    <span>${t("TDM_CAM.PrivModalTitle")}</span>
                 </div>
                 <button type="button" class="do-cam-btn" id="do-cam-priv-modal-close">
                     <i class="fa-solid fa-xmark"></i>
-                    <span>Cerrar</span>
+                    <span>${t("TDM_CAM.Close")}</span>
                 </button>
             </div>
 
@@ -1512,18 +1506,18 @@ function renderPrivateModalContent(backdrop, conf) {
                 <div class="do-cam-gm-card" style="border-color: ${conf.privateActive ? "#f59e0b" : "#334155"};">
                     <div class="do-cam-gm-row">
                         <div class="do-cam-gm-row-text">
-                            <strong>${conf.privateActive ? "🔒 Sala Privada EN CURSO" : "🔓 Todos en la Sala Principal"}</strong>
-                            <span>Los jugadores seleccionados hablarán y se verán solo contigo. Los que queden fuera seguirán viéndose y hablando entre ellos sin oír el privado.</span>
+                            <strong>${conf.privateActive ? t("TDM_CAM.PrivModalActive") : t("TDM_CAM.PrivModalIdle")}</strong>
+                            <span>${t("TDM_CAM.PrivModalDesc")}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="do-cam-gm-card">
                     <div class="do-cam-gm-card-title">
-                        <span><i class="fa-solid fa-users"></i> ELIGE QUÉ JUGADORES VIENEN CONTIGO AL PRIVADO</span>
+                        <span><i class="fa-solid fa-users"></i> ${t("TDM_CAM.PrivModalPickTitle")}</span>
                         <div style="display:flex; gap:6px;">
-                            <button type="button" class="do-cam-btn" id="do-cam-priv-sel-online" title="Seleccionar todos los conectados">Conectados</button>
-                            <button type="button" class="do-cam-btn" id="do-cam-priv-sel-none" title="Desmarcar todos">Ninguno</button>
+                            <button type="button" class="do-cam-btn" id="do-cam-priv-sel-online">${t("TDM_CAM.Online")}</button>
+                            <button type="button" class="do-cam-btn" id="do-cam-priv-sel-none">${t("TDM_CAM.None")}</button>
                         </div>
                     </div>
 
@@ -1534,9 +1528,7 @@ function renderPrivateModalContent(backdrop, conf) {
 
                 <div class="do-cam-gm-card">
                     <div class="do-cam-gm-row">
-                        <label for="do-cam-priv-center-cb" style="cursor:pointer;">
-                            Activar también <strong>Cámaras en el Centro</strong> al entrar al privado
-                        </label>
+                        <label for="do-cam-priv-center-cb" style="cursor:pointer;">${t("TDM_CAM.PrivModalAlsoCenter")}</label>
                         <input type="checkbox" id="do-cam-priv-center-cb" ${conf.active ? "checked" : ""} />
                     </div>
                 </div>
@@ -1545,12 +1537,12 @@ function renderPrivateModalContent(backdrop, conf) {
                     ${conf.privateActive ? `
                     <button type="button" class="do-cam-btn do-cam-btn-danger" id="do-cam-priv-modal-end" style="padding: 7px 12px; font-size: 12px;">
                         <i class="fa-solid fa-unlock"></i>
-                        <span>Finalizar Privado y reunir a todos</span>
+                        <span>${t("TDM_CAM.PrivModalEndAll")}</span>
                     </button>
                     ` : ""}
                     <button type="button" class="do-cam-btn do-cam-btn-success" id="do-cam-priv-modal-apply" style="padding: 7px 14px; font-size: 12px;">
                         <i class="fa-solid fa-user-lock"></i>
-                        <span>${conf.privateActive ? "Actualizar Sala Privada" : "Iniciar Sala Privada"}</span>
+                        <span>${conf.privateActive ? t("TDM_CAM.PrivModalUpdate") : t("TDM_CAM.PrivModalStart")}</span>
                     </button>
                 </div>
             </div>
@@ -1662,11 +1654,11 @@ function renderGmModalContent(backdrop, conf) {
             <div class="do-cam-gm-header">
                 <div class="do-cam-gm-title">
                     <i class="fa-solid fa-users-viewfinder"></i>
-                    <span>MODO CONVERSACIÓN DE CÁMARAS</span>
+                    <span>${t("TDM_CAM.CfgTitle")}</span>
                 </div>
                 <button type="button" class="do-cam-btn" id="do-cam-modal-close">
                     <i class="fa-solid fa-xmark"></i>
-                    <span>Cerrar</span>
+                    <span>${t("TDM_CAM.Close")}</span>
                 </button>
             </div>
 
@@ -1675,19 +1667,19 @@ function renderGmModalContent(backdrop, conf) {
                 <div class="do-cam-gm-card" style="border-color: ${conf.active ? "#10b981" : "#334155"};">
                     <div class="do-cam-gm-row">
                         <div class="do-cam-gm-row-text">
-                            <strong>Posición de las Cámaras</strong>
-                            <span>${conf.active ? "En el CENTRO (Pantalla Completa por defecto)" : "En la BARRA NORMAL de Foundry"}</span>
+                            <strong>${t("TDM_CAM.CfgPosTitle")}</strong>
+                            <span>${conf.active ? t("TDM_CAM.CfgPosCenter") : t("TDM_CAM.CfgPosNormal")}</span>
                         </div>
                         <div class="do-cam-gm-row-actions">
                             ${conf.active ? `
-                            <button type="button" class="do-cam-btn" id="do-cam-force-sync-btn" title="Si algún jugador pulsó 'Ver Escena', vuelve a ponerle las cámaras en el centro a pantalla completa">
+                            <button type="button" class="do-cam-btn" id="do-cam-force-sync-btn" title="${t("TDM_CAM.CfgSyncTitle")}">
                                 <i class="fa-solid fa-arrows-to-circle"></i>
-                                <span>Sincronizar</span>
+                                <span>${t("TDM_CAM.CfgSync")}</span>
                             </button>
                             ` : ""}
                             <button type="button" id="do-cam-modal-toggle-active" class="do-cam-btn ${conf.active ? "do-cam-btn-danger" : "do-cam-btn-success"}">
                                 <i class="fa-solid ${conf.active ? "fa-down-left-and-up-right-to-center" : "fa-up-right-and-down-left-from-center"}"></i>
-                                <span>${conf.active ? "Pasar a Barra Normal" : "Poner en el Centro"}</span>
+                                <span>${conf.active ? t("TDM_CAM.CfgToNormal") : t("TDM_CAM.CfgToCenter")}</span>
                             </button>
                         </div>
                     </div>
@@ -1697,19 +1689,19 @@ function renderGmModalContent(backdrop, conf) {
                 <div class="do-cam-gm-card" style="border-color: ${conf.privateActive ? "#f59e0b" : "#1e293b"};">
                     <div class="do-cam-gm-row">
                         <div class="do-cam-gm-row-text">
-                            <strong>${conf.privateActive ? `🔒 Sala Privada Activa (${privNames.join(", ") || "Solo Máster"})` : "🔒 Sala Privada (Máster + Jugadores)"}</strong>
-                            <span>Lleva a jugadores elegidos a una sala aparte contigo; el resto sigue hablando en la Sala Principal.</span>
+                            <strong>${conf.privateActive ? t("TDM_CAM.CfgPrivActive", { names: privNames.join(", ") || t("TDM_CAM.GMOnly") }) : t("TDM_CAM.CfgPrivIdle")}</strong>
+                            <span>${t("TDM_CAM.CfgPrivDesc")}</span>
                         </div>
                         <div class="do-cam-gm-row-actions">
                             ${conf.privateActive ? `
                             <button type="button" class="do-cam-btn do-cam-btn-danger" id="do-cam-modal-end-priv">
                                 <i class="fa-solid fa-unlock"></i>
-                                <span>Finalizar</span>
+                                <span>${t("TDM_CAM.CfgPrivEnd")}</span>
                             </button>
                             ` : ""}
                             <button type="button" class="do-cam-btn do-cam-btn-amber" id="do-cam-modal-open-priv">
                                 <i class="fa-solid fa-user-lock"></i>
-                                <span>${conf.privateActive ? "Editar Privado" : "Configurar Privado"}</span>
+                                <span>${conf.privateActive ? t("TDM_CAM.CfgPrivEdit") : t("TDM_CAM.CfgPrivSetup")}</span>
                             </button>
                         </div>
                     </div>
@@ -1718,52 +1710,46 @@ function renderGmModalContent(backdrop, conf) {
                 <!-- 3. Elección de Diseño en el Centro: Cuadrícula vs Destacar Orador -->
                 <div class="do-cam-gm-card">
                     <div class="do-cam-gm-card-title">
-                        <span><i class="fa-solid fa-table-columns"></i> DISEÑO EN EL CENTRO</span>
+                        <span><i class="fa-solid fa-table-columns"></i> ${t("TDM_CAM.CfgLayoutTitle")}</span>
                     </div>
                     <div class="do-cam-mode-grid">
                         <div class="do-cam-mode-option ${conf.layout === "grid" ? "is-selected" : ""}" data-layout="grid" role="button" tabindex="0">
                             <div class="do-cam-mode-title">
                                 <i class="fa-solid fa-table-cells-large"></i>
-                                <span>Cuadrícula</span>
+                                <span>${t("TDM_CAM.Grid")}</span>
                             </div>
-                            <div class="do-cam-mode-desc">
-                                Todas las cámaras iguales y autoajustadas al espacio.
-                            </div>
+                            <div class="do-cam-mode-desc">${t("TDM_CAM.CfgGridDesc")}</div>
                         </div>
                         <div class="do-cam-mode-option ${conf.layout === "spotlight" ? "is-selected" : ""}" data-layout="spotlight" role="button" tabindex="0">
                             <div class="do-cam-mode-title">
                                 <i class="fa-solid fa-person-rays"></i>
-                                <span>Destacar Orador</span>
+                                <span>${t("TDM_CAM.CfgSpotTitle")}</span>
                             </div>
-                            <div class="do-cam-mode-desc">
-                                El Máster elige a quién poner en grande para todos (1 o 2 personas).
-                            </div>
+                            <div class="do-cam-mode-desc">${t("TDM_CAM.CfgSpotDesc")}</div>
                         </div>
                     </div>
 
                     ${conf.layout === "spotlight" ? `
                     <div style="margin-top: 4px; padding-top: 8px; border-top: 1px solid #1e293b; display:flex; flex-direction:column; gap:8px;">
                         <div class="do-cam-gm-row">
-                            <span style="font-size:12px; color:#cbd5e1;"><strong>¿Quién se ve en grande arriba?</strong> <small style="color:#94a3b8;">(Ctrl+Clic para elegir 2)</small></span>
+                            <span style="font-size:12px; color:#cbd5e1;">${t("TDM_CAM.CfgWhoTop")}</span>
                         </div>
                         <div style="display:flex; flex-wrap:wrap; gap:6px;">
                             ${speakerCardsHtml}
                         </div>
 
                         <div class="do-cam-gm-row" style="margin-top: 4px; padding-top: 6px; border-top: 1px dashed #1e293b;">
-                            <label for="do-cam-autovoice-cb" style="cursor:pointer;">
-                                Cambio automático por voz <small style="color:#94a3b8;">(desactivado = solo cambia cuando el Máster lo indique)</small>
-                            </label>
+                            <label for="do-cam-autovoice-cb" style="cursor:pointer;">${t("TDM_CAM.CfgAutoVoice")}</label>
                             <input type="checkbox" id="do-cam-autovoice-cb" ${conf.spotlightAutoVoice ? "checked" : ""} />
                         </div>
 
                         ${conf.spotlightAutoVoice ? `
                         <div class="do-cam-gm-row">
-                            <label title="Tiempo hablando seguido antes de poner a alguien en grande">Retardo al empezar a hablar: <strong id="do-cam-act-val" style="color:#38bdf8;">${conf.voiceActivateDelayMs}ms</strong></label>
+                            <label>${t("TDM_CAM.CfgActDelay")} <strong id="do-cam-act-val" style="color:#38bdf8;">${conf.voiceActivateDelayMs}ms</strong></label>
                             <input type="range" id="do-cam-act-slider" min="300" max="3000" step="100" value="${conf.voiceActivateDelayMs}" style="width:150px;" />
                         </div>
                         <div class="do-cam-gm-row">
-                            <label title="Tiempo tras callar antes de quitar a alguien">Retardo al callar: <strong id="do-cam-hold-val" style="color:#38bdf8;">${conf.holdDelayMs}ms</strong></label>
+                            <label>${t("TDM_CAM.CfgHoldDelay")} <strong id="do-cam-hold-val" style="color:#38bdf8;">${conf.holdDelayMs}ms</strong></label>
                             <input type="range" id="do-cam-hold-slider" min="500" max="4000" step="100" value="${conf.holdDelayMs}" style="width:150px;" />
                         </div>
                         ` : ""}
@@ -1774,51 +1760,43 @@ function renderGmModalContent(backdrop, conf) {
                 <!-- 4. Tamaño de la Barra Izquierda en Modo Normal y Opciones Visuales -->
                 <div class="do-cam-gm-card">
                     <div class="do-cam-gm-card-title">
-                        <span><i class="fa-solid fa-sliders"></i> BARRA NORMAL Y OPCIONES VISUALES</span>
+                        <span><i class="fa-solid fa-sliders"></i> ${t("TDM_CAM.CfgVisualTitle")}</span>
                     </div>
 
                     <div class="do-cam-gm-row">
-                        <label title="También puedes arrastrar directamente el borde derecho de la columna de cámaras en Modo Normal">
-                            Ancho de barra izquierda (Modo Normal): <strong id="do-cam-normw-val" style="color:#38bdf8;">${currentNormalWidth}px</strong>
-                        </label>
+                        <label>${t("TDM_CAM.CfgNormWidth")} <strong id="do-cam-normw-val" style="color:#38bdf8;">${currentNormalWidth}px</strong></label>
                         <input type="range" id="do-cam-normw-slider" min="160" max="560" step="10" value="${currentNormalWidth}" style="width:160px;" />
                     </div>
 
                     <div class="do-cam-gm-row">
-                        <label for="do-cam-allow-peek-cb" style="cursor:pointer;">
-                            Permitir botón <strong>"Ver Escena"</strong> a los jugadores
-                        </label>
+                        <label for="do-cam-allow-peek-cb" style="cursor:pointer;">${t("TDM_CAM.CfgAllowPeek")}</label>
                         <input type="checkbox" id="do-cam-allow-peek-cb" ${conf.allowPlayerPeek ? "checked" : ""} />
                     </div>
 
                     <div class="do-cam-gm-row">
-                        <label for="do-cam-bg-select">Fondo sobre la escena:</label>
+                        <label for="do-cam-bg-select">${t("TDM_CAM.CfgBgLabel")}</label>
                         <select id="do-cam-bg-select" class="do-cam-select">
-                            <option value="blur" ${conf.backgroundStyle === "blur" ? "selected" : ""}>🌫️ Cristal Oscuro (Blur)</option>
-                            <option value="dark" ${conf.backgroundStyle === "dark" ? "selected" : ""}>🌑 Oscuro Opaco (100%)</option>
-                            <option value="dim" ${conf.backgroundStyle === "dim" ? "selected" : ""}>🌓 Semitransparente</option>
+                            <option value="blur" ${conf.backgroundStyle === "blur" ? "selected" : ""}>${t("TDM_CAM.CfgBgBlur")}</option>
+                            <option value="dark" ${conf.backgroundStyle === "dark" ? "selected" : ""}>${t("TDM_CAM.CfgBgDark")}</option>
+                            <option value="dim" ${conf.backgroundStyle === "dim" ? "selected" : ""}>${t("TDM_CAM.CfgBgDim")}</option>
                         </select>
                     </div>
 
                     <div class="do-cam-gm-row">
-                        <label for="do-cam-aspect-select">Proporción de cámaras:</label>
+                        <label for="do-cam-aspect-select">${t("TDM_CAM.CfgAspectLabel")}</label>
                         <select id="do-cam-aspect-select" class="do-cam-select">
-                            <option value="4/3" ${conf.aspectRatio === "4/3" ? "selected" : ""}>📺 Estándar (4:3)</option>
-                            <option value="16/9" ${conf.aspectRatio === "16/9" ? "selected" : ""}>🎬 Panorámico (16:9)</option>
+                            <option value="4/3" ${conf.aspectRatio === "4/3" ? "selected" : ""}>${t("TDM_CAM.CfgAspect43")}</option>
+                            <option value="16/9" ${conf.aspectRatio === "16/9" ? "selected" : ""}>${t("TDM_CAM.CfgAspect169")}</option>
                         </select>
                     </div>
 
                     <div class="do-cam-gm-row">
-                        <label for="do-cam-pause-dc-cb" style="cursor:pointer;">
-                            Ocultar <em>Diálogos Centrales</em> con cámaras en el centro
-                        </label>
+                        <label for="do-cam-pause-dc-cb" style="cursor:pointer;">${t("TDM_CAM.CfgPauseDC")}</label>
                         <input type="checkbox" id="do-cam-pause-dc-cb" ${conf.pauseDialogosCentrales ? "checked" : ""} />
                     </div>
 
                     <div class="do-cam-gm-row">
-                        <label for="do-cam-portrait-cb" style="cursor:pointer;">
-                            Usar retrato del PJ si un jugador no tiene avatar
-                        </label>
+                        <label for="do-cam-portrait-cb" style="cursor:pointer;">${t("TDM_CAM.CfgPortraitFallback")}</label>
                         <input type="checkbox" id="do-cam-portrait-cb" ${conf.useCharacterPortraitFallback ? "checked" : ""} />
                     </div>
                 </div>
@@ -1835,7 +1813,7 @@ function renderGmModalContent(backdrop, conf) {
 
     backdrop.querySelector("#do-cam-force-sync-btn")?.addEventListener("click", async () => {
         await updateConfig({ active: true }, true);
-        ui.notifications?.info("Todos los jugadores han vuelto a la vista central de cámaras (Pantalla Completa).");
+        ui.notifications?.info(t("TDM_CAM.NotifySynced"));
     });
 
     backdrop.querySelector("#do-cam-modal-open-priv")?.addEventListener("click", () => {
@@ -1927,6 +1905,21 @@ function renderGmModalContent(backdrop, conf) {
 Hooks.once("init", () => {
     console.log(`${MODULE_ID} | Inicializando Modo Conversación de Cámaras y Salas Privadas...`);
 
+    game.settings.register(MODULE_ID, "language", {
+        name: "TDM_CAM.SettingLanguageName",
+        hint: "TDM_CAM.SettingLanguageHint",
+        scope: "client",
+        config: true,
+        type: String,
+        choices: {
+            auto: "TDM_CAM.SettingLanguageAuto",
+            en: "English",
+            es: "Español"
+        },
+        default: "auto",
+        onChange: (val) => loadLangOverride(val)
+    });
+
     game.settings.register(MODULE_ID, "config", {
         name: "Configuración de Modo Conversación de Cámaras",
         scope: "world",
@@ -1939,8 +1932,8 @@ Hooks.once("init", () => {
     });
 
     game.settings.register(MODULE_ID, "normalSidebarWidth", {
-        name: "Ancho de la barra lateral de cámaras (Modo Normal)",
-        hint: "Ancho en píxeles de la columna izquierda de cámaras cuando están en la barra normal (también puedes arrastrar su borde derecho).",
+        name: "TDM_CAM.SettingWidthName",
+        hint: "TDM_CAM.SettingWidthHint",
         scope: "client",
         config: true,
         type: Number,
@@ -1955,10 +1948,12 @@ Hooks.once("init", () => {
         }
     });
 
+    loadLangOverride(game.settings.get(MODULE_ID, "language"));
+
     if (game.keybindings) {
         game.keybindings.register(MODULE_ID, "toggleConversationMode", {
-            name: "Alternar Modo Conversación (Cámaras al Centro / Barra Normal)",
-            hint: "Pasa todas las cámaras al centro de la pantalla o las devuelve a su barra normal.",
+            name: "TDM_CAM.KeybindToggleName",
+            hint: "TDM_CAM.KeybindToggleHint",
             editable: [{ key: "KeyC", modifiers: ["Alt"] }],
             restricted: true,
             onDown: () => {
@@ -1996,7 +1991,7 @@ Hooks.once("init", () => {
 Hooks.on("getSceneControlButtons", (controls) => {
     const toolData = {
         name: "dorso-camaras-conversacion",
-        title: "Modo Conversación de Cámaras y Sala Privada",
+        title: t("TDM_CAM.ToolTitle"),
         icon: "fa-solid fa-users-viewfinder",
         visible: game.user?.isGM,
         button: true,

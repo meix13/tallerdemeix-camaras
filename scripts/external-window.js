@@ -12,6 +12,8 @@
  *  - Alternar proporción 4:3 / 16:9, Pantalla Completa y Ocultar cámaras en Foundry.
  */
 
+import { t } from "./i18n.js";
+
 const POPOUT_NAME = "tallerdemeix-camaras-popout";
 const TILTS = [-1.4, 1.15, -0.85, 1.45, -1.1, 0.9, -1.3, 1.25];
 
@@ -40,7 +42,7 @@ function setMainCamerasHidden(hidden) {
     const btnHide = popoutWin.document.getElementById("btn-hide-main");
     if (btnHide) {
       btnHide.classList.toggle("active", hideMainCameras);
-      btnHide.textContent = hideMainCameras ? "Mostrar en Foundry" : "Ocultar en Foundry";
+      btnHide.textContent = hideMainCameras ? t("TDM_CAM.ExtShowFoundry") : t("TDM_CAM.ExtHideFoundry");
     }
   }
 }
@@ -369,14 +371,14 @@ function buildPopoutDocument(win) {
   <div class="toolbar">
     <div class="title">
       <span class="dot"></span>
-      <span>El Taller de Meix — Cámaras</span>
-      <span class="hint">Clic en una foto para destacar (solo para ti) · Ctrl+Clic para 2 personas</span>
+      <span>${t("TDM_CAM.ExtTitle")}</span>
+      <span class="hint">${t("TDM_CAM.ExtHint")}</span>
     </div>
     <div class="btns">
-      <button id="btn-grid" title="Volver a vista en cuadrícula">Cuadrícula</button>
-      <button id="btn-aspect" title="Alternar proporción 4:3 / 16:9">4:3</button>
-      <button id="btn-hide-main" title="Oculta las cámaras en la ventana principal de Foundry">Ocultar en Foundry</button>
-      <button id="btn-fullscreen" title="Pantalla completa">Pantalla completa</button>
+      <button id="btn-grid" title="${t("TDM_CAM.GridTitle")}">${t("TDM_CAM.Grid")}</button>
+      <button id="btn-aspect" title="4:3 / 16:9">4:3</button>
+      <button id="btn-hide-main" title="${t("TDM_CAM.ExtHideTitle")}">${t("TDM_CAM.ExtHideFoundry")}</button>
+      <button id="btn-fullscreen" title="${t("TDM_CAM.ExtFullscreen")}">${t("TDM_CAM.ExtFullscreen")}</button>
     </div>
   </div>
   <div id="stage-wrap">
@@ -402,7 +404,7 @@ function buildPopoutDocument(win) {
 
   const btnHide = doc.getElementById("btn-hide-main");
   btnHide.classList.toggle("active", hideMainCameras);
-  btnHide.textContent = hideMainCameras ? "Mostrar en Foundry" : "Ocultar en Foundry";
+  btnHide.textContent = hideMainCameras ? t("TDM_CAM.ExtShowFoundry") : t("TDM_CAM.ExtHideFoundry");
   btnHide.onclick = () => {
     setMainCamerasHidden(!hideMainCameras);
   };
@@ -429,7 +431,7 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
       <div class="video-frame">
         <video autoplay playsinline muted style="display:none;"></video>
         <img class="avatar" src="" alt="" style="display:none;" />
-        <span class="pin-badge">Destacar</span>
+        <span class="pin-badge">${t("TDM_CAM.ExtPin")}</span>
       </div>
       <div class="bottom-name">
         <span class="color-dot"></span>
@@ -449,7 +451,7 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
   tile.classList.toggle("speaking", isUserSpeakingNow(user.id));
 
   const badge = tile.querySelector(".pin-badge");
-  if (badge) badge.textContent = isPinned ? "★ Destacado" : "Destacar";
+  if (badge) badge.textContent = isPinned ? t("TDM_CAM.ExtPinned") : t("TDM_CAM.ExtPin");
 
   const nameText = tile.querySelector(".name-text");
   if (nameText) nameText.textContent = user.name;
@@ -521,7 +523,7 @@ function syncPopoutWindow() {
   gridArea.querySelector(".empty")?.remove();
 
   if (users.length === 0) {
-    gridArea.innerHTML = `<div class="empty">No hay cámaras conectadas todavía.</div>`;
+    gridArea.innerHTML = `<div class="empty">${t("TDM_CAM.ExtEmpty")}</div>`;
     return;
   }
 
@@ -582,7 +584,7 @@ export function openExternalCamerasWindow() {
   );
 
   if (!popoutWin) {
-    ui.notifications?.warn("El navegador bloqueó la ventana emergente de cámaras. Permite popups para este sitio.");
+    ui.notifications?.warn(t("TDM_CAM.ExtPopupBlocked"));
     return null;
   }
 
@@ -632,7 +634,7 @@ function injectPopoutButton() {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "tdm-popout-cam-btn";
-  btn.title = "Sacar cámaras a ventana externa (2º monitor)";
+  btn.title = t("TDM_CAM.ExtBtnTitle");
   btn.innerHTML = `<i class="fa-solid fa-up-right-from-square"></i>`;
   btn.style.cssText =
     "position:relative;z-index:20;margin:4px;padding:5px 8px;border-radius:6px;border:1px solid rgba(245,158,11,0.55);background:rgba(15,18,28,0.88);color:#fcd34d;cursor:pointer;";
@@ -652,7 +654,7 @@ Hooks.on("renderCameraViews", () => {
 Hooks.on("getSceneControlButtons", (controls) => {
   const toolData = {
     name: "tallerdemeix-camaras-popout",
-    title: "Abrir Cámaras en Ventana Externa (2º Monitor)",
+    title: t("TDM_CAM.ExtToolTitle"),
     icon: "fa-solid fa-up-right-from-square",
     visible: true,
     button: true,
