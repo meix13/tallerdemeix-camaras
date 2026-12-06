@@ -759,9 +759,15 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
     };
 
     // Drag & Drop para reordenar en modo Cuadrícula
-    tile.addEventListener("dragstart", () => {
+    tile.addEventListener("dragstart", (ev) => {
       if (freeCanvasMode) return;
       dragSourceUserId = user.id;
+      try {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", user.id);
+      } catch {
+        // ignore
+      }
     });
     tile.addEventListener("dragover", (ev) => {
       if (freeCanvasMode || !dragSourceUserId || dragSourceUserId === user.id) return;
@@ -921,14 +927,16 @@ function syncPopoutWindow() {
     }
     gridArea.style.setProperty("--grid-card-h", `${Math.max(150, Math.min(bestH, availH))}px`);
 
-    for (const user of users) {
+    users.forEach((user, idx) => {
       const tile = createOrUpdatePolaroid(doc, existingMap, user, false);
       tile.style.removeProperty("left");
       tile.style.removeProperty("top");
       tile.style.removeProperty("width");
       tile.style.removeProperty("z-index");
-      if (tile.parentElement !== gridArea) gridArea.appendChild(tile);
-    }
+      if (tile.parentElement !== gridArea || gridArea.children[idx] !== tile) {
+        gridArea.appendChild(tile);
+      }
+    });
   } else {
     const pinnedCount = pinnedUserIds.length;
     const mainAvailH = Math.max(220, availH - 195);

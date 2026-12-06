@@ -1,271 +1,141 @@
 /**
- * El Taller de Meix - Cámaras Flotantes / Arrastrables en Foundry (v2.0)
+ * El Taller de Meix - Reordenado Drag & Drop de Cámaras en la Barra (v2.1)
  *
- * Permite sacar cualquier cámara de la barra lateral y arrastrarla/redimensionarla
- * libremente sobre la pantalla (desactivado automáticamente en Modo Conversación
- * al centro o cuando las cámaras están ocultas en Ventana Externa).
+ * Permite arrastrar cualquier cámara arriba o abajo dentro de la barra de Foundry
+ * para cambiar su orden, recordándolo en localStorage y sincronizándolo con la
+ * Ventana Externa (dejando el botón nativo de Foundry para sacar cámaras).
  */
 
-import { t } from "./i18n.js";
-import { CAM_MODULE_ID } from "./themes.js";
+const ORDER_STORAGE_KEY = "tdm-cam-ext-user-order";
+let _draggedUserId = null;
 
-const MIN_FLOAT_W = 140;
-const MAX_FLOAT_W = 560;
-let _topZIndex = 78;
-
-function isFloatingAllowedNow() {
-  return (
-    !document.body.classList.contains("do-cam-center-active") &&
-    !document.body.classList.contains("tdm-ext-cams-hidden")
-  );
-}
-
-function getLayouts() {
+function loadOrder() {
   try {
-    const raw = game.settings.get(CAM_MODULE_ID, "floatingLayouts");
-    return raw && typeof raw === "object" ? { ...raw } : {};
+    const arr = JSON.parse(localStorage.getItem(ORDER_STORAGE_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
   } catch {
-    return {};
+    return [];
   }
 }
 
-async function saveLayouts(layouts) {
+function saveOrder(ids) {
   try {
-    await game.settings.set(CAM_MODULE_ID, "floatingLayouts", layouts);
-  } catch (err) {
-    console.warn(`${CAM_MODULE_ID} | Could not save floatingLayouts:`, err);
+    localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore
   }
-  updateResetButtonVisibility(layouts);
+  window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { orderChanged: true } }));
 }
 
-function clampPosition(x, y, width) {
-  const w = Math.min(MAX_FLOAT_W, Math.max(MIN_FLOAT_W, Number(width) || 240));
-  const h = Math.round((w * 3) / 4);
-  const maxX = Math.max(0, window.innerWidth - w - 8);
-  const maxY = Math.max(0, window.innerHeight - h - 8);
-  return {
-    x: Math.round(Math.min(maxX, Math.max(8, Number(x) || 24))),
-    y: Math.round(Math.min(maxY, Math.max(8, Number(y) || 24))),
-    w: Math.round(w)
-  };
-}
+function applyStoredOrderToSidebar() {
+  const container =
+    document.querySelector("#camera-views .camera-container") ||
+    document.querySelector("#camera-views");
+  if (!container) return;
 
-function applyFloatStyleToCard(cardEl, layout) {
-  if (!cardEl) return;
-  if (layout && isFloatingAllowedNow()) {
-    const clamped = clampPosition(layout.x, layout.y, layout.w);
-    cardEl.classList.add("tdm-cam-is-floating");
-    cardEl.style.left = `${clamped.x}px`;
-    cardEl.style.top = `${clamped.y}px`;
-    cardEl.style.setProperty("--tdm-float-w", `${clamped.w}px`);
-    cardEl.style.setProperty("width", `${clamped.w}px`, "important");
-    if (layout.z) cardEl.style.zIndex = String(layout.z);
-  } else {
-    cardEl.classList.remove("tdm-cam-is-floating");
-    cardEl.style.removeProperty("left");
-    cardEl.style.removeProperty("top");
-    cardEl.style.removeProperty("--tdm-float-w");
-    cardEl.style.removeProperty("width");
-    cardEl.style.removeProperty("z-index");
-  }
-  const dockBtn = cardEl.querySelector('[data-action="dock-camera"]');
-  if (dockBtn) {
-    dockBtn.style.display = layout ? "inline-flex" : "none";
-  }
-}
+  const order = loadOrder();
+  if (!order.length) return;
 
-function updateResetButtonVisibility(layouts = getLayouts()) {
-  const camViews = document.getElementById("camera-views");
-  if (!camViews) return;
+  const views = Array.from(container.querySelectorAll(":scope > .camera-view[data-user]"));
+  if (views.length < 2) return;
 
-  let bar = camViews.querySelector(":scope > .tdm-cam-quick-bar");
-  const hasAny = Object.keys(layouts).length > 0;
-
-  if (!hasAny) {
-    bar?.querySelector('[data-action="reset-floating-cams"]')?.remove();
-    return;
-  }
-
-  if (!bar) {
-    bar = document.createElement("div");
-    bar.className = "tdm-cam-quick-bar";
-    camViews.prepend(bar);
-  }
-
-  if (!bar.querySelector('[data-action="reset-floating-cams"]')) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "tdm-cam-quick-btn is-active";
-    btn.dataset.action = "reset-floating-cams";
-    btn.title = t("TDM_CAM.Float.ResetAllTitle");
-    btn.innerHTML = `<i class="fas fa-compress-arrows-alt"></i><span>${t("TDM_CAM.Float.ResetAll")}</span>`;
-    btn.addEventListener("click", async (ev) => {
-      ev.preventDefault();
-      await resetAllFloatingCameras();
-    });
-    bar.appendChild(btn);
-  }
-}
-
-export async function dockCamera(userId) {
-  if (!userId) return;
-  const layouts = getLayouts();
-  delete layouts[userId];
-  await saveLayouts(layouts);
-  const el = document.querySelector(`#camera-views .camera-view[data-user="${userId}"]`);
-  applyFloatStyleToCard(el, null);
-}
-
-export async function resetAllFloatingCameras() {
-  await saveLayouts({});
-  document.querySelectorAll("#camera-views .camera-view[data-user]").forEach((el) => {
-    applyFloatStyleToCard(el, null);
+  const idxMap = new Map(order.map((id, i) => [id, i]));
+  const sorted = [...views].sort((a, b) => {
+    const ia = idxMap.has(a.dataset.user) ? idxMap.get(a.dataset.user) : 9999;
+    const ib = idxMap.has(b.dataset.user) ? idxMap.get(b.dataset.user) : 9999;
+    return ia - ib;
   });
+
+  // Solo mover nodos si el orden actual difiere, para no interrumpir los <video>
+  let needsReorder = false;
+  for (let i = 0; i < sorted.length; i++) {
+    if (views[i] !== sorted[i]) {
+      needsReorder = true;
+      break;
+    }
+  }
+  if (!needsReorder) return;
+
+  for (const el of sorted) {
+    container.appendChild(el);
+  }
 }
 
-function startDragFloating(ev, cardEl, userId) {
-  if (!isFloatingAllowedNow() || ev.button !== 0) return;
-  ev.preventDefault();
-  ev.stopPropagation();
-
-  const rect = cardEl.getBoundingClientRect();
-  const startMouseX = ev.clientX;
-  const startMouseY = ev.clientY;
-  const startX = rect.left;
-  const startY = rect.top;
-  const currentW = Math.min(MAX_FLOAT_W, Math.max(MIN_FLOAT_W, Math.round(rect.width)));
-  _topZIndex += 1;
-
-  let latest = clampPosition(startX, startY, currentW);
-  latest.z = _topZIndex;
-  applyFloatStyleToCard(cardEl, latest);
-  document.body.classList.add("tdm-cam-is-dragging-float");
-
-  const onMove = (moveEv) => {
-    const dx = moveEv.clientX - startMouseX;
-    const dy = moveEv.clientY - startMouseY;
-    latest = clampPosition(startX + dx, startY + dy, currentW);
-    latest.z = _topZIndex;
-    applyFloatStyleToCard(cardEl, latest);
-  };
-
-  const onUp = async () => {
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", onUp);
-    document.body.classList.remove("tdm-cam-is-dragging-float");
-    const layouts = getLayouts();
-    layouts[userId] = latest;
-    await saveLayouts(layouts);
-  };
-
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp, { once: true });
-}
-
-function startResizeFloating(ev, cardEl, userId) {
-  if (!isFloatingAllowedNow() || ev.button !== 0) return;
-  ev.preventDefault();
-  ev.stopPropagation();
-
-  const rect = cardEl.getBoundingClientRect();
-  const startMouseX = ev.clientX;
-  const startW = rect.width;
-  const startX = rect.left;
-  const startY = rect.top;
-  _topZIndex += 1;
-
-  let latest = clampPosition(startX, startY, startW);
-  latest.z = _topZIndex;
-  document.body.classList.add("tdm-cam-is-dragging-float");
-
-  const onMove = (moveEv) => {
-    const dx = moveEv.clientX - startMouseX;
-    latest = clampPosition(startX, startY, startW + dx);
-    latest.z = _topZIndex;
-    applyFloatStyleToCard(cardEl, latest);
-  };
-
-  const onUp = async () => {
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", onUp);
-    document.body.classList.remove("tdm-cam-is-dragging-float");
-    const layouts = getLayouts();
-    layouts[userId] = latest;
-    await saveLayouts(layouts);
-  };
-
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp, { once: true });
-}
-
-function decorateCameraCard(cardEl, layouts) {
+function bindDragReorder(cardEl) {
   const userId = cardEl?.dataset?.user;
-  if (!userId) return;
+  if (!userId || cardEl._tdmReorderBound) return;
+  cardEl._tdmReorderBound = true;
+  cardEl.draggable = true;
 
-  if (!cardEl.querySelector(":scope > .tdm-cam-float-controls")) {
-    const controls = document.createElement("div");
-    controls.className = "tdm-cam-float-controls";
-    controls.innerHTML = `
-      <button type="button" class="tdm-cam-float-btn" data-action="drag-camera" title="${t("TDM_CAM.Float.DragTitle")}">
-        <i class="fas fa-up-down-left-right"></i>
-      </button>
-      <button type="button" class="tdm-cam-float-btn" data-action="dock-camera" title="${t("TDM_CAM.Float.DockTitle")}" style="display:none;">
-        <i class="fas fa-compress-arrows-alt"></i>
-      </button>
-    `;
-
-    controls.querySelector('[data-action="drag-camera"]')?.addEventListener("pointerdown", (ev) => {
-      startDragFloating(ev, cardEl, userId);
-    });
-    controls.querySelector('[data-action="dock-camera"]')?.addEventListener("click", (ev) => {
+  cardEl.addEventListener("dragstart", (ev) => {
+    if (document.body.classList.contains("do-cam-center-active")) {
       ev.preventDefault();
-      ev.stopPropagation();
-      dockCamera(userId);
-    });
-    cardEl.appendChild(controls);
-  }
+      return;
+    }
+    _draggedUserId = userId;
+    cardEl.classList.add("tdm-cam-dragging");
+    try {
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", userId);
+    } catch {
+      // ignore
+    }
+  });
 
-  if (!cardEl.querySelector(":scope > .tdm-cam-float-resize")) {
-    const handle = document.createElement("div");
-    handle.className = "tdm-cam-float-resize";
-    handle.title = t("TDM_CAM.Float.ResizeTitle");
-    handle.addEventListener("pointerdown", (ev) => {
-      startResizeFloating(ev, cardEl, userId);
-    });
-    cardEl.appendChild(handle);
-  }
+  cardEl.addEventListener("dragover", (ev) => {
+    if (!_draggedUserId || _draggedUserId === userId) return;
+    ev.preventDefault();
+    try {
+      ev.dataTransfer.dropEffect = "move";
+    } catch {
+      // ignore
+    }
+    cardEl.classList.add("tdm-cam-drag-over");
+  });
 
-  applyFloatStyleToCard(cardEl, layouts[userId] || null);
+  cardEl.addEventListener("dragleave", () => {
+    cardEl.classList.remove("tdm-cam-drag-over");
+  });
+
+  cardEl.addEventListener("drop", (ev) => {
+    cardEl.classList.remove("tdm-cam-drag-over");
+    if (!_draggedUserId || _draggedUserId === userId) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    const container = cardEl.parentElement;
+    if (!container) return;
+
+    const views = Array.from(container.querySelectorAll(":scope > .camera-view[data-user]"));
+    const ids = views.map((v) => v.dataset.user);
+    const fromIdx = ids.indexOf(_draggedUserId);
+    const toIdx = ids.indexOf(userId);
+    if (fromIdx === -1 || toIdx === -1) return;
+
+    ids.splice(fromIdx, 1);
+    ids.splice(toIdx, 0, _draggedUserId);
+    saveOrder(ids);
+    applyStoredOrderToSidebar();
+    _draggedUserId = null;
+  });
+
+  cardEl.addEventListener("dragend", () => {
+    _draggedUserId = null;
+    document.querySelectorAll("#camera-views .camera-view").forEach((el) => {
+      el.classList.remove("tdm-cam-dragging", "tdm-cam-drag-over");
+    });
+  });
 }
 
 export function refreshFloatingCameras() {
-  const layouts = getLayouts();
+  applyStoredOrderToSidebar();
   document.querySelectorAll("#camera-views .camera-view[data-user]").forEach((el) => {
-    decorateCameraCard(el, layouts);
+    bindDragReorder(el);
   });
-  updateResetButtonVisibility(layouts);
 }
-
-Hooks.once("init", () => {
-  game.settings.register(CAM_MODULE_ID, "floatingLayouts", {
-    scope: "client",
-    config: false,
-    type: Object,
-    default: {}
-  });
-});
 
 Hooks.once("ready", () => {
   refreshFloatingCameras();
-  window.addEventListener("resize", () => refreshFloatingCameras());
-
-  // Reaplicar al activar/desactivar Modo Centro o Ventana Externa
-  const observer = new MutationObserver(() => refreshFloatingCameras());
-  observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-
-  window.TallerDeMeixCamaras = window.TallerDeMeixCamaras || {};
-  window.TallerDeMeixCamaras.dockCamera = dockCamera;
-  window.TallerDeMeixCamaras.resetAllFloatingCameras = resetAllFloatingCameras;
 });
 
 Hooks.on("renderCameraViews", () => {
