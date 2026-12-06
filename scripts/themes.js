@@ -288,7 +288,9 @@ export function applyThemesToAllCameras() {
   const views = document.querySelectorAll("#camera-views .camera-view[data-user]");
   views.forEach((el) => {
     const uid = el.dataset.user;
-    const user = uid ? game.users?.get(uid) : null;
+    const user = uid
+      ? (game.users?.get(uid) || window.TallerDeMeixCamaras?.getMockUser?.(uid) || null)
+      : null;
     applyThemeToCameraElement(el, user);
   });
 }

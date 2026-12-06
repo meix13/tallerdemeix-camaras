@@ -172,5 +172,14 @@
   "TDM_CAM.Float.DockTitle": "Devolver esta cámara a la barra lateral",
   "TDM_CAM.Float.ResizeTitle": "Arrastra para cambiar el tamaño de la cámara",
   "TDM_CAM.Float.ResetAll": "Acoplar",
-  "TDM_CAM.Float.ResetAllTitle": "Devolver todas las cámaras flotantes a la barra lateral"
+  "TDM_CAM.Float.ResetAllTitle": "Devolver todas las cámaras flotantes a la barra lateral",
+
+  "TDM_CAM.Mock.BtnStart": "Demo (4)",
+  "TDM_CAM.Mock.BtnStop": "Quitar Demo",
+  "TDM_CAM.Mock.BtnTitle": "Genera 4 cámaras de prueba locales con PJs de tu mundo para probar temas y posiciones",
+  "TDM_CAM.Mock.PlayerPrefix": "Jugador",
+  "TDM_CAM.Mock.SelectActorTitle": "Asocia un PJ/Actor del mundo a esta cámara de prueba",
+  "TDM_CAM.Mock.NoActor": "Sin PJ",
+  "TDM_CAM.Mock.NoCameraViews": "Activa Audio/Video en Foundry primero para mostrar la barra de cámaras.",
+  "TDM_CAM.Mock.Started": "Modo Demo activado: 4 cámaras de prueba creadas localmente (solo visibles para ti)."
 }

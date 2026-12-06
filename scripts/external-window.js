@@ -158,7 +158,7 @@ function collectVisibleUsers() {
     const uid = el.dataset.user;
     if (!uid || seen.has(uid)) return;
     if (isUserIsolatedInPrivateRoom(uid)) return;
-    const u = game.users?.get(uid);
+    const u = game.users?.get(uid) || window.TallerDeMeixCamaras?.getMockUser?.(uid);
     if (u) {
       seen.add(uid);
       users.push(u);

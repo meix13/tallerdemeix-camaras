@@ -172,5 +172,14 @@
   "TDM_CAM.Float.DockTitle": "Return this camera to the sidebar",
   "TDM_CAM.Float.ResizeTitle": "Drag to resize this camera",
   "TDM_CAM.Float.ResetAll": "Dock All",
-  "TDM_CAM.Float.ResetAllTitle": "Return all floating cameras back to the sidebar"
+  "TDM_CAM.Float.ResetAllTitle": "Return all floating cameras back to the sidebar",
+
+  "TDM_CAM.Mock.BtnStart": "Demo (4)",
+  "TDM_CAM.Mock.BtnStop": "Clear Demo",
+  "TDM_CAM.Mock.BtnTitle": "Spawn 4 local test cameras linked to your world's actors to test themes and layouts",
+  "TDM_CAM.Mock.PlayerPrefix": "Player",
+  "TDM_CAM.Mock.SelectActorTitle": "Link a world Actor/Character to this test camera",
+  "TDM_CAM.Mock.NoActor": "No Actor",
+  "TDM_CAM.Mock.NoCameraViews": "Enable Audio/Video in Foundry first so the camera bar is visible.",
+  "TDM_CAM.Mock.Started": "Demo mode active: 4 local test cameras spawned (visible to GM only)."
 }
