@@ -58,6 +58,7 @@ function applyFloatStyleToCard(cardEl, layout) {
     cardEl.style.left = `${clamped.x}px`;
     cardEl.style.top = `${clamped.y}px`;
     cardEl.style.setProperty("--tdm-float-w", `${clamped.w}px`);
+    cardEl.style.setProperty("width", `${clamped.w}px`, "important");
     if (layout.z) cardEl.style.zIndex = String(layout.z);
   } else {
     cardEl.classList.remove("tdm-cam-is-floating");

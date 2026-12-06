@@ -76,8 +76,8 @@ body.do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.came
 }
 
 /* Hacer que cada tarjeta de cámara en la barra izquierda escale proporcionalmente al ancho elegido */
-body:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view,
-body.do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view {
+body:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-is-floating),
+body.do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-is-floating) {
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
