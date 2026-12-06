@@ -76,6 +76,28 @@ function clampPosition(x, y, width) {
   };
 }
 
+function ensureFloatingVideoVisible(cardEl, userId) {
+  const vid = cardEl?.querySelector("video.user-camera");
+  if (!vid) return;
+  const lkClient = game.webrtc?.client?._liveKitClient;
+  const vTrack = lkClient?.getUserVideoTrack?.(userId);
+  const hasLiveTrack = Boolean(vTrack?.mediaStreamTrack && vTrack.mediaStreamTrack.readyState === "live" && !vTrack.isMuted);
+
+  if (hasLiveTrack) {
+    const curTracks = vid.srcObject instanceof MediaStream ? vid.srcObject.getVideoTracks() : [];
+    if (!curTracks.some((tr) => tr.id === vTrack.mediaStreamTrack.id && tr.readyState === "live")) {
+      vid.srcObject = new MediaStream([vTrack.mediaStreamTrack]);
+    }
+    vid.hidden = false;
+    vid.removeAttribute("hidden");
+    vid.play?.().catch(() => {});
+  } else if (vid.srcObject instanceof MediaStream && vid.srcObject.getVideoTracks().some((tr) => tr.readyState === "live")) {
+    vid.hidden = false;
+    vid.removeAttribute("hidden");
+    vid.play?.().catch(() => {});
+  }
+}
+
 function applyFloatStyleToCard(cardEl, layout) {
   if (!cardEl) return;
   const shouldFloat = Boolean(layout && isFloatingAllowedNow());
@@ -88,6 +110,7 @@ function applyFloatStyleToCard(cardEl, layout) {
     cardEl.style.setProperty("--tdm-float-w", `${clamped.w}px`);
     cardEl.style.setProperty("width", `${clamped.w}px`, "important");
     if (layout.z) cardEl.style.zIndex = String(layout.z);
+    ensureFloatingVideoVisible(cardEl, cardEl.dataset.user);
   } else {
     cardEl.classList.remove("tdm-cam-is-floating");
     cardEl.draggable = true;

@@ -364,3 +364,18 @@ body.tdm-cam-is-dragging-float * {
 body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating .tdm-cam-float-resize {
   display: block;
 }
+
+/* Mantener vídeo, nombre y controles en cámaras flotantes aunque se pliegue la barra izquierda (#camera-views.minimized) */
+#camera-views.minimized .camera-view.tdm-cam-is-floating .user-camera {
+  display: block !important;
+}
+
+#camera-views.minimized .camera-view.tdm-cam-is-floating .player-name,
+#camera-views.minimized .camera-view.tdm-cam-is-floating .notification-bar {
+  display: flex !important;
+}
+
+#camera-views.minimized .camera-view.tdm-cam-is-floating .user-avatar {
+  aspect-ratio: unset !important;
+  height: 100% !important;
+}
