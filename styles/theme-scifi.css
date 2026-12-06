@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tema 3: Sci-Fi / Cyberpunk (Marco HUD cian + Orbitron)
-   Aplica tanto en barra normal como en Modo Conversación al Centro.
+   Tema 3: Sci-Fi / Cyberpunk (Marco HUD metálico cian + banda remachada + Orbitron)
+   Ajustado de forma independiente para barra lateral y Modo Centro.
    ========================================================================== */
 
 body[data-tdm-cam-theme="scifi"] #camera-views .camera-view:not(.tdm-cam-has-custom),
@@ -23,29 +23,68 @@ body[data-tdm-cam-theme="scifi"].do-cam-center-active:not(.do-cam-player-peek) #
   content: none !important;
 }
 
-body[data-tdm-cam-theme="scifi"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
-body[data-tdm-cam-theme="scifi"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+/* Banda de nombre — Barra lateral normal (encajada en la banda remachada inferior) */
+body[data-tdm-cam-theme="scifi"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="scifi"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
   position: absolute !important;
-  left: 14px !important;
-  right: 14px !important;
-  bottom: 10px !important;
-  height: auto !important;
+  left: 9% !important;
+  right: 9% !important;
+  bottom: 2.5% !important;
+  height: 14% !important;
+  padding: 0 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   background: transparent !important;
   z-index: 12 !important;
 }
 
-body[data-tdm-cam-theme="scifi"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="scifi"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="scifi"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #0f172a !important;
+  text-align: center !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Banda de nombre — Modo Conversación al Centro */
+body[data-tdm-cam-theme="scifi"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  left: 9% !important;
+  right: 9% !important;
+  bottom: 2.8% !important;
+  height: 14% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
 body[data-tdm-cam-theme="scifi"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
   background: transparent !important;
   border: none !important;
   font-family: "Orbitron", sans-serif !important;
-  font-size: clamp(12px, 1.9cqh, 19px) !important;
+  font-size: clamp(13px, 1.95vh, 20px) !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
-  color: #bae6fd !important;
+  color: #0f172a !important;
   text-align: center !important;
-  text-shadow: 0 0 8px rgba(56, 189, 248, 0.85), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) !important;
 }
 
 body[data-tdm-cam-theme="scifi"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),

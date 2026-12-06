@@ -129,7 +129,9 @@ function renderMockCamerasIntoDOM() {
       <div class="video-container">
         <video class="user-camera" autoplay muted playsinline></video>
       </div>
-      <div class="player-name">${mock.name}</div>
+      <div class="bottom">
+        <span class="player-name">${mock.name}</span>
+      </div>
     `;
 
     // Selector discreto de PJ en la esquina superior izquierda de cada cámara demo

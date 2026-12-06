@@ -462,11 +462,11 @@ function buildPopoutDocument(win) {
     }
     .polaroid.has-portrait-left .bottom-name {
       justify-content: flex-start !important;
-      padding-left: calc(var(--ext-portrait-size, 52px) + 12px) !important;
+      padding-left: calc(var(--ext-portrait-pct, 22) * 1% + 12px) !important;
     }
     .polaroid.has-portrait-right .bottom-name {
       justify-content: flex-end !important;
-      padding-right: calc(var(--ext-portrait-size, 52px) + 12px) !important;
+      padding-right: calc(var(--ext-portrait-pct, 22) * 1% + 12px) !important;
     }
 
     .ext-frame-overlay {
@@ -475,19 +475,36 @@ function buildPopoutDocument(win) {
       background-repeat: no-repeat; background-position: center; background-size: 100% 100%;
     }
     .ext-portrait-badge {
-      position: absolute; bottom: 8px; z-index: 13;
-      width: var(--ext-portrait-size, 52px); height: var(--ext-portrait-size, 52px);
-      border-radius: 50%; overflow: hidden;
-      border: 2px solid rgba(240, 171, 103, 0.9);
-      background: #130f1a;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      position: absolute; bottom: 4%; z-index: 13;
+      width: calc(var(--ext-portrait-pct, 22) * 1%); aspect-ratio: 1 / 1; height: auto;
+      overflow: hidden;
       pointer-events: none;
       display: none;
     }
-    .ext-portrait-badge.is-left { left: 10px; }
-    .ext-portrait-badge.is-right { right: 10px; }
+    .ext-portrait-badge.is-left { left: 3.5%; }
+    .ext-portrait-badge.is-right { right: 3.5%; }
+    .ext-portrait-badge.is-shape-circle {
+      border-radius: 50%;
+      border: 2px solid rgba(240, 171, 103, 0.92);
+      background: #130f1a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+    .ext-portrait-badge.is-shape-square {
+      border-radius: 6px;
+      border: 2px solid rgba(240, 171, 103, 0.92);
+      background: #130f1a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+    .ext-portrait-badge.is-shape-none {
+      border-radius: 0; border: none; background: transparent; box-shadow: none;
+      overflow: visible;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.75));
+    }
     .ext-portrait-badge img {
       width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+    }
+    .ext-portrait-badge.is-shape-none img {
+      object-fit: contain;
     }
 
     /* Reordenado en Cuadrícula */
@@ -640,12 +657,15 @@ function applyThemeToPopoutTile(tile, user) {
   const badge = tile.querySelector(".ext-portrait-badge");
   tile.classList.toggle("has-portrait-left", showPortrait && eff.portraitCorner === "bottom-left");
   tile.classList.toggle("has-portrait-right", showPortrait && eff.portraitCorner === "bottom-right");
-  tile.style.setProperty("--ext-portrait-size", `${eff.portraitSize || 52}px`);
+  tile.style.setProperty("--ext-portrait-pct", String(eff.portraitPct ?? 22));
 
   if (badge) {
     badge.style.display = showPortrait ? "block" : "none";
     badge.classList.toggle("is-left", eff.portraitCorner === "bottom-left");
     badge.classList.toggle("is-right", eff.portraitCorner === "bottom-right");
+    badge.classList.toggle("is-shape-circle", eff.portraitShape === "circle");
+    badge.classList.toggle("is-shape-square", eff.portraitShape === "square");
+    badge.classList.toggle("is-shape-none", eff.portraitShape === "none");
     const img = badge.querySelector("img");
     if (img && showPortrait) {
       const fullSrc = portraitUrl.startsWith("http")

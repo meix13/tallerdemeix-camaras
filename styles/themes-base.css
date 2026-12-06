@@ -75,28 +75,48 @@
   border-radius: inherit;
 }
 
-/* ---------- Retrato del PJ en esquina inferior ---------- */
+/* ---------- Retrato del PJ en esquina inferior (escala proporcional % + 3 formas) ---------- */
 
 .tdm-cam-portrait-badge {
   position: absolute;
-  bottom: 8px;
-  z-index: 9;
-  width: var(--tdm-cam-portrait-size, 50px);
-  height: var(--tdm-cam-portrait-size, 50px);
-  border-radius: 50%;
+  bottom: 4%;
+  z-index: 14;
+  width: calc(var(--tdm-cam-portrait-pct, 22) * 1%);
+  aspect-ratio: 1 / 1;
+  height: auto;
   overflow: hidden;
-  border: 2px solid rgba(240, 171, 103, 0.9);
-  background: #130f1a;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
   pointer-events: none;
 }
 
 .tdm-cam-portrait-badge.is-left {
-  left: 10px;
+  left: 3.5%;
 }
 
 .tdm-cam-portrait-badge.is-right {
-  right: 10px;
+  right: 3.5%;
+}
+
+.tdm-cam-portrait-badge.is-shape-circle {
+  border-radius: 50%;
+  border: 2px solid rgba(240, 171, 103, 0.92);
+  background: #130f1a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+.tdm-cam-portrait-badge.is-shape-square {
+  border-radius: 6px;
+  border: 2px solid rgba(240, 171, 103, 0.92);
+  background: #130f1a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+.tdm-cam-portrait-badge.is-shape-none {
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.75));
 }
 
 .tdm-cam-portrait-badge img {
@@ -105,6 +125,10 @@
   object-fit: cover;
   object-position: top center;
   display: block;
+}
+
+.tdm-cam-portrait-badge.is-shape-none img {
+  object-fit: contain;
 }
 
 /* ---------- Personalización individual (Tema Personalizado por jugador) ---------- */
@@ -156,15 +180,35 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.td
   text-overflow: ellipsis;
 }
 
-/* Auto-alineación del texto cuando el jugador activa el retrato del PJ */
-#camera-views .camera-view.tdm-has-portrait-left .player-name {
-  padding-left: calc(var(--tdm-cam-portrait-size, 50px) + 12px) !important;
-  text-align: left !important;
+body:not(.do-cam-center-active) #camera-views .camera-view.tdm-cam-has-custom .player-name,
+body.do-cam-player-peek #camera-views .camera-view.tdm-cam-has-custom .player-name {
+  font-size: var(--tdm-cam-sidebar-font-size, 12px) !important;
+  transform: translate(var(--tdm-cam-offset-x, 0px), var(--tdm-cam-sidebar-offset-y, 0px)) !important;
 }
 
-#camera-views .camera-view.tdm-has-portrait-right .player-name {
-  padding-right: calc(var(--tdm-cam-portrait-size, 50px) + 12px) !important;
+/* Auto-alineación del texto cuando el jugador activa el retrato del PJ (funciona en TODOS los temas) */
+#camera-views .camera-view.tdm-has-portrait-left .bottom,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-has-portrait-left .bottom {
+  justify-content: flex-start !important;
+}
+
+#camera-views .camera-view.tdm-has-portrait-right .bottom,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-has-portrait-right .bottom {
+  justify-content: flex-end !important;
+}
+
+#camera-views .camera-view.tdm-has-portrait-left .player-name,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-has-portrait-left .player-name {
+  padding-left: calc(var(--tdm-cam-portrait-pct, 22) * 1% + 10px) !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+#camera-views .camera-view.tdm-has-portrait-right .player-name,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-has-portrait-right .player-name {
+  padding-right: calc(var(--tdm-cam-portrait-pct, 22) * 1% + 10px) !important;
   text-align: right !important;
+  justify-content: flex-end !important;
 }
 
 /* ---------- Botones de Tema y Restablecer en barra de cámaras ---------- */

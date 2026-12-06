@@ -57,15 +57,16 @@ export const THEME_PRESETS = {
     frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`,
     fontFamily: "Orbitron",
     fontSize: 13,
-    textColor: "#bae6fd",
+    textColor: "#0f172a",
     textAlign: "center",
     offsetX: 0,
-    offsetY: -8,
-    textShadow: 80,
+    offsetY: -4,
+    textShadow: 0,
     frameShadow: 60,
     showPortrait: false,
     portraitCorner: "bottom-left",
-    portraitSize: 46
+    portraitShape: "circle",
+    portraitPct: 22
   }
 };
 
@@ -73,16 +74,26 @@ export const DEFAULT_CUSTOM_THEME = {
   enabled: false,
   frameImg: "",
   fontFamily: "Cinzel",
-  fontSize: 16,
+  fontSize: 18,
+  sidebarFontSize: 12,
   textColor: "#f5e9d3",
   textAlign: "center",
   offsetX: 0,
   offsetY: -6,
+  sidebarOffsetY: 0,
   textShadow: 75,
   frameShadow: 65,
   showPortrait: false,
   portraitCorner: "bottom-left", // "bottom-left" | "bottom-right"
-  portraitSize: 52
+  portraitShape: "circle",       // "circle" | "square" | "none"
+  portraitPct: 22                // % del ancho de la cámara (12..34)
+};
+
+export const DEFAULT_WORLD_PORTRAIT = {
+  showPortrait: false,
+  portraitCorner: "bottom-left",
+  portraitShape: "circle",
+  portraitPct: 22
 };
 
 export function getFontStack(fontId) {
@@ -119,16 +130,35 @@ export function normalizeCustomTheme(raw) {
     frameImg: typeof src.frameImg === "string" ? src.frameImg.trim() : "",
     fontFamily: AVAILABLE_FONTS.some((f) => f.id === src.fontFamily) ? src.fontFamily : DEFAULT_CUSTOM_THEME.fontFamily,
     fontSize: num(src.fontSize, 10, 38, DEFAULT_CUSTOM_THEME.fontSize),
+    sidebarFontSize: num(src.sidebarFontSize, 8, 24, DEFAULT_CUSTOM_THEME.sidebarFontSize),
     textColor: typeof src.textColor === "string" && /^#[0-9a-fA-F]{3,8}$/.test(src.textColor) ? src.textColor : DEFAULT_CUSTOM_THEME.textColor,
     textAlign: ["left", "center", "right"].includes(src.textAlign) ? src.textAlign : "center",
     offsetX: num(src.offsetX, -100, 100, 0),
     offsetY: num(src.offsetY, -100, 100, -6),
+    sidebarOffsetY: num(src.sidebarOffsetY, -40, 40, 0),
     textShadow: num(src.textShadow, 0, 100, 75),
     frameShadow: num(src.frameShadow, 0, 100, 65),
     showPortrait: Boolean(src.showPortrait),
     portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
-    portraitSize: num(src.portraitSize, 32, 92, 52)
+    portraitShape: ["circle", "square", "none"].includes(src.portraitShape) ? src.portraitShape : "circle",
+    portraitPct: num(src.portraitPct, 12, 34, DEFAULT_CUSTOM_THEME.portraitPct)
   };
+}
+
+export function getWorldPortraitConfig() {
+  try {
+    const raw = game.settings.get(CAM_MODULE_ID, "worldPortraitConfig");
+    const src = raw && typeof raw === "object" ? raw : {};
+    const pct = Number(src.portraitPct);
+    return {
+      showPortrait: Boolean(src.showPortrait),
+      portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
+      portraitShape: ["circle", "square", "none"].includes(src.portraitShape) ? src.portraitShape : "circle",
+      portraitPct: Number.isFinite(pct) ? Math.min(34, Math.max(12, pct)) : 22
+    };
+  } catch {
+    return { ...DEFAULT_WORLD_PORTRAIT };
+  }
 }
 
 export function getUserCustomTheme(user) {
@@ -144,20 +174,39 @@ export function getUserCustomTheme(user) {
 export function getEffectiveThemeForUser(user) {
   const worldThemeId = getWorldTheme();
   const base = THEME_PRESETS[worldThemeId] || THEME_PRESETS.polaroid;
+  const worldPortrait = getWorldPortraitConfig();
   const custom = getUserCustomTheme(user);
   const canCustom = Boolean(user?.isGM || isPlayerCustomAllowed());
+
+  // El retrato de PJ funciona tanto en tema personalizado como en los 3 temas predefinidos
+  const portraitBlock =
+    canCustom && custom.showPortrait
+      ? {
+          showPortrait: true,
+          portraitCorner: custom.portraitCorner,
+          portraitShape: custom.portraitShape,
+          portraitPct: custom.portraitPct
+        }
+      : {
+          showPortrait: worldPortrait.showPortrait,
+          portraitCorner: worldPortrait.portraitCorner,
+          portraitShape: worldPortrait.portraitShape,
+          portraitPct: worldPortrait.portraitPct
+        };
 
   if (canCustom && custom.enabled) {
     return {
       mode: "custom",
       baseThemeId: worldThemeId,
-      ...custom
+      ...custom,
+      ...portraitBlock
     };
   }
   return {
     mode: "preset",
     baseThemeId: worldThemeId,
     ...base,
+    ...portraitBlock,
     enabled: false
   };
 }
@@ -218,27 +267,30 @@ export function applyThemeToCameraElement(cameraEl, user) {
   cameraEl.dataset.tdmUserTheme = isCustom ? "custom" : eff.baseThemeId;
 
   // Variables CSS por tarjeta (solo sobreescriben en custom o cuando aplica)
+  cameraEl.style.setProperty("--tdm-cam-portrait-pct", String(eff.portraitPct ?? 22));
   if (isCustom) {
     cameraEl.style.setProperty("--tdm-cam-font", getFontStack(eff.fontFamily));
     cameraEl.style.setProperty("--tdm-cam-font-size", `${eff.fontSize}px`);
+    cameraEl.style.setProperty("--tdm-cam-sidebar-font-size", `${eff.sidebarFontSize}px`);
     cameraEl.style.setProperty("--tdm-cam-text-color", eff.textColor);
     cameraEl.style.setProperty("--tdm-cam-text-align", eff.textAlign);
     cameraEl.style.setProperty("--tdm-cam-offset-x", `${eff.offsetX}px`);
     cameraEl.style.setProperty("--tdm-cam-offset-y", `${eff.offsetY}px`);
+    cameraEl.style.setProperty("--tdm-cam-sidebar-offset-y", `${eff.sidebarOffsetY}px`);
     cameraEl.style.setProperty("--tdm-cam-text-shadow", buildTextShadowCss(eff.textShadow));
     cameraEl.style.setProperty("--tdm-cam-frame-shadow", buildFrameShadowCss(eff.frameShadow));
-    cameraEl.style.setProperty("--tdm-cam-portrait-size", `${eff.portraitSize}px`);
   } else {
     [
       "--tdm-cam-font",
       "--tdm-cam-font-size",
+      "--tdm-cam-sidebar-font-size",
       "--tdm-cam-text-color",
       "--tdm-cam-text-align",
       "--tdm-cam-offset-x",
       "--tdm-cam-offset-y",
+      "--tdm-cam-sidebar-offset-y",
       "--tdm-cam-text-shadow",
-      "--tdm-cam-frame-shadow",
-      "--tdm-cam-portrait-size"
+      "--tdm-cam-frame-shadow"
     ].forEach((prop) => cameraEl.style.removeProperty(prop));
   }
 
@@ -272,6 +324,9 @@ export function applyThemeToCameraElement(cameraEl, user) {
     }
     badge.classList.toggle("is-left", eff.portraitCorner === "bottom-left");
     badge.classList.toggle("is-right", eff.portraitCorner === "bottom-right");
+    badge.classList.toggle("is-shape-circle", eff.portraitShape === "circle");
+    badge.classList.toggle("is-shape-square", eff.portraitShape === "square");
+    badge.classList.toggle("is-shape-none", eff.portraitShape === "none");
     const img = badge.querySelector("img");
     if (img && img.getAttribute("src") !== portraitUrl) {
       img.setAttribute("src", portraitUrl);
@@ -325,6 +380,17 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: true,
+    onChange: () => {
+      applyThemesToAllCameras();
+      window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { scope: "world" } }));
+    }
+  });
+
+  game.settings.register(CAM_MODULE_ID, "worldPortraitConfig", {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: { ...DEFAULT_WORLD_PORTRAIT },
     onChange: () => {
       applyThemesToAllCameras();
       window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { scope: "world" } }));

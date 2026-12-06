@@ -17,6 +17,7 @@ import {
   getCharacterPortraitForUser,
   getFontStack,
   getUserCustomTheme,
+  getWorldPortraitConfig,
   getWorldTheme,
   isPlayerCustomAllowed,
   normalizeCustomTheme,
@@ -45,9 +46,16 @@ export function openThemeEditorModal() {
 
   const user = game.user;
   const draft = { ...getUserCustomTheme(user) };
+  const worldPortrait = getWorldPortraitConfig();
   const portraitUrl = getCharacterPortraitForUser(user);
   const displayName = user?.character?.name || user?.name || "Jugador";
   const worldTheme = getWorldTheme();
+
+  // Si el GM tiene activado el retrato global y no tiene override propio, precargar los valores globales en el editor
+  const initShowPortrait = draft.showPortrait || (user?.isGM && worldPortrait.showPortrait);
+  const initPortraitCorner = draft.showPortrait ? draft.portraitCorner : worldPortrait.portraitCorner;
+  const initPortraitShape = draft.showPortrait ? draft.portraitShape : worldPortrait.portraitShape;
+  const initPortraitPct = draft.showPortrait ? draft.portraitPct : worldPortrait.portraitPct;
 
   const overlay = document.createElement("div");
   overlay.id = "tdm-cam-theme-editor";
@@ -148,12 +156,23 @@ export function openThemeEditorModal() {
                 <input type="range" id="tdm-te-fontsize" min="10" max="36" step="1" value="${draft.fontSize}" class="tdm-te-range" />
               </div>
               <div class="tdm-te-section">
+                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.SidebarFontSize"))}: <strong id="tdm-te-sfontsize-val">${draft.sidebarFontSize}px</strong></label>
+                <input type="range" id="tdm-te-sfontsize" min="8" max="24" step="1" value="${draft.sidebarFontSize}" class="tdm-te-range" />
+              </div>
+            </div>
+
+            <div class="tdm-te-grid-2">
+              <div class="tdm-te-section">
                 <label class="tdm-te-label" for="tdm-te-align">${escapeHtml(t("TDM_CAM.Editor.TextAlign"))}</label>
                 <select id="tdm-te-align" class="tdm-te-input">
                   <option value="left" ${draft.textAlign === "left" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignLeft"))}</option>
                   <option value="center" ${draft.textAlign === "center" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignCenter"))}</option>
                   <option value="right" ${draft.textAlign === "right" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignRight"))}</option>
                 </select>
+              </div>
+              <div class="tdm-te-section">
+                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.SidebarOffsetY"))}: <strong id="tdm-te-soffsety-val">${draft.sidebarOffsetY}px</strong></label>
+                <input type="range" id="tdm-te-soffsety" min="-40" max="40" step="1" value="${draft.sidebarOffsetY}" class="tdm-te-range" />
               </div>
             </div>
 
@@ -178,25 +197,42 @@ export function openThemeEditorModal() {
                 <input type="range" id="tdm-te-fshadow" min="0" max="100" step="5" value="${draft.frameShadow}" class="tdm-te-range" />
               </div>
             </div>
+          </div>
 
-            <div class="tdm-te-section tdm-te-portrait-box">
-              <label class="tdm-te-check-row">
-                <input type="checkbox" id="tdm-te-show-portrait" ${draft.showPortrait ? "checked" : ""} />
-                <span>${escapeHtml(t("TDM_CAM.Editor.ShowPortrait"))}</span>
-              </label>
-              <div class="tdm-te-grid-2" style="margin-top:8px;">
-                <div>
-                  <label class="tdm-te-label" for="tdm-te-portrait-corner">${escapeHtml(t("TDM_CAM.Editor.PortraitCorner"))}</label>
-                  <select id="tdm-te-portrait-corner" class="tdm-te-input">
-                    <option value="bottom-left" ${draft.portraitCorner === "bottom-left" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerLeft"))}</option>
-                    <option value="bottom-right" ${draft.portraitCorner === "bottom-right" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerRight"))}</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitSize"))}: <strong id="tdm-te-psize-val">${draft.portraitSize}px</strong></label>
-                  <input type="range" id="tdm-te-psize" min="32" max="90" step="2" value="${draft.portraitSize}" class="tdm-te-range" />
-                </div>
+          <!-- Retrato del PJ: disponible SIEMPRE, tanto en temas predefinidos como en personalizado -->
+          <div class="tdm-te-section tdm-te-portrait-box">
+            <label class="tdm-te-check-row">
+              <input type="checkbox" id="tdm-te-show-portrait" ${initShowPortrait ? "checked" : ""} />
+              <span><strong>${escapeHtml(t("TDM_CAM.Editor.ShowPortrait"))}</strong></span>
+            </label>
+            ${
+              user?.isGM
+                ? `<label class="tdm-te-check-row" style="margin-top:4px;font-size:11.5px;color:#f0ab67;">
+                    <input type="checkbox" id="tdm-te-world-portrait" ${worldPortrait.showPortrait ? "checked" : ""} />
+                    <span>${escapeHtml(t("TDM_CAM.Editor.ApplyPortraitWorld"))}</span>
+                  </label>`
+                : ""
+            }
+            <div class="tdm-te-grid-2" style="margin-top:8px;">
+              <div>
+                <label class="tdm-te-label" for="tdm-te-portrait-corner">${escapeHtml(t("TDM_CAM.Editor.PortraitCorner"))}</label>
+                <select id="tdm-te-portrait-corner" class="tdm-te-input">
+                  <option value="bottom-left" ${initPortraitCorner === "bottom-left" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerLeft"))}</option>
+                  <option value="bottom-right" ${initPortraitCorner === "bottom-right" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerRight"))}</option>
+                </select>
               </div>
+              <div>
+                <label class="tdm-te-label" for="tdm-te-portrait-shape">${escapeHtml(t("TDM_CAM.Editor.PortraitShape"))}</label>
+                <select id="tdm-te-portrait-shape" class="tdm-te-input">
+                  <option value="circle" ${initPortraitShape === "circle" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeCircle"))}</option>
+                  <option value="square" ${initPortraitShape === "square" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeSquare"))}</option>
+                  <option value="none" ${initPortraitShape === "none" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeNone"))}</option>
+                </select>
+              </div>
+            </div>
+            <div class="tdm-te-section" style="margin-top:8px;">
+              <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitSize"))}: <strong id="tdm-te-ppct-val">${initPortraitPct}%</strong></label>
+              <input type="range" id="tdm-te-ppct" min="12" max="34" step="1" value="${initPortraitPct}" class="tdm-te-range" />
             </div>
           </div>
         </div>
@@ -224,25 +260,30 @@ export function openThemeEditorModal() {
       frameImg: $("#tdm-te-frame-img")?.value,
       fontFamily: $("#tdm-te-font")?.value,
       fontSize: $("#tdm-te-fontsize")?.value,
+      sidebarFontSize: $("#tdm-te-sfontsize")?.value,
       textColor: $("#tdm-te-color")?.value,
       textAlign: $("#tdm-te-align")?.value,
       offsetX: $("#tdm-te-offsetx")?.value,
       offsetY: $("#tdm-te-offsety")?.value,
+      sidebarOffsetY: $("#tdm-te-soffsety")?.value,
       textShadow: $("#tdm-te-tshadow")?.value,
       frameShadow: $("#tdm-te-fshadow")?.value,
       showPortrait: $("#tdm-te-show-portrait")?.checked,
       portraitCorner: $("#tdm-te-portrait-corner")?.value,
-      portraitSize: $("#tdm-te-psize")?.value
+      portraitShape: $("#tdm-te-portrait-shape")?.value,
+      portraitPct: $("#tdm-te-ppct")?.value
     });
 
   const updatePreview = () => {
     const cfg = readForm();
     $("#tdm-te-fontsize-val").textContent = `${cfg.fontSize}px`;
+    $("#tdm-te-sfontsize-val").textContent = `${cfg.sidebarFontSize}px`;
     $("#tdm-te-offsetx-val").textContent = `${cfg.offsetX}px`;
     $("#tdm-te-offsety-val").textContent = `${cfg.offsetY}px`;
+    $("#tdm-te-soffsety-val").textContent = `${cfg.sidebarOffsetY}px`;
     $("#tdm-te-tshadow-val").textContent = `${cfg.textShadow}%`;
     $("#tdm-te-fshadow-val").textContent = `${cfg.frameShadow}%`;
-    $("#tdm-te-psize-val").textContent = `${cfg.portraitSize}px`;
+    $("#tdm-te-ppct-val").textContent = `${cfg.portraitPct}%`;
 
     const fieldsBox = $("#tdm-te-fields");
     if (fieldsBox) fieldsBox.classList.toggle("is-disabled", !cfg.enabled);
@@ -267,15 +308,18 @@ export function openThemeEditorModal() {
     const showBadge = Boolean(cfg.showPortrait && portraitUrl);
     badgeEl.style.display = showBadge ? "block" : "none";
     if (showBadge) {
-      badgeEl.style.width = `${cfg.portraitSize}px`;
-      badgeEl.style.height = `${cfg.portraitSize}px`;
+      badgeEl.style.width = `${cfg.portraitPct}%`;
+      badgeEl.style.height = "auto";
       badgeEl.classList.toggle("is-left", cfg.portraitCorner === "bottom-left");
       badgeEl.classList.toggle("is-right", cfg.portraitCorner === "bottom-right");
+      badgeEl.classList.toggle("is-shape-circle", cfg.portraitShape === "circle");
+      badgeEl.classList.toggle("is-shape-square", cfg.portraitShape === "square");
+      badgeEl.classList.toggle("is-shape-none", cfg.portraitShape === "none");
       if (cfg.portraitCorner === "bottom-left") {
-        nameEl.style.paddingLeft = `${cfg.portraitSize + 12}px`;
+        nameEl.style.paddingLeft = `calc(${cfg.portraitPct}% + 12px)`;
         nameEl.style.textAlign = "left";
       } else {
-        nameEl.style.paddingRight = `${cfg.portraitSize + 12}px`;
+        nameEl.style.paddingRight = `calc(${cfg.portraitPct}% + 12px)`;
         nameEl.style.textAlign = "right";
       }
     }
@@ -319,15 +363,19 @@ export function openThemeEditorModal() {
     $("#tdm-te-frame-img").value = d.frameImg;
     $("#tdm-te-font").value = d.fontFamily;
     $("#tdm-te-fontsize").value = String(d.fontSize);
+    $("#tdm-te-sfontsize").value = String(d.sidebarFontSize);
     $("#tdm-te-color").value = d.textColor;
     $("#tdm-te-align").value = d.textAlign;
     $("#tdm-te-offsetx").value = String(d.offsetX);
     $("#tdm-te-offsety").value = String(d.offsetY);
+    $("#tdm-te-soffsety").value = String(d.sidebarOffsetY);
     $("#tdm-te-tshadow").value = String(d.textShadow);
     $("#tdm-te-fshadow").value = String(d.frameShadow);
     $("#tdm-te-show-portrait").checked = d.showPortrait;
+    if ($("#tdm-te-world-portrait")) $("#tdm-te-world-portrait").checked = false;
     $("#tdm-te-portrait-corner").value = d.portraitCorner;
-    $("#tdm-te-psize").value = String(d.portraitSize);
+    $("#tdm-te-portrait-shape").value = d.portraitShape;
+    $("#tdm-te-ppct").value = String(d.portraitPct);
     updatePreview();
   });
 
@@ -345,6 +393,14 @@ export function openThemeEditorModal() {
 
   $("#tdm-te-save")?.addEventListener("click", async () => {
     const cfg = readForm();
+    if (user?.isGM && $("#tdm-te-world-portrait")) {
+      await game.settings.set(CAM_MODULE_ID, "worldPortraitConfig", {
+        showPortrait: Boolean($("#tdm-te-world-portrait").checked),
+        portraitCorner: cfg.portraitCorner,
+        portraitShape: cfg.portraitShape,
+        portraitPct: cfg.portraitPct
+      });
+    }
     await saveUserCustomTheme(cfg, game.user);
     ui.notifications?.info(t("TDM_CAM.Editor.Saved"));
     close();

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tema 2: Fantasía / Medieval (Marco dorado ornamentado + Cinzel)
-   Aplica tanto en barra normal como en Modo Conversación al Centro.
+   Ajustado de forma independiente para barra lateral y Modo Centro.
    ========================================================================== */
 
 body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom),
@@ -23,13 +23,15 @@ body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek)
   content: none !important;
 }
 
-body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
-body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+/* Banda de nombre — Barra lateral normal (compacta y centrada dentro de la placa) */
+body[data-tdm-cam-theme="fantasy"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="fantasy"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
   position: absolute !important;
   left: 22% !important;
   right: 22% !important;
-  bottom: 4.5% !important;
-  height: 11% !important;
+  bottom: 3.5% !important;
+  height: 11.5% !important;
+  padding: 0 4px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -37,12 +39,45 @@ body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek)
   z-index: 12 !important;
 }
 
-body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="fantasy"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="fantasy"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: "Cinzel", serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.04em !important;
+  color: #fff4d6 !important;
+  text-align: center !important;
+  text-shadow: 0 1px 2px rgba(15, 7, 2, 0.98), 0 0 6px rgba(15, 7, 2, 0.85) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Banda de nombre — Modo Conversación al Centro */
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  left: 22% !important;
+  right: 22% !important;
+  bottom: 4% !important;
+  height: 11.5% !important;
+  padding: 0 6px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
 body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
   background: transparent !important;
   border: none !important;
   font-family: "Cinzel", serif !important;
-  font-size: clamp(11px, 2.2cqh, 21px) !important;
+  font-size: clamp(14px, 2.1vh, 22px) !important;
   font-weight: 700 !important;
   letter-spacing: 0.05em !important;
   color: #fff4d6 !important;
