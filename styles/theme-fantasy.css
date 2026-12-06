@@ -26,10 +26,13 @@ body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek)
 body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
 body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
   position: absolute !important;
-  left: 14px !important;
-  right: 14px !important;
-  bottom: 10px !important;
-  height: auto !important;
+  left: 22% !important;
+  right: 22% !important;
+  bottom: 4.5% !important;
+  height: 11% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   background: transparent !important;
   z-index: 12 !important;
 }
@@ -39,12 +42,12 @@ body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek)
   background: transparent !important;
   border: none !important;
   font-family: "Cinzel", serif !important;
-  font-size: clamp(14px, 2.2cqh, 22px) !important;
+  font-size: clamp(11px, 2.2cqh, 21px) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
-  color: #f5d796 !important;
+  letter-spacing: 0.05em !important;
+  color: #fff4d6 !important;
   text-align: center !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85) !important;
+  text-shadow: 0 1px 3px rgba(15, 7, 2, 0.98), 0 0 8px rgba(15, 7, 2, 0.85) !important;
 }
 
 body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
