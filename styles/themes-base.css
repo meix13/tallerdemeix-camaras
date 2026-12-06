@@ -249,6 +249,11 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.td
   color: #fff8f0;
 }
 
+/* Ocultar el botón nativo toggleDocked de Foundry v14 (rompe la barra lateral de cámaras) */
+#camera-views .camera-view [data-action="toggleDocked"] {
+  display: none !important;
+}
+
 /* ---------- Reordenado Drag & Drop en barra lateral ---------- */
 
 body:not(.do-cam-center-active) #camera-views .camera-view[draggable="true"] {

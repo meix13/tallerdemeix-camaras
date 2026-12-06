@@ -27,11 +27,13 @@ body[data-tdm-cam-theme="scifi"].do-cam-center-active:not(.do-cam-player-peek) #
 body[data-tdm-cam-theme="scifi"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
 body[data-tdm-cam-theme="scifi"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
   position: absolute !important;
+  top: auto !important;
   left: 9% !important;
   right: 9% !important;
   bottom: 2.5% !important;
   height: 14% !important;
   padding: 0 4px !important;
+  margin: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -41,6 +43,16 @@ body[data-tdm-cam-theme="scifi"].do-cam-player-peek #camera-views .camera-view:n
 
 body[data-tdm-cam-theme="scifi"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
 body[data-tdm-cam-theme="scifi"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  transform: none !important;
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
