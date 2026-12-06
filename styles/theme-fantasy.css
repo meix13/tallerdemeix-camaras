@@ -1,9 +1,12 @@
 /* ==========================================================================
    Tema 2: Fantasía / Medieval (Marco dorado ornamentado + Cinzel)
+   Aplica tanto en barra normal como en Modo Conversación al Centro.
    ========================================================================== */
 
-body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) {
+body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) {
   background: #140e0a !important;
+  background-image: none !important;
   padding: 0 !important;
   border: none !important;
   border-radius: 6px !important;
@@ -13,20 +16,30 @@ body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-c
 }
 
 body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
-body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom)::after {
+body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom)::after,
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::after {
   display: none !important;
+  content: none !important;
 }
 
-body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
   position: absolute !important;
   left: 14px !important;
   right: 14px !important;
   bottom: 10px !important;
-  z-index: 8 !important;
+  height: auto !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
   background: transparent !important;
   border: none !important;
   font-family: "Cinzel", serif !important;
-  font-size: 15px !important;
+  font-size: clamp(14px, 2.2cqh, 22px) !important;
   font-weight: 700 !important;
   letter-spacing: 0.06em !important;
   color: #f5d796 !important;
@@ -35,6 +48,9 @@ body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-c
 }
 
 body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
-body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view.do-cam-speaking:not(.tdm-cam-has-custom) {
-  box-shadow: 0 0 0 2px #f5d796, 0 0 22px rgba(217, 154, 68, 0.65) !important;
+body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="fantasy"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom) {
+  box-shadow: 0 0 0 2px #f5d796, 0 0 24px rgba(217, 154, 68, 0.72) !important;
+  transform: none !important;
 }

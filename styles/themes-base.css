@@ -109,9 +109,11 @@
 
 /* ---------- Personalización individual (Tema Personalizado por jugador) ---------- */
 
-#camera-views .camera-view.tdm-cam-has-custom {
+#camera-views .camera-view.tdm-cam-has-custom,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-has-custom {
   box-shadow: var(--tdm-cam-frame-shadow, 0 10px 24px rgba(0, 0, 0, 0.55)) !important;
   background: #110e17 !important;
+  background-image: none !important;
   padding: 0 !important;
   transform: none !important;
   border-radius: 8px !important;
@@ -119,16 +121,26 @@
 }
 
 #camera-views .camera-view.tdm-cam-has-custom::before,
-#camera-views .camera-view.tdm-cam-has-custom::after {
+#camera-views .camera-view.tdm-cam-has-custom::after,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-has-custom::before,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-has-custom::after {
   display: none !important;
+  content: none !important;
 }
 
-#camera-views .camera-view.tdm-cam-has-custom .player-name {
+#camera-views .camera-view.tdm-cam-has-custom .bottom,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-has-custom .bottom {
   position: absolute !important;
   left: 12px !important;
   right: 12px !important;
   bottom: 10px !important;
-  z-index: 8 !important;
+  height: auto !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+#camera-views .camera-view.tdm-cam-has-custom .player-name,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-has-custom .player-name {
   background: transparent !important;
   border: none !important;
   font-family: var(--tdm-cam-font, "Cinzel", serif) !important;
