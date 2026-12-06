@@ -248,9 +248,11 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
   position: fixed !important;
   z-index: 75 !important;
   margin: 0 !important;
+  width: var(--tdm-float-w, 240px) !important;
+  min-width: 140px !important;
+  max-width: 560px !important;
   height: auto !important;
   aspect-ratio: 4 / 3 !important;
-  max-width: none !important;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72) !important;
   pointer-events: all !important;
 }
