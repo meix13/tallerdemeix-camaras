@@ -58,6 +58,20 @@
   src: url("../assets/fonts/bebas-neue-400.woff2") format("woff2");
 }
 
+/* Neutralizar line-height: 36px + position: absolute de Foundry v14 en .player-name strong */
+#camera-views .camera-view .player-name strong {
+  position: static !important;
+  inset: auto !important;
+  line-height: 1.1 !important;
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ---------- Capa de marco PNG transparente sobre la cámara ---------- */
 
 #camera-views .camera-view {
