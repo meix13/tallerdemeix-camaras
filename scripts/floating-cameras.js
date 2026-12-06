@@ -309,12 +309,42 @@ function bindCardInteractions(cardEl, layouts) {
     resizeHandle.addEventListener("pointerdown", (ev) => startResizeFloating(ev, cardEl, userId));
     cardEl.appendChild(resizeHandle);
 
-    // Arrastrar libremente cuando está flotando
-    cardEl.addEventListener("pointerdown", (ev) => startDragFloating(ev, cardEl, userId));
+    // Evitar que tocar el slider de volumen o botones dispare Drag & Drop de la cámara
+    let pointerOnInteractive = false;
+    const isInteractiveTarget = (target) =>
+      Boolean(
+        target?.closest?.(
+          "input, select, button, a, range-picker, .webrtc-volume-slider, .user-controls, .control-bar, .notification-bar, .volume-bar, .tdm-cam-popout-btn, .tdm-cam-float-resize"
+        )
+      );
+
+    cardEl.addEventListener(
+      "pointerdown",
+      (ev) => {
+        pointerOnInteractive = isInteractiveTarget(ev.target);
+        if (pointerOnInteractive) {
+          cardEl.draggable = false;
+          const restoreDraggable = () => {
+            pointerOnInteractive = false;
+            cardEl.draggable = !cardEl.classList.contains("tdm-cam-is-floating");
+          };
+          window.addEventListener("pointerup", restoreDraggable, { once: true });
+          window.addEventListener("pointercancel", restoreDraggable, { once: true });
+          return;
+        }
+        startDragFloating(ev, cardEl, userId);
+      },
+      true
+    );
 
     // Reordenado Drag & Drop cuando está acoplada en la barra
     cardEl.addEventListener("dragstart", (ev) => {
-      if (document.body.classList.contains("do-cam-center-active") || cardEl.classList.contains("tdm-cam-is-floating")) {
+      if (
+        pointerOnInteractive ||
+        isInteractiveTarget(ev.target) ||
+        document.body.classList.contains("do-cam-center-active") ||
+        cardEl.classList.contains("tdm-cam-is-floating")
+      ) {
         ev.preventDefault();
         return;
       }
