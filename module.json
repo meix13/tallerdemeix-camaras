@@ -2,7 +2,7 @@
   "id": "tallerdemeix-camaras",
   "title": "El Taller de Meix - Cámaras y Salas Privadas",
   "description": "Amplía las cámaras de Foundry VTT: Modo Conversación al centro (Cuadrícula o Destacar Orador), Salas Privadas instantáneas sin desconectar LiveKit, barra lateral redimensionable y Ventana Externa para llevar las cámaras a un segundo monitor.",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "compatibility": {
     "minimum": "12",
     "verified": "14.369",

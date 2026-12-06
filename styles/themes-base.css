@@ -180,6 +180,10 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.td
   text-overflow: ellipsis;
 }
 
+#camera-views .camera-view.tdm-cam-has-custom .player-name::before {
+  display: none !important;
+}
+
 body:not(.do-cam-center-active) #camera-views .camera-view.tdm-cam-has-custom .player-name,
 body.do-cam-player-peek #camera-views .camera-view.tdm-cam-has-custom .player-name {
   font-size: var(--tdm-cam-sidebar-font-size, 12px) !important;

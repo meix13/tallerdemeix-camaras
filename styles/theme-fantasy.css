@@ -35,6 +35,7 @@ body[data-tdm-cam-theme="fantasy"].do-cam-player-peek #camera-views .camera-view
   padding: 0 4px !important;
   margin: 0 !important;
   display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
   background: transparent !important;
@@ -49,10 +50,13 @@ body[data-tdm-cam-theme="fantasy"].do-cam-player-peek #camera-views .camera-view
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  width: auto !important;
-  height: auto !important;
+  width: 100% !important;
+  height: 100% !important;
   min-height: 0 !important;
   transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
@@ -68,6 +72,10 @@ body[data-tdm-cam-theme="fantasy"].do-cam-player-peek #camera-views .camera-view
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+body[data-tdm-cam-theme="fantasy"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
+  display: none !important;
 }
 
 /* Banda de nombre — Modo Conversación al Centro */
