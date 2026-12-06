@@ -1,0 +1,353 @@
+/* ==========================================================================
+   El Taller de Meix - Editor de Tema Personalizado (design/tdm-theme.css)
+   ========================================================================== */
+
+.tdm-te-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(6, 8, 13, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tdm-te-modal {
+  width: min(860px, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 138, 71, 0.55);
+  border-top: 3px solid #b82c32;
+  background: linear-gradient(180deg, #1c1625 0%, #130f1a 100%);
+  color: #efe6d8;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.72);
+  font-family: var(--font-primary, sans-serif);
+  overflow: hidden;
+}
+
+.tdm-te-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(217, 138, 71, 0.28);
+  background: rgba(15, 11, 20, 0.55);
+}
+
+.tdm-te-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.tdm-te-brand img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65));
+}
+
+.tdm-te-brand h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #f0ab67;
+  border: none;
+}
+
+.tdm-te-brand p {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #a69b90;
+}
+
+.tdm-te-close {
+  background: #15111c;
+  color: #efe6d8;
+  border: 1px solid rgba(217, 138, 71, 0.35);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.tdm-te-close:hover {
+  border-color: #f0ab67;
+}
+
+.tdm-te-body {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 18px;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+@media (max-width: 760px) {
+  .tdm-te-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tdm-te-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tdm-te-preview-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f0ab67;
+}
+
+.tdm-te-preview-stage {
+  padding: 14px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 40%, #241d31 0%, #0e0b13 100%);
+  border: 1px solid rgba(217, 138, 71, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tdm-te-preview-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #14101c;
+}
+
+.tdm-te-preview-video {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(239, 230, 216, 0.24);
+  font-size: 13px;
+  background: linear-gradient(135deg, #211b2c 0%, #14101d 55%, #1d1522 100%);
+}
+
+.tdm-te-preview-video i {
+  font-size: 32px;
+}
+
+.tdm-te-preview-name {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 8;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.tdm-te-template-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(217, 138, 71, 0.55);
+  background: rgba(217, 138, 71, 0.16);
+  color: #f0ab67;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tdm-te-template-btn:hover {
+  background: rgba(217, 138, 71, 0.28);
+  color: #fff8f0;
+}
+
+.tdm-te-template-hint {
+  margin: 0;
+  font-size: 11px;
+  color: #a69b90;
+  line-height: 1.45;
+}
+
+.tdm-te-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.tdm-te-gm-world {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(158, 36, 41, 0.16);
+  border: 1px solid rgba(184, 44, 50, 0.55);
+}
+
+.tdm-te-enable-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #15111c;
+  border: 1px solid rgba(217, 138, 71, 0.35);
+}
+
+.tdm-te-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.15s ease;
+}
+
+.tdm-te-fields.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.tdm-te-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tdm-te-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tdm-te-label {
+  font-size: 11.5px;
+  color: #d8cfc3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tdm-te-label strong {
+  color: #f0ab67;
+}
+
+.tdm-te-input {
+  width: 100%;
+  height: 30px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 138, 71, 0.3);
+  background: #0e0b13;
+  color: #efe6d8;
+  font-size: 12px;
+}
+
+.tdm-te-input option {
+  background: #1c1625;
+  color: #efe6d8;
+}
+
+.tdm-te-color {
+  width: 100%;
+  height: 30px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 138, 71, 0.3);
+  background: #0e0b13;
+  cursor: pointer;
+}
+
+.tdm-te-range {
+  width: 100%;
+  accent-color: #b82c32;
+  cursor: pointer;
+}
+
+.tdm-te-file-row {
+  display: flex;
+  gap: 5px;
+}
+
+.tdm-te-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #efe6d8;
+  cursor: pointer;
+}
+
+.tdm-te-check-row input {
+  accent-color: #b82c32;
+  cursor: pointer;
+}
+
+.tdm-te-portrait-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #15111c;
+  border: 1px solid rgba(217, 138, 71, 0.25);
+}
+
+.tdm-te-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid rgba(217, 138, 71, 0.28);
+  background: rgba(15, 11, 20, 0.65);
+}
+
+.tdm-te-footer-right {
+  display: flex;
+  gap: 8px;
+}
+
+.tdm-te-btn-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 138, 71, 0.35);
+  background: #1c1625;
+  color: #efe6d8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tdm-te-btn-sec:hover {
+  background: #271f33;
+  border-color: #f0ab67;
+}
+
+.tdm-te-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: 1px solid #f0ab67;
+  background: #9e2429;
+  color: #fff8f0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tdm-te-btn-primary:hover {
+  background: #b82c32;
+}

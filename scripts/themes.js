@@ -1,0 +1,359 @@
+/**
+ * El Taller de Meix - Motor de Temas y Personalización de Cámaras (v2.0)
+ *
+ * Gestiona:
+ *  - 3 temas globales predefinidos con CSS diferenciado: Polaroid, Fantasía y Sci-Fi.
+ *  - Personalización individual por jugador (marco PNG propio, fuente, tamaño, color,
+ *    desplazamiento X/Y, alineación, sombras y retrato del PJ en esquina inferior).
+ *  - Sincronización en tiempo real para toda la mesa (user flags + socket).
+ */
+
+export const CAM_MODULE_ID = "tallerdemeix-camaras";
+export const CAM_SOCKET_NAME = `module.${CAM_MODULE_ID}`;
+export const TEMPLATE_FRAME_PATH = `modules/${CAM_MODULE_ID}/assets/frames/template-frame-800x600.png`;
+
+export const AVAILABLE_FONTS = [
+  { id: "Kalam", label: "Kalam (Manuscrita / Polaroid)", stack: "'Kalam', cursive" },
+  { id: "Cinzel", label: "Cinzel (Fantasía / Medieval)", stack: "'Cinzel', serif" },
+  { id: "Orbitron", label: "Orbitron (Sci-Fi / HUD)", stack: "'Orbitron', sans-serif" },
+  { id: "IM Fell English", label: "IM Fell English (Gótico / Terror)", stack: "'IM Fell English', serif" },
+  { id: "Montserrat", label: "Montserrat (Moderna / Limpia)", stack: "'Montserrat', sans-serif" },
+  { id: "Bebas Neue", label: "Bebas Neue (Titular)", stack: "'Bebas Neue', sans-serif" }
+];
+
+export const THEME_PRESETS = {
+  polaroid: {
+    id: "polaroid",
+    frameImg: "",
+    fontFamily: "Kalam",
+    fontSize: 16,
+    textColor: "#252019",
+    textAlign: "center",
+    offsetX: 0,
+    offsetY: 0,
+    textShadow: 0,
+    frameShadow: 65,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitSize: 48
+  },
+  fantasy: {
+    id: "fantasy",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-fantasy.png`,
+    fontFamily: "Cinzel",
+    fontSize: 15,
+    textColor: "#f5d796",
+    textAlign: "center",
+    offsetX: 0,
+    offsetY: -6,
+    textShadow: 85,
+    frameShadow: 75,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitSize: 48
+  },
+  scifi: {
+    id: "scifi",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`,
+    fontFamily: "Orbitron",
+    fontSize: 13,
+    textColor: "#bae6fd",
+    textAlign: "center",
+    offsetX: 0,
+    offsetY: -8,
+    textShadow: 80,
+    frameShadow: 60,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitSize: 46
+  }
+};
+
+export const DEFAULT_CUSTOM_THEME = {
+  enabled: false,
+  frameImg: "",
+  fontFamily: "Cinzel",
+  fontSize: 16,
+  textColor: "#f5e9d3",
+  textAlign: "center",
+  offsetX: 0,
+  offsetY: -6,
+  textShadow: 75,
+  frameShadow: 65,
+  showPortrait: false,
+  portraitCorner: "bottom-left", // "bottom-left" | "bottom-right"
+  portraitSize: 52
+};
+
+export function getFontStack(fontId) {
+  const found = AVAILABLE_FONTS.find((f) => f.id === fontId);
+  return found ? found.stack : "'Kalam', cursive";
+}
+
+export function getWorldTheme() {
+  try {
+    const val = game.settings.get(CAM_MODULE_ID, "worldTheme");
+    return THEME_PRESETS[val] ? val : "polaroid";
+  } catch {
+    return "polaroid";
+  }
+}
+
+export function isPlayerCustomAllowed() {
+  try {
+    return Boolean(game.settings.get(CAM_MODULE_ID, "allowPlayerCustomTheme"));
+  } catch {
+    return true;
+  }
+}
+
+export function normalizeCustomTheme(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const num = (v, min, max, def) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return def;
+    return Math.min(max, Math.max(min, n));
+  };
+  return {
+    enabled: Boolean(src.enabled),
+    frameImg: typeof src.frameImg === "string" ? src.frameImg.trim() : "",
+    fontFamily: AVAILABLE_FONTS.some((f) => f.id === src.fontFamily) ? src.fontFamily : DEFAULT_CUSTOM_THEME.fontFamily,
+    fontSize: num(src.fontSize, 10, 38, DEFAULT_CUSTOM_THEME.fontSize),
+    textColor: typeof src.textColor === "string" && /^#[0-9a-fA-F]{3,8}$/.test(src.textColor) ? src.textColor : DEFAULT_CUSTOM_THEME.textColor,
+    textAlign: ["left", "center", "right"].includes(src.textAlign) ? src.textAlign : "center",
+    offsetX: num(src.offsetX, -100, 100, 0),
+    offsetY: num(src.offsetY, -100, 100, -6),
+    textShadow: num(src.textShadow, 0, 100, 75),
+    frameShadow: num(src.frameShadow, 0, 100, 65),
+    showPortrait: Boolean(src.showPortrait),
+    portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
+    portraitSize: num(src.portraitSize, 32, 92, 52)
+  };
+}
+
+export function getUserCustomTheme(user) {
+  if (!user) return { ...DEFAULT_CUSTOM_THEME };
+  try {
+    const flag = user.getFlag(CAM_MODULE_ID, "customTheme");
+    return normalizeCustomTheme(flag);
+  } catch {
+    return { ...DEFAULT_CUSTOM_THEME };
+  }
+}
+
+export function getEffectiveThemeForUser(user) {
+  const worldThemeId = getWorldTheme();
+  const base = THEME_PRESETS[worldThemeId] || THEME_PRESETS.polaroid;
+  const custom = getUserCustomTheme(user);
+  const canCustom = Boolean(user?.isGM || isPlayerCustomAllowed());
+
+  if (canCustom && custom.enabled) {
+    return {
+      mode: "custom",
+      baseThemeId: worldThemeId,
+      ...custom
+    };
+  }
+  return {
+    mode: "preset",
+    baseThemeId: worldThemeId,
+    ...base,
+    enabled: false
+  };
+}
+
+export function getCharacterPortraitForUser(user) {
+  if (!user) return "";
+  const charImg = user.character?.img;
+  if (charImg && !String(charImg).includes("mystery-man")) return charImg;
+  const av = user.avatar;
+  if (av && !String(av).includes("mystery-man")) return av;
+  return "";
+}
+
+export async function saveUserCustomTheme(config, targetUser = game.user) {
+  if (!targetUser) return null;
+  const clean = normalizeCustomTheme(config);
+  await targetUser.setFlag(CAM_MODULE_ID, "customTheme", clean);
+  game.socket?.emit(CAM_SOCKET_NAME, {
+    action: "refreshUserTheme",
+    userId: targetUser.id,
+    senderId: game.user?.id
+  });
+  applyThemesToAllCameras();
+  window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { userId: targetUser.id } }));
+  return clean;
+}
+
+export function buildTextShadowCss(strengthPct) {
+  const s = Math.max(0, Math.min(100, Number(strengthPct) || 0)) / 100;
+  if (s <= 0.01) return "none";
+  const a1 = (0.95 * s).toFixed(2);
+  const a2 = (0.75 * s).toFixed(2);
+  const blur = Math.round(2 + 8 * s);
+  return `0 1px 2px rgba(0,0,0,${a1}), 0 0 ${blur}px rgba(0,0,0,${a2})`;
+}
+
+export function buildFrameShadowCss(strengthPct) {
+  const s = Math.max(0, Math.min(100, Number(strengthPct) || 0)) / 100;
+  if (s <= 0.01) return "none";
+  const a = (0.72 * s).toFixed(2);
+  const blur = Math.round(8 + 24 * s);
+  const y = Math.round(3 + 10 * s);
+  return `0 ${y}px ${blur}px rgba(0,0,0,${a})`;
+}
+
+export function applyWorldThemeClass() {
+  const themeId = getWorldTheme();
+  document.body.dataset.tdmCamTheme = themeId;
+}
+
+export function applyThemeToCameraElement(cameraEl, user) {
+  if (!cameraEl) return;
+  const eff = getEffectiveThemeForUser(user);
+  const isCustom = eff.mode === "custom";
+
+  cameraEl.classList.toggle("tdm-cam-has-custom", isCustom);
+  cameraEl.classList.toggle("tdm-cam-has-frame", Boolean(eff.frameImg));
+  cameraEl.dataset.tdmUserTheme = isCustom ? "custom" : eff.baseThemeId;
+
+  // Variables CSS por tarjeta (solo sobreescriben en custom o cuando aplica)
+  if (isCustom) {
+    cameraEl.style.setProperty("--tdm-cam-font", getFontStack(eff.fontFamily));
+    cameraEl.style.setProperty("--tdm-cam-font-size", `${eff.fontSize}px`);
+    cameraEl.style.setProperty("--tdm-cam-text-color", eff.textColor);
+    cameraEl.style.setProperty("--tdm-cam-text-align", eff.textAlign);
+    cameraEl.style.setProperty("--tdm-cam-offset-x", `${eff.offsetX}px`);
+    cameraEl.style.setProperty("--tdm-cam-offset-y", `${eff.offsetY}px`);
+    cameraEl.style.setProperty("--tdm-cam-text-shadow", buildTextShadowCss(eff.textShadow));
+    cameraEl.style.setProperty("--tdm-cam-frame-shadow", buildFrameShadowCss(eff.frameShadow));
+    cameraEl.style.setProperty("--tdm-cam-portrait-size", `${eff.portraitSize}px`);
+  } else {
+    [
+      "--tdm-cam-font",
+      "--tdm-cam-font-size",
+      "--tdm-cam-text-color",
+      "--tdm-cam-text-align",
+      "--tdm-cam-offset-x",
+      "--tdm-cam-offset-y",
+      "--tdm-cam-text-shadow",
+      "--tdm-cam-frame-shadow",
+      "--tdm-cam-portrait-size"
+    ].forEach((prop) => cameraEl.style.removeProperty(prop));
+  }
+
+  // Capa de marco PNG transparente
+  let overlay = cameraEl.querySelector(":scope > .tdm-cam-frame-overlay");
+  if (eff.frameImg) {
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.className = "tdm-cam-frame-overlay";
+      overlay.setAttribute("aria-hidden", "true");
+      cameraEl.appendChild(overlay);
+    }
+    overlay.style.backgroundImage = `url("${eff.frameImg.replaceAll('"', '\\"')}")`;
+  } else if (overlay) {
+    overlay.remove();
+  }
+
+  // Retrato del PJ en esquina inferior (con auto-alineación de texto)
+  const portraitUrl = eff.showPortrait ? getCharacterPortraitForUser(user) : "";
+  const showBadge = Boolean(eff.showPortrait && portraitUrl);
+  cameraEl.classList.toggle("tdm-has-portrait-left", showBadge && eff.portraitCorner === "bottom-left");
+  cameraEl.classList.toggle("tdm-has-portrait-right", showBadge && eff.portraitCorner === "bottom-right");
+
+  let badge = cameraEl.querySelector(":scope > .tdm-cam-portrait-badge");
+  if (showBadge) {
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.className = "tdm-cam-portrait-badge";
+      badge.innerHTML = `<img alt="" />`;
+      cameraEl.appendChild(badge);
+    }
+    badge.classList.toggle("is-left", eff.portraitCorner === "bottom-left");
+    badge.classList.toggle("is-right", eff.portraitCorner === "bottom-right");
+    const img = badge.querySelector("img");
+    if (img && img.getAttribute("src") !== portraitUrl) {
+      img.setAttribute("src", portraitUrl);
+    }
+    const charName = user?.character?.name || user?.name || "";
+    badge.title = charName;
+  } else if (badge) {
+    badge.remove();
+  }
+}
+
+export function applyThemesToAllCameras() {
+  applyWorldThemeClass();
+  const views = document.querySelectorAll("#camera-views .camera-view[data-user]");
+  views.forEach((el) => {
+    const uid = el.dataset.user;
+    const user = uid ? game.users?.get(uid) : null;
+    applyThemeToCameraElement(el, user);
+  });
+}
+
+/* ==========================================================================
+   HOOKS DE INICIALIZACIÓN Y SINCRONIZACIÓN
+   ========================================================================== */
+
+Hooks.once("init", () => {
+  game.settings.register(CAM_MODULE_ID, "worldTheme", {
+    name: "TDM_CAM.Settings.WorldTheme.Name",
+    hint: "TDM_CAM.Settings.WorldTheme.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      polaroid: "TDM_CAM.Themes.Polaroid",
+      fantasy: "TDM_CAM.Themes.Fantasy",
+      scifi: "TDM_CAM.Themes.SciFi"
+    },
+    default: "polaroid",
+    onChange: () => {
+      applyThemesToAllCameras();
+      window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { scope: "world" } }));
+    }
+  });
+
+  game.settings.register(CAM_MODULE_ID, "allowPlayerCustomTheme", {
+    name: "TDM_CAM.Settings.AllowPlayerCustom.Name",
+    hint: "TDM_CAM.Settings.AllowPlayerCustom.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => {
+      applyThemesToAllCameras();
+      window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { scope: "world" } }));
+    }
+  });
+});
+
+Hooks.once("ready", () => {
+  applyThemesToAllCameras();
+
+  game.socket?.on(CAM_SOCKET_NAME, (payload) => {
+    if (!payload || payload.action !== "refreshUserTheme") return;
+    applyThemesToAllCameras();
+    window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { userId: payload.userId } }));
+  });
+});
+
+Hooks.on("renderCameraViews", () => {
+  applyThemesToAllCameras();
+});
+
+Hooks.on("updateUser", (user, changes) => {
+  if (changes?.flags?.[CAM_MODULE_ID] !== undefined || changes?.character !== undefined || changes?.avatar !== undefined) {
+    applyThemesToAllCameras();
+    window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { userId: user?.id } }));
+  }
+});
+
+Hooks.on("updateActor", (actor, changes) => {
+  if (changes?.img !== undefined) {
+    applyThemesToAllCameras();
+    window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { actorId: actor?.id } }));
+  }
+});

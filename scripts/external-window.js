@@ -13,8 +13,19 @@
  */
 
 import { t } from "./i18n.js";
+import {
+  CAM_MODULE_ID,
+  buildFrameShadowCss,
+  buildTextShadowCss,
+  getCharacterPortraitForUser,
+  getEffectiveThemeForUser,
+  getFontStack,
+  getWorldTheme
+} from "./themes.js";
 
 const POPOUT_NAME = "tallerdemeix-camaras-popout";
+const STORAGE_ORDER_KEY = "tdm-cam-ext-user-order";
+const STORAGE_FREE_KEY = "tdm-cam-ext-free-layouts";
 const TILTS = [-1.4, 1.15, -0.85, 1.45, -1.1, 0.9, -1.3, 1.25];
 
 let popoutWin = null;
@@ -22,6 +33,54 @@ let syncTimer = null;
 let hideMainCameras = false;
 let pinnedUserIds = []; // Destacado 100% local (hasta 2 personas)
 let aspectRatio = "4 / 3";
+let freeCanvasMode = false;
+let freeTopZ = 20;
+let dragSourceUserId = null;
+
+function loadStoredOrder() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_ORDER_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredOrder(ids) {
+  try {
+    localStorage.setItem(STORAGE_ORDER_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore
+  }
+}
+
+function loadFreeLayouts() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(STORAGE_FREE_KEY) || "{}");
+    return obj && typeof obj === "object" ? obj : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveFreeLayouts(obj) {
+  try {
+    localStorage.setItem(STORAGE_FREE_KEY, JSON.stringify(obj));
+  } catch {
+    // ignore
+  }
+}
+
+function sortUsersByStoredOrder(users) {
+  const order = loadStoredOrder();
+  if (!order.length) return users;
+  const idxMap = new Map(order.map((id, i) => [id, i]));
+  return [...users].sort((a, b) => {
+    const ia = idxMap.has(a.id) ? idxMap.get(a.id) : 9999;
+    const ib = idxMap.has(b.id) ? idxMap.get(b.id) : 9999;
+    return ia - ib;
+  });
+}
 
 function getLiveKitClient() {
   return game.webrtc?.client?._liveKitClient ?? null;
@@ -148,9 +207,7 @@ function buildPopoutDocument(win) {
 <head>
   <meta charset="utf-8" />
   <title>El Taller de Meix — Cámaras</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="${window.location.origin}/modules/${CAM_MODULE_ID}/styles/themes-base.css" />
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -365,6 +422,112 @@ function buildPopoutDocument(win) {
     .empty {
       text-align: center; color: #94a3b8; font-size: 1rem; margin: auto;
     }
+
+    /* ---------- Temas Fantasía, Sci-Fi y Personalizado en Ventana Externa ---------- */
+    .polaroid[data-theme="fantasy"],
+    .polaroid[data-theme="scifi"],
+    .polaroid[data-theme="custom"] {
+      padding: 0 !important;
+      background: #120e18 !important;
+      border-radius: 8px !important;
+      transform: none !important;
+      overflow: hidden !important;
+    }
+    .polaroid[data-theme="fantasy"]::before,
+    .polaroid[data-theme="scifi"]::before,
+    .polaroid[data-theme="custom"]::before,
+    .polaroid[data-theme="fantasy"]::after,
+    .polaroid[data-theme="scifi"]::after,
+    .polaroid[data-theme="custom"]::after {
+      display: none !important;
+    }
+    .polaroid[data-theme="fantasy"] .video-frame,
+    .polaroid[data-theme="scifi"] .video-frame,
+    .polaroid[data-theme="custom"] .video-frame {
+      border-radius: 8px;
+      box-shadow: none;
+    }
+    .polaroid[data-theme="fantasy"] .bottom-name,
+    .polaroid[data-theme="scifi"] .bottom-name,
+    .polaroid[data-theme="custom"] .bottom-name {
+      left: 12px; right: 12px; bottom: 10px;
+      height: auto;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .polaroid[data-theme="fantasy"] .bottom-name .color-dot,
+    .polaroid[data-theme="scifi"] .bottom-name .color-dot,
+    .polaroid[data-theme="custom"] .bottom-name .color-dot {
+      display: none;
+    }
+    .polaroid.has-portrait-left .bottom-name {
+      justify-content: flex-start !important;
+      padding-left: calc(var(--ext-portrait-size, 52px) + 12px) !important;
+    }
+    .polaroid.has-portrait-right .bottom-name {
+      justify-content: flex-end !important;
+      padding-right: calc(var(--ext-portrait-size, 52px) + 12px) !important;
+    }
+
+    .ext-frame-overlay {
+      position: absolute; inset: 0; z-index: 9;
+      pointer-events: none;
+      background-repeat: no-repeat; background-position: center; background-size: 100% 100%;
+    }
+    .ext-portrait-badge {
+      position: absolute; bottom: 8px; z-index: 13;
+      width: var(--ext-portrait-size, 52px); height: var(--ext-portrait-size, 52px);
+      border-radius: 50%; overflow: hidden;
+      border: 2px solid rgba(240, 171, 103, 0.9);
+      background: #130f1a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      display: none;
+    }
+    .ext-portrait-badge.is-left { left: 10px; }
+    .ext-portrait-badge.is-right { right: 10px; }
+    .ext-portrait-badge img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+    }
+
+    /* Reordenado en Cuadrícula */
+    .polaroid.drag-over {
+      outline: 3px dashed #f0ab67;
+      outline-offset: 4px;
+    }
+
+    /* Modo Lienzo Libre en Ventana Externa */
+    #stage-wrap.is-free-canvas {
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    #stage-wrap.is-free-canvas #grid-area {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #stage-wrap.is-free-canvas .polaroid {
+      position: absolute !important;
+      height: auto !important;
+      max-width: none !important;
+      cursor: grab;
+      transition: box-shadow 0.15s ease;
+    }
+    #stage-wrap.is-free-canvas .polaroid:active {
+      cursor: grabbing;
+    }
+    .ext-resize-handle {
+      position: absolute; right: 3px; bottom: 3px;
+      width: 18px; height: 18px; z-index: 25;
+      cursor: nwse-resize; display: none;
+      background: linear-gradient(135deg, transparent 45%, rgba(240, 171, 103, 0.9) 45%, rgba(240, 171, 103, 0.9) 60%, transparent 60%, transparent 72%, rgba(240, 171, 103, 0.9) 72%);
+      border-radius: 0 0 6px 0;
+    }
+    #stage-wrap.is-free-canvas .ext-resize-handle {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -376,6 +539,8 @@ function buildPopoutDocument(win) {
     </div>
     <div class="btns">
       <button id="btn-grid" title="${t("TDM_CAM.GridTitle")}">${t("TDM_CAM.Grid")}</button>
+      <button id="btn-free-mode" title="${t("TDM_CAM.ExtFreeModeTitle")}">${t("TDM_CAM.ExtFreeMode")}</button>
+      <button id="btn-reset-free" style="display:none;" title="${t("TDM_CAM.ExtResetFreeTitle")}">${t("TDM_CAM.ExtResetFree")}</button>
       <button id="btn-aspect" title="4:3 / 16:9">4:3</button>
       <button id="btn-hide-main" title="${t("TDM_CAM.ExtHideTitle")}">${t("TDM_CAM.ExtHideFoundry")}</button>
       <button id="btn-fullscreen" title="${t("TDM_CAM.ExtFullscreen")}">${t("TDM_CAM.ExtFullscreen")}</button>
@@ -391,7 +556,19 @@ function buildPopoutDocument(win) {
   doc.close();
 
   doc.getElementById("btn-grid").onclick = () => {
+    freeCanvasMode = false;
     pinnedUserIds = [];
+    syncPopoutWindow();
+  };
+
+  doc.getElementById("btn-free-mode").onclick = () => {
+    freeCanvasMode = !freeCanvasMode;
+    if (freeCanvasMode) pinnedUserIds = [];
+    syncPopoutWindow();
+  };
+
+  doc.getElementById("btn-reset-free").onclick = () => {
+    saveFreeLayouts({});
     syncPopoutWindow();
   };
 
@@ -420,6 +597,140 @@ function buildPopoutDocument(win) {
   win.addEventListener("resize", () => syncPopoutWindow());
 }
 
+function applyThemeToPopoutTile(tile, user) {
+  const eff = getEffectiveThemeForUser(user);
+  const themeKey = eff.mode === "custom" ? "custom" : eff.baseThemeId;
+  tile.dataset.theme = themeKey;
+
+  const frameEl = tile.querySelector(".ext-frame-overlay");
+  if (frameEl) {
+    frameEl.style.backgroundImage = eff.frameImg
+      ? `url("${window.location.origin}/${eff.frameImg.replace(/^\/+/, "").replaceAll('"', '\\"')}")`
+      : "none";
+  }
+
+  const nameRow = tile.querySelector(".bottom-name");
+  if (nameRow) {
+    if (themeKey === "polaroid") {
+      nameRow.style.fontFamily = '"Kalam", cursive, sans-serif';
+      nameRow.style.fontSize = "";
+      nameRow.style.color = "";
+      nameRow.style.textShadow = "";
+      nameRow.style.transform = "";
+      nameRow.style.justifyContent = "center";
+    } else {
+      nameRow.style.fontFamily = getFontStack(eff.fontFamily);
+      nameRow.style.fontSize = `${eff.fontSize}px`;
+      nameRow.style.color = eff.textColor;
+      nameRow.style.textShadow = buildTextShadowCss(eff.textShadow);
+      nameRow.style.transform = `translate(${eff.offsetX || 0}px, ${eff.offsetY || 0}px)`;
+      nameRow.style.justifyContent =
+        eff.textAlign === "left" ? "flex-start" : eff.textAlign === "right" ? "flex-end" : "center";
+    }
+  }
+
+  if (themeKey !== "polaroid") {
+    tile.style.boxShadow = buildFrameShadowCss(eff.frameShadow);
+  } else {
+    tile.style.removeProperty("box-shadow");
+  }
+
+  const portraitUrl = eff.showPortrait ? getCharacterPortraitForUser(user) : "";
+  const showPortrait = Boolean(eff.showPortrait && portraitUrl);
+  const badge = tile.querySelector(".ext-portrait-badge");
+  tile.classList.toggle("has-portrait-left", showPortrait && eff.portraitCorner === "bottom-left");
+  tile.classList.toggle("has-portrait-right", showPortrait && eff.portraitCorner === "bottom-right");
+  tile.style.setProperty("--ext-portrait-size", `${eff.portraitSize || 52}px`);
+
+  if (badge) {
+    badge.style.display = showPortrait ? "block" : "none";
+    badge.classList.toggle("is-left", eff.portraitCorner === "bottom-left");
+    badge.classList.toggle("is-right", eff.portraitCorner === "bottom-right");
+    const img = badge.querySelector("img");
+    if (img && showPortrait) {
+      const fullSrc = portraitUrl.startsWith("http")
+        ? portraitUrl
+        : `${window.location.origin}/${portraitUrl.replace(/^\/+/, "")}`;
+      if (img.getAttribute("src") !== fullSrc) img.src = fullSrc;
+    }
+  }
+}
+
+function bindFreeCanvasInteractions(win, tile, userId) {
+  if (tile._extFreeBound) return;
+  tile._extFreeBound = true;
+
+  tile.addEventListener("pointerdown", (ev) => {
+    if (!freeCanvasMode || ev.button !== 0) return;
+    if (ev.target.closest(".ext-resize-handle")) return;
+    ev.preventDefault();
+
+    const gridArea = win.document.getElementById("grid-area");
+    if (!gridArea) return;
+    const areaRect = gridArea.getBoundingClientRect();
+    const tileRect = tile.getBoundingClientRect();
+    const startX = tileRect.left - areaRect.left;
+    const startY = tileRect.top - areaRect.top;
+    const startW = tileRect.width;
+    const startMouseX = ev.clientX;
+    const startMouseY = ev.clientY;
+    freeTopZ += 1;
+    tile.style.zIndex = String(freeTopZ);
+
+    let nextX = startX;
+    let nextY = startY;
+
+    const onMove = (mEv) => {
+      nextX = Math.max(4, Math.min(areaRect.width - startW - 4, startX + (mEv.clientX - startMouseX)));
+      nextY = Math.max(4, Math.min(areaRect.height - tileRect.height - 4, startY + (mEv.clientY - startMouseY)));
+      tile.style.left = `${Math.round(nextX)}px`;
+      tile.style.top = `${Math.round(nextY)}px`;
+    };
+    const onUp = () => {
+      win.removeEventListener("pointermove", onMove);
+      win.removeEventListener("pointerup", onUp);
+      const all = loadFreeLayouts();
+      all[userId] = { x: Math.round(nextX), y: Math.round(nextY), w: Math.round(startW), z: freeTopZ };
+      saveFreeLayouts(all);
+    };
+    win.addEventListener("pointermove", onMove);
+    win.addEventListener("pointerup", onUp, { once: true });
+  });
+
+  const resizeHandle = tile.querySelector(".ext-resize-handle");
+  resizeHandle?.addEventListener("pointerdown", (ev) => {
+    if (!freeCanvasMode || ev.button !== 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    const gridArea = win.document.getElementById("grid-area");
+    if (!gridArea) return;
+    const areaRect = gridArea.getBoundingClientRect();
+    const tileRect = tile.getBoundingClientRect();
+    const startX = tileRect.left - areaRect.left;
+    const startY = tileRect.top - areaRect.top;
+    const startW = tileRect.width;
+    const startMouseX = ev.clientX;
+    freeTopZ += 1;
+    tile.style.zIndex = String(freeTopZ);
+
+    let nextW = startW;
+    const onMove = (mEv) => {
+      nextW = Math.max(150, Math.min(areaRect.width - startX - 8, startW + (mEv.clientX - startMouseX)));
+      tile.style.width = `${Math.round(nextW)}px`;
+    };
+    const onUp = () => {
+      win.removeEventListener("pointermove", onMove);
+      win.removeEventListener("pointerup", onUp);
+      const all = loadFreeLayouts();
+      all[userId] = { x: Math.round(startX), y: Math.round(startY), w: Math.round(nextW), z: freeTopZ };
+      saveFreeLayouts(all);
+    };
+    win.addEventListener("pointermove", onMove);
+    win.addEventListener("pointerup", onUp, { once: true });
+  });
+}
+
 function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
   let tile = existingMap.get(user.id);
   if (!tile) {
@@ -433,16 +744,59 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
         <img class="avatar" src="" alt="" style="display:none;" />
         <span class="pin-badge">${t("TDM_CAM.ExtPin")}</span>
       </div>
+      <div class="ext-frame-overlay"></div>
+      <div class="ext-portrait-badge"><img src="" alt="" /></div>
       <div class="bottom-name">
         <span class="color-dot"></span>
         <span class="name-text"></span>
       </div>
+      <div class="ext-resize-handle"></div>
     `;
     tile.onclick = (ev) => {
+      if (freeCanvasMode) return;
       ev.preventDefault();
       togglePinUser(user.id, Boolean(ev.ctrlKey || ev.shiftKey));
     };
+
+    // Drag & Drop para reordenar en modo Cuadrícula
+    tile.addEventListener("dragstart", () => {
+      if (freeCanvasMode) return;
+      dragSourceUserId = user.id;
+    });
+    tile.addEventListener("dragover", (ev) => {
+      if (freeCanvasMode || !dragSourceUserId || dragSourceUserId === user.id) return;
+      ev.preventDefault();
+      tile.classList.add("drag-over");
+    });
+    tile.addEventListener("dragleave", () => {
+      tile.classList.remove("drag-over");
+    });
+    tile.addEventListener("drop", (ev) => {
+      tile.classList.remove("drag-over");
+      if (freeCanvasMode || !dragSourceUserId || dragSourceUserId === user.id) return;
+      ev.preventDefault();
+      const users = sortUsersByStoredOrder(collectVisibleUsers());
+      const ids = users.map((u) => u.id);
+      const fromIdx = ids.indexOf(dragSourceUserId);
+      const toIdx = ids.indexOf(user.id);
+      if (fromIdx !== -1 && toIdx !== -1) {
+        ids.splice(fromIdx, 1);
+        ids.splice(toIdx, 0, dragSourceUserId);
+        saveStoredOrder(ids);
+        syncPopoutWindow();
+      }
+      dragSourceUserId = null;
+    });
+    tile.addEventListener("dragend", () => {
+      dragSourceUserId = null;
+      doc.querySelectorAll(".polaroid.drag-over").forEach((el) => el.classList.remove("drag-over"));
+    });
+
+    bindFreeCanvasInteractions(popoutWin, tile, user.id);
   }
+
+  tile.draggable = !freeCanvasMode;
+  applyThemeToPopoutTile(tile, user);
 
   const playerColor = user.color?.css || user.color || "#38bdf8";
   tile.style.setProperty("--player-color", playerColor);
@@ -500,15 +854,20 @@ function syncPopoutWindow() {
   const spotStrip = doc.getElementById("spotlight-strip");
   if (!wrap || !gridArea || !spotMain || !spotStrip) return;
 
-  const users = collectVisibleUsers();
+  const users = sortUsersByStoredOrder(collectVisibleUsers());
   const validIds = new Set(users.map((u) => u.id));
   pinnedUserIds = pinnedUserIds.filter((id) => validIds.has(id));
 
-  const isSpotlight = pinnedUserIds.length > 0 && users.length > 1;
+  const isSpotlight = !freeCanvasMode && pinnedUserIds.length > 0 && users.length > 1;
   wrap.classList.toggle("is-spotlight", isSpotlight);
+  wrap.classList.toggle("is-free-canvas", freeCanvasMode);
 
   const btnGrid = doc.getElementById("btn-grid");
-  if (btnGrid) btnGrid.classList.toggle("active", !isSpotlight);
+  if (btnGrid) btnGrid.classList.toggle("active", !isSpotlight && !freeCanvasMode);
+  const btnFree = doc.getElementById("btn-free-mode");
+  if (btnFree) btnFree.classList.toggle("active", freeCanvasMode);
+  const btnResetFree = doc.getElementById("btn-reset-free");
+  if (btnResetFree) btnResetFree.style.display = freeCanvasMode ? "inline-block" : "none";
 
   // Recoger tiles existentes para moverlos sin recrear los <video>
   const existingMap = new Map();
@@ -532,7 +891,25 @@ function syncPopoutWindow() {
   const availH = Math.max(240, wrap.clientHeight - 48);
   const ratio = aspectRatio === "16 / 9" ? 16 / 9 : 4 / 3;
 
-  if (!isSpotlight) {
+  if (freeCanvasMode) {
+    const saved = loadFreeLayouts();
+    const defaultW = Math.max(220, Math.min(380, Math.floor((availW - 40) / Math.min(3, Math.max(1, users.length)))));
+    const cols = Math.max(1, Math.floor((availW - 24) / (defaultW + 20)));
+    users.forEach((user, idx) => {
+      const tile = createOrUpdatePolaroid(doc, existingMap, user, false);
+      if (tile.parentElement !== gridArea) gridArea.appendChild(tile);
+      const pos = saved[user.id] || {
+        x: 20 + (idx % cols) * (defaultW + 20),
+        y: 20 + Math.floor(idx / cols) * (Math.round(defaultW / ratio) + 24),
+        w: defaultW,
+        z: 10 + idx
+      };
+      tile.style.left = `${pos.x}px`;
+      tile.style.top = `${pos.y}px`;
+      tile.style.width = `${pos.w}px`;
+      tile.style.zIndex = String(pos.z || 10);
+    });
+  } else if (!isSpotlight) {
     let bestH = 180;
     const count = users.length;
     for (let cols = 1; cols <= count; cols++) {
@@ -546,6 +923,10 @@ function syncPopoutWindow() {
 
     for (const user of users) {
       const tile = createOrUpdatePolaroid(doc, existingMap, user, false);
+      tile.style.removeProperty("left");
+      tile.style.removeProperty("top");
+      tile.style.removeProperty("width");
+      tile.style.removeProperty("z-index");
       if (tile.parentElement !== gridArea) gridArea.appendChild(tile);
     }
   } else {
@@ -561,10 +942,18 @@ function syncPopoutWindow() {
 
     for (const user of pinnedUsers) {
       const tile = createOrUpdatePolaroid(doc, existingMap, user, true);
+      tile.style.removeProperty("left");
+      tile.style.removeProperty("top");
+      tile.style.removeProperty("width");
+      tile.style.removeProperty("z-index");
       if (tile.parentElement !== spotMain) spotMain.appendChild(tile);
     }
     for (const user of otherUsers) {
       const tile = createOrUpdatePolaroid(doc, existingMap, user, false);
+      tile.style.removeProperty("left");
+      tile.style.removeProperty("top");
+      tile.style.removeProperty("width");
+      tile.style.removeProperty("z-index");
       if (tile.parentElement !== spotStrip) spotStrip.appendChild(tile);
     }
   }
@@ -685,5 +1074,8 @@ Hooks.once("ready", () => {
     window.TallerDeMeixCamaras.openExternalWindow = openExternalCamerasWindow;
     window.TallerDeMeixCamaras.closeExternalWindow = closeExternalCamerasWindow;
   }
+  window.addEventListener("tdm-cam-theme-changed", () => {
+    if (popoutWin && !popoutWin.closed) syncPopoutWindow();
+  });
   window.addEventListener("beforeunload", () => closeExternalCamerasWindow(true));
 });

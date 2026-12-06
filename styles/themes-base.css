@@ -1,0 +1,279 @@
+/* ==========================================================================
+   El Taller de Meix - Cámaras v2.0 — Tipografías Locales y Base de Temas
+   ========================================================================== */
+
+@font-face {
+  font-family: "Kalam";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/kalam-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Kalam";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/kalam-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/cinzel-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/orbitron-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IM Fell English";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/im-fell-english-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/montserrat-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/bebas-neue-400.woff2") format("woff2");
+}
+
+/* ---------- Capa de marco PNG transparente sobre la cámara ---------- */
+
+#camera-views .camera-view {
+  position: relative;
+}
+
+.tdm-cam-frame-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  border-radius: inherit;
+}
+
+/* ---------- Retrato del PJ en esquina inferior ---------- */
+
+.tdm-cam-portrait-badge {
+  position: absolute;
+  bottom: 8px;
+  z-index: 9;
+  width: var(--tdm-cam-portrait-size, 50px);
+  height: var(--tdm-cam-portrait-size, 50px);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(240, 171, 103, 0.9);
+  background: #130f1a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.tdm-cam-portrait-badge.is-left {
+  left: 10px;
+}
+
+.tdm-cam-portrait-badge.is-right {
+  right: 10px;
+}
+
+.tdm-cam-portrait-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* ---------- Personalización individual (Tema Personalizado por jugador) ---------- */
+
+#camera-views .camera-view.tdm-cam-has-custom {
+  box-shadow: var(--tdm-cam-frame-shadow, 0 10px 24px rgba(0, 0, 0, 0.55)) !important;
+  background: #110e17 !important;
+  padding: 0 !important;
+  transform: none !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+#camera-views .camera-view.tdm-cam-has-custom::before,
+#camera-views .camera-view.tdm-cam-has-custom::after {
+  display: none !important;
+}
+
+#camera-views .camera-view.tdm-cam-has-custom .player-name {
+  position: absolute !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 10px !important;
+  z-index: 8 !important;
+  background: transparent !important;
+  border: none !important;
+  font-family: var(--tdm-cam-font, "Cinzel", serif) !important;
+  font-size: var(--tdm-cam-font-size, 16px) !important;
+  color: var(--tdm-cam-text-color, #f5e9d3) !important;
+  text-align: var(--tdm-cam-text-align, center) !important;
+  text-shadow: var(--tdm-cam-text-shadow, 0 2px 6px rgba(0, 0, 0, 0.9)) !important;
+  transform: translate(var(--tdm-cam-offset-x, 0px), var(--tdm-cam-offset-y, -6px)) !important;
+  pointer-events: none;
+  line-height: 1.15 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Auto-alineación del texto cuando el jugador activa el retrato del PJ */
+#camera-views .camera-view.tdm-has-portrait-left .player-name {
+  padding-left: calc(var(--tdm-cam-portrait-size, 50px) + 12px) !important;
+  text-align: left !important;
+}
+
+#camera-views .camera-view.tdm-has-portrait-right .player-name {
+  padding-right: calc(var(--tdm-cam-portrait-size, 50px) + 12px) !important;
+  text-align: right !important;
+}
+
+/* ---------- Botones de Tema y Restablecer en barra de cámaras ---------- */
+
+.tdm-cam-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.tdm-cam-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 138, 71, 0.4);
+  background: rgba(21, 17, 28, 0.9);
+  color: #efe6d8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tdm-cam-quick-btn:hover {
+  background: #271f33;
+  border-color: #f0ab67;
+  color: #f0ab67;
+}
+
+.tdm-cam-quick-btn.is-active {
+  background: #9e2429;
+  border-color: #f0ab67;
+  color: #fff8f0;
+}
+
+/* ---------- Cámaras Flotantes / Arrastrables (Fase 3) ---------- */
+
+#camera-views .camera-view .tdm-cam-float-controls {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 15;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+#camera-views .camera-view:hover .tdm-cam-float-controls,
+#camera-views .camera-view.tdm-cam-is-floating .tdm-cam-float-controls {
+  opacity: 1;
+}
+
+.tdm-cam-float-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(217, 138, 71, 0.55);
+  background: rgba(18, 14, 24, 0.86);
+  color: #f0ab67;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  pointer-events: all;
+}
+
+.tdm-cam-float-btn:hover {
+  background: #9e2429;
+  color: #fff8f0;
+  border-color: #f0ab67;
+}
+
+.tdm-cam-float-btn[data-action="dock-camera"] {
+  cursor: pointer;
+}
+
+body.do-cam-center-active #camera-views .camera-view .tdm-cam-float-controls,
+body.tdm-ext-cams-hidden #camera-views .camera-view .tdm-cam-float-controls,
+body.do-cam-center-active #camera-views .camera-view .tdm-cam-float-resize,
+body.tdm-ext-cams-hidden #camera-views .camera-view .tdm-cam-float-resize {
+  display: none !important;
+}
+
+body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating {
+  position: fixed !important;
+  z-index: 75 !important;
+  margin: 0 !important;
+  height: auto !important;
+  aspect-ratio: 4 / 3 !important;
+  max-width: none !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72) !important;
+  pointer-events: all !important;
+}
+
+body.tdm-cam-is-dragging-float,
+body.tdm-cam-is-dragging-float * {
+  user-select: none !important;
+}
+
+.tdm-cam-float-resize {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  z-index: 16;
+  cursor: nwse-resize;
+  display: none;
+  pointer-events: all;
+  background: linear-gradient(135deg, transparent 45%, rgba(240, 171, 103, 0.85) 45%, rgba(240, 171, 103, 0.85) 60%, transparent 60%, transparent 72%, rgba(240, 171, 103, 0.85) 72%);
+  border-radius: 0 0 6px 0;
+}
+
+body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating .tdm-cam-float-resize {
+  display: block;
+}

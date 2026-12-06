@@ -1,0 +1,24 @@
+/* ==========================================================================
+   Tema 1: Polaroid (Estética clásica envejecida con Kalam)
+   ========================================================================== */
+
+body[data-tdm-cam-theme="polaroid"] #camera-views .camera-view:not(.tdm-cam-has-custom) {
+  border-radius: 4px;
+}
+
+body[data-tdm-cam-theme="polaroid"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) {
+  background: linear-gradient(180deg, #f7f0e1 0%, #eadcc3 100%) !important;
+  padding: 6px 6px 26px 6px !important;
+  border: 1px solid rgba(90, 68, 42, 0.45) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5) !important;
+}
+
+body[data-tdm-cam-theme="polaroid"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  font-family: "Kalam", cursive !important;
+  color: #252019 !important;
+  background: transparent !important;
+  text-shadow: none !important;
+  bottom: 2px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
