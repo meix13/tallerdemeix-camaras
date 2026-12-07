@@ -33,7 +33,11 @@ function escapeHtml(str) {
 }
 
 function getFilePickerClass() {
-  return foundry?.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+  if (foundry?.applications?.apps?.FilePicker?.implementation) {
+    return foundry.applications.apps.FilePicker.implementation;
+  }
+  if (typeof FilePicker !== "undefined") return FilePicker;
+  return globalThis.FilePicker || null;
 }
 
 export function openThemeEditorModal() {
