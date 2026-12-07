@@ -395,6 +395,7 @@ function enforcePrivateRoomIsolation(conf) {
 
                 for (const pubMap of pubMaps) {
                     for (const pub of pubMap.values()) {
+                        if (pub?.trackName === "tdm-bgm-audio") continue;
                         const track = pub?.track || pub?.audioTrack || pub?.videoTrack;
                         if (!track) continue;
 
@@ -404,12 +405,22 @@ function enforcePrivateRoomIsolation(conf) {
 
                         if (typeof track.setVolume === "function") {
                             if (!allowed) {
-                                if (track._doSavedVolume === undefined && typeof track.volume === "number" && track.volume > 0) {
-                                    track._doSavedVolume = track.volume;
+                                if (track._doSavedVolume === undefined) {
+                                    const currentVol =
+                                        typeof track.getVolume === "function"
+                                            ? track.getVolume()
+                                            : typeof track.volume === "number"
+                                                ? track.volume
+                                                : 1;
+                                    track._doSavedVolume = Number.isFinite(currentVol) && currentVol > 0 ? currentVol : 1;
                                 }
                                 try { track.setVolume(0); } catch {}
-                            } else if (track._doSavedVolume !== undefined) {
-                                try { track.setVolume(track._doSavedVolume); } catch {}
+                            } else {
+                                const restoreVol =
+                                    Number.isFinite(track._doSavedVolume) && track._doSavedVolume > 0
+                                        ? track._doSavedVolume
+                                        : 1;
+                                try { track.setVolume(restoreVol); } catch {}
                                 delete track._doSavedVolume;
                             }
                         }
@@ -442,6 +453,11 @@ function enforcePrivateRoomIsolation(conf) {
                 if (camEl) setClass(camEl, "do-is-speaking", false);
             }
         }
+    } else {
+        // Al volver a la Sala Principal, reaplicar los volúmenes configurados por cada usuario en LiveKit
+        try {
+            game.webrtc?.client?._liveKitClient?.applyAllUserAudioVolumes?.();
+        } catch (_e) {}
     }
 }
 

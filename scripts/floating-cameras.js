@@ -317,6 +317,10 @@ function applyStoredOrderToSidebar() {
 
   for (const el of sorted) {
     container.appendChild(el);
+    // Mover un nodo con <video> en Chrome lo pausa automáticamente; reanudarlo al instante
+    el.querySelectorAll("video").forEach((v) => {
+      if (v.srcObject && v.paused) v.play?.().catch(() => {});
+    });
   }
 }
 
@@ -449,6 +453,9 @@ export function refreshFloatingCameras() {
   const layouts = getLayouts();
   document.querySelectorAll("#camera-views .camera-view[data-user]").forEach((el) => {
     bindCardInteractions(el, layouts);
+    el.querySelectorAll("video").forEach((v) => {
+      if (v.srcObject && v.paused) v.play?.().catch(() => {});
+    });
   });
   updateResetButtonVisibility(layouts);
   updateAllFloatingState();
