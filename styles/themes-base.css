@@ -370,18 +370,32 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
   display: block;
 }
 
-/* Mantener vídeo, nombre, forma y controles en cámaras flotantes aunque se pliegue la barra izquierda (#camera-views.minimized) */
+/* Mantener vídeo, nombre, proporción 4:3 y controles en cámaras flotantes aunque se pliegue la barra izquierda (#camera-views.minimized) */
 #camera-views.minimized .camera-view.tdm-cam-is-floating {
   border-radius: 4px !important;
   flex: none !important;
+  height: calc(var(--tdm-float-w, 240px) * 0.75) !important;
+  aspect-ratio: 4 / 3 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 
 #camera-views.minimized .camera-view.tdm-cam-is-floating::after {
   border-radius: inherit !important;
 }
 
+#camera-views.minimized .camera-view.tdm-cam-is-floating .video-container {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
 #camera-views.minimized .camera-view.tdm-cam-is-floating .user-camera {
   display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
 }
 
 #camera-views.minimized .camera-view.tdm-cam-is-floating .player-name,
@@ -391,5 +405,7 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
 
 #camera-views.minimized .camera-view.tdm-cam-is-floating .user-avatar {
   aspect-ratio: unset !important;
+  width: 100% !important;
   height: 100% !important;
+  object-fit: cover !important;
 }
