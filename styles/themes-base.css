@@ -412,11 +412,13 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
 
 /* Ocultar por completo la columna lateral izquierda cuando TODAS las cámaras están flotando */
 body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating {
+  --av-width: 0px !important;
   width: 0 !important;
   min-width: 0 !important;
   max-width: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
+  gap: 0 !important;
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -425,15 +427,14 @@ body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #
   pointer-events: none !important;
 }
 
-body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating > .user-controls,
-body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating > .tdm-cam-quick-bar,
-body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating > #do-cam-resize-handle,
-body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating > .do-cam-normal-toolbar {
+body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating > :not(.scrollable):not(.camera-container):not(.camera-view) {
   display: none !important;
 }
 
 body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating .scrollable,
 body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating .camera-container {
+  width: 0 !important;
+  height: 0 !important;
   overflow: visible !important;
   padding: 0 !important;
   margin: 0 !important;

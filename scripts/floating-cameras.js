@@ -164,6 +164,19 @@ function updateResetButtonVisibility(layouts = getLayouts()) {
   }
 }
 
+function updateAllFloatingState() {
+  const camViews = document.getElementById("camera-views");
+  if (!camViews) return;
+  const allViews = Array.from(camViews.querySelectorAll(".camera-view[data-user]"));
+  const allFloating =
+    allViews.length > 0 &&
+    !isCenterModeActive() &&
+    !document.body.classList.contains("tdm-ext-cams-hidden") &&
+    allViews.every((v) => v.classList.contains("tdm-cam-is-floating"));
+  camViews.classList.toggle("tdm-cam-all-floating", allFloating);
+  document.body.classList.toggle("tdm-cam-all-floating", allFloating);
+}
+
 export async function toggleFloatCamera(userId) {
   if (!userId || !isFloatingAllowedNow()) return;
   const layouts = getLayouts();
@@ -173,6 +186,7 @@ export async function toggleFloatCamera(userId) {
     delete layouts[userId];
     await saveLayouts(layouts);
     applyFloatStyleToCard(cardEl, null);
+    updateAllFloatingState();
     return;
   }
 
@@ -189,6 +203,7 @@ export async function toggleFloatCamera(userId) {
   layouts[userId] = pos;
   await saveLayouts(layouts);
   applyFloatStyleToCard(cardEl, pos);
+  updateAllFloatingState();
 }
 
 export async function resetAllFloatingCameras() {
@@ -196,6 +211,7 @@ export async function resetAllFloatingCameras() {
   document.querySelectorAll("#camera-views .camera-view[data-user]").forEach((el) => {
     applyFloatStyleToCard(el, null);
   });
+  updateAllFloatingState();
 }
 
 function startDragFloating(ev, cardEl, userId) {
@@ -436,18 +452,7 @@ export function refreshFloatingCameras() {
     bindCardInteractions(el, layouts);
   });
   updateResetButtonVisibility(layouts);
-
-  const camViews = document.getElementById("camera-views");
-  if (camViews) {
-    const allViews = Array.from(camViews.querySelectorAll(".camera-view[data-user]"));
-    const allFloating =
-      allViews.length > 0 &&
-      !isCenterModeActive() &&
-      !document.body.classList.contains("tdm-ext-cams-hidden") &&
-      allViews.every((v) => v.classList.contains("tdm-cam-is-floating"));
-    camViews.classList.toggle("tdm-cam-all-floating", allFloating);
-    document.body.classList.toggle("tdm-cam-all-floating", allFloating);
-  }
+  updateAllFloatingState();
 }
 
 Hooks.once("init", () => {
