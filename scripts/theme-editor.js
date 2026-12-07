@@ -44,15 +44,17 @@ export function openThemeEditorModal() {
 
   document.getElementById("tdm-cam-theme-editor")?.remove();
 
-  const user = game.user;
-  const draft = { ...getUserCustomTheme(user) };
+  let targetUser = game.user;
   const worldPortrait = getWorldPortraitConfig();
-  const portraitUrl = getCharacterPortraitForUser(user);
-  const displayName = user?.character?.name || user?.name || "Jugador";
   const worldTheme = getWorldTheme();
 
+  const getDraftFor = (u) => ({ ...getUserCustomTheme(u) });
+  const draft = getDraftFor(targetUser);
+  let portraitUrl = getCharacterPortraitForUser(targetUser);
+  let displayName = targetUser?.character?.name || targetUser?.name || "Jugador";
+
   // Si el GM tiene activado el retrato global y no tiene override propio, precargar los valores globales en el editor
-  const initShowPortrait = draft.showPortrait || (user?.isGM && worldPortrait.showPortrait);
+  const initShowPortrait = draft.showPortrait || (targetUser?.isGM && worldPortrait.showPortrait);
   const initPortraitCorner = draft.showPortrait ? draft.portraitCorner : worldPortrait.portraitCorner;
   const initPortraitShape = draft.showPortrait ? draft.portraitShape : worldPortrait.portraitShape;
   const initPortraitPct = draft.showPortrait ? draft.portraitPct : worldPortrait.portraitPct;
@@ -65,17 +67,39 @@ export function openThemeEditorModal() {
     (f) => `<option value="${escapeHtml(f.id)}" ${draft.fontFamily === f.id ? "selected" : ""}>${escapeHtml(f.label)}</option>`
   ).join("");
 
-  const gmWorldThemeHtml = user?.isGM
+  const userOptionsHtml = game.user?.isGM
+    ? [...(game.users?.values() || [])]
+        .sort((a, b) => (a.isGM === b.isGM ? a.name.localeCompare(b.name) : a.isGM ? -1 : 1))
+        .map((u) => {
+          const roleTag = u.isGM ? "GM" : u.character?.name || t("TDM_CAM.Mock.NoActor");
+          return `<option value="${escapeHtml(u.id)}" ${u.id === targetUser.id ? "selected" : ""}>${escapeHtml(u.name)} (${escapeHtml(roleTag)})</option>`;
+        })
+        .join("")
+    : "";
+
+  const gmWorldThemeHtml = game.user?.isGM
     ? `
       <div class="tdm-te-section tdm-te-gm-world">
-        <label class="tdm-te-label" for="tdm-te-world-theme">
-          <i class="fas fa-crown"></i> ${escapeHtml(t("TDM_CAM.Editor.WorldThemeLabel"))}
-        </label>
-        <select id="tdm-te-world-theme" class="tdm-te-input">
-          <option value="polaroid" ${worldTheme === "polaroid" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Polaroid"))}</option>
-          <option value="fantasy" ${worldTheme === "fantasy" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Fantasy"))}</option>
-          <option value="scifi" ${worldTheme === "scifi" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.SciFi"))}</option>
-        </select>
+        <div class="tdm-te-grid-2">
+          <div>
+            <label class="tdm-te-label" for="tdm-te-world-theme">
+              <i class="fas fa-crown"></i> ${escapeHtml(t("TDM_CAM.Editor.WorldThemeLabel"))}
+            </label>
+            <select id="tdm-te-world-theme" class="tdm-te-input">
+              <option value="polaroid" ${worldTheme === "polaroid" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Polaroid"))}</option>
+              <option value="fantasy" ${worldTheme === "fantasy" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Fantasy"))}</option>
+              <option value="scifi" ${worldTheme === "scifi" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.SciFi"))}</option>
+            </select>
+          </div>
+          <div>
+            <label class="tdm-te-label" for="tdm-te-target-user">
+              <i class="fas fa-user-edit"></i> ${escapeHtml(t("TDM_CAM.Editor.TargetUserLabel"))}
+            </label>
+            <select id="tdm-te-target-user" class="tdm-te-input">
+              ${userOptionsHtml}
+            </select>
+          </div>
+        </div>
       </div>
     `
     : "";
@@ -137,6 +161,10 @@ export function openThemeEditorModal() {
                   <i class="fas fa-times"></i>
                 </button>
               </div>
+              <label class="tdm-te-check-row" style="margin-top:6px;">
+                <input type="checkbox" id="tdm-te-hide-name" ${draft.hideName ? "checked" : ""} />
+                <span>${escapeHtml(t("TDM_CAM.Editor.HideName"))}</span>
+              </label>
             </div>
 
             <div class="tdm-te-grid-2">
@@ -206,7 +234,7 @@ export function openThemeEditorModal() {
               <span><strong>${escapeHtml(t("TDM_CAM.Editor.ShowPortrait"))}</strong></span>
             </label>
             ${
-              user?.isGM
+              game.user?.isGM
                 ? `<label class="tdm-te-check-row" style="margin-top:4px;font-size:11.5px;color:#f0ab67;">
                     <input type="checkbox" id="tdm-te-world-portrait" ${worldPortrait.showPortrait ? "checked" : ""} />
                     <span>${escapeHtml(t("TDM_CAM.Editor.ApplyPortraitWorld"))}</span>
@@ -257,6 +285,7 @@ export function openThemeEditorModal() {
   const readForm = () =>
     normalizeCustomTheme({
       enabled: $("#tdm-te-enabled")?.checked,
+      hideName: $("#tdm-te-hide-name")?.checked,
       frameImg: $("#tdm-te-frame-img")?.value,
       fontFamily: $("#tdm-te-font")?.value,
       fontSize: $("#tdm-te-fontsize")?.value,
@@ -273,6 +302,36 @@ export function openThemeEditorModal() {
       portraitShape: $("#tdm-te-portrait-shape")?.value,
       portraitPct: $("#tdm-te-ppct")?.value
     });
+
+  const loadUserIntoForm = (u) => {
+    targetUser = u || game.user;
+    const d = getDraftFor(targetUser);
+    portraitUrl = getCharacterPortraitForUser(targetUser);
+    displayName = targetUser?.character?.name || targetUser?.name || "Jugador";
+    const nameEl = $("#tdm-te-preview-name");
+    if (nameEl) nameEl.textContent = displayName;
+    const pImg = $("#tdm-te-preview-portrait img");
+    if (pImg) pImg.setAttribute("src", portraitUrl || "");
+
+    $("#tdm-te-enabled").checked = d.enabled;
+    $("#tdm-te-hide-name").checked = d.hideName;
+    $("#tdm-te-frame-img").value = d.frameImg;
+    $("#tdm-te-font").value = d.fontFamily;
+    $("#tdm-te-fontsize").value = String(d.fontSize);
+    $("#tdm-te-sfontsize").value = String(d.sidebarFontSize);
+    $("#tdm-te-color").value = d.textColor;
+    $("#tdm-te-align").value = d.textAlign;
+    $("#tdm-te-offsetx").value = String(d.offsetX);
+    $("#tdm-te-offsety").value = String(d.offsetY);
+    $("#tdm-te-soffsety").value = String(d.sidebarOffsetY);
+    $("#tdm-te-tshadow").value = String(d.textShadow);
+    $("#tdm-te-fshadow").value = String(d.frameShadow);
+    $("#tdm-te-show-portrait").checked = d.showPortrait;
+    $("#tdm-te-portrait-corner").value = d.portraitCorner;
+    $("#tdm-te-portrait-shape").value = d.portraitShape;
+    $("#tdm-te-ppct").value = String(d.portraitPct);
+    updatePreview();
+  };
 
   const updatePreview = () => {
     const cfg = readForm();
@@ -296,6 +355,7 @@ export function openThemeEditorModal() {
     card.style.boxShadow = buildFrameShadowCss(cfg.frameShadow);
     frameEl.style.backgroundImage = cfg.frameImg ? `url("${cfg.frameImg.replaceAll('"', '\\"')}")` : "none";
 
+    nameEl.style.display = cfg.enabled && cfg.hideName ? "none" : "block";
     nameEl.style.fontFamily = getFontStack(cfg.fontFamily);
     nameEl.style.fontSize = `${cfg.fontSize}px`;
     nameEl.style.color = cfg.textColor;
@@ -326,7 +386,7 @@ export function openThemeEditorModal() {
   };
 
   overlay.querySelectorAll("input, select").forEach((el) => {
-    if (el.id === "tdm-te-world-theme") return;
+    if (el.id === "tdm-te-world-theme" || el.id === "tdm-te-target-user") return;
     el.addEventListener("input", updatePreview);
     el.addEventListener("change", updatePreview);
   });
@@ -335,6 +395,11 @@ export function openThemeEditorModal() {
     if (game.user?.isGM) {
       await game.settings.set(CAM_MODULE_ID, "worldTheme", ev.currentTarget.value);
     }
+  });
+
+  $("#tdm-te-target-user")?.addEventListener("change", (ev) => {
+    const picked = game.users?.get(ev.currentTarget.value);
+    if (picked) loadUserIntoForm(picked);
   });
 
   $("#tdm-te-pick-frame")?.addEventListener("click", () => {
@@ -360,6 +425,7 @@ export function openThemeEditorModal() {
   $("#tdm-te-reset")?.addEventListener("click", () => {
     const d = DEFAULT_CUSTOM_THEME;
     $("#tdm-te-enabled").checked = false;
+    $("#tdm-te-hide-name").checked = false;
     $("#tdm-te-frame-img").value = d.frameImg;
     $("#tdm-te-font").value = d.fontFamily;
     $("#tdm-te-fontsize").value = String(d.fontSize);
@@ -393,7 +459,7 @@ export function openThemeEditorModal() {
 
   $("#tdm-te-save")?.addEventListener("click", async () => {
     const cfg = readForm();
-    if (user?.isGM && $("#tdm-te-world-portrait")) {
+    if (game.user?.isGM && $("#tdm-te-world-portrait")) {
       await game.settings.set(CAM_MODULE_ID, "worldPortraitConfig", {
         showPortrait: Boolean($("#tdm-te-world-portrait").checked),
         portraitCorner: cfg.portraitCorner,
@@ -401,7 +467,7 @@ export function openThemeEditorModal() {
         portraitPct: cfg.portraitPct
       });
     }
-    await saveUserCustomTheme(cfg, game.user);
+    await saveUserCustomTheme(cfg, targetUser);
     ui.notifications?.info(t("TDM_CAM.Editor.Saved"));
     close();
   });

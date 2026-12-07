@@ -72,6 +72,7 @@ export const THEME_PRESETS = {
 
 export const DEFAULT_CUSTOM_THEME = {
   enabled: false,
+  hideName: false,
   frameImg: "",
   fontFamily: "Cinzel",
   fontSize: 18,
@@ -127,6 +128,7 @@ export function normalizeCustomTheme(raw) {
   };
   return {
     enabled: Boolean(src.enabled),
+    hideName: Boolean(src.hideName),
     frameImg: typeof src.frameImg === "string" ? src.frameImg.trim() : "",
     fontFamily: AVAILABLE_FONTS.some((f) => f.id === src.fontFamily) ? src.fontFamily : DEFAULT_CUSTOM_THEME.fontFamily,
     fontSize: num(src.fontSize, 10, 38, DEFAULT_CUSTOM_THEME.fontSize),
@@ -264,6 +266,7 @@ export function applyThemeToCameraElement(cameraEl, user) {
 
   cameraEl.classList.toggle("tdm-cam-has-custom", isCustom);
   cameraEl.classList.toggle("tdm-cam-has-frame", Boolean(eff.frameImg));
+  cameraEl.classList.toggle("tdm-cam-hide-name", Boolean(isCustom && eff.hideName));
   cameraEl.dataset.tdmUserTheme = isCustom ? "custom" : eff.baseThemeId;
 
   // Variables CSS por tarjeta (solo sobreescriben en custom o cuando aplica)

@@ -628,6 +628,7 @@ function applyThemeToPopoutTile(tile, user) {
 
   const nameRow = tile.querySelector(".bottom-name");
   if (nameRow) {
+    nameRow.style.display = eff.mode === "custom" && eff.hideName ? "none" : "flex";
     if (themeKey === "polaroid") {
       nameRow.style.fontFamily = '"Kalam", cursive, sans-serif';
       nameRow.style.fontSize = "";

@@ -198,6 +198,11 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.td
   display: none !important;
 }
 
+#camera-views .camera-view.tdm-cam-hide-name .player-name,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-hide-name .player-name {
+  display: none !important;
+}
+
 body:not(.do-cam-center-active) #camera-views .camera-view.tdm-cam-has-custom .player-name,
 body.do-cam-player-peek #camera-views .camera-view.tdm-cam-has-custom .player-name {
   font-size: var(--tdm-cam-sidebar-font-size, 12px) !important;
