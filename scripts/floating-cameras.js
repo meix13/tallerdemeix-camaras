@@ -436,6 +436,18 @@ export function refreshFloatingCameras() {
     bindCardInteractions(el, layouts);
   });
   updateResetButtonVisibility(layouts);
+
+  const camViews = document.getElementById("camera-views");
+  if (camViews) {
+    const allViews = Array.from(camViews.querySelectorAll(".camera-view[data-user]"));
+    const allFloating =
+      allViews.length > 0 &&
+      !isCenterModeActive() &&
+      !document.body.classList.contains("tdm-ext-cams-hidden") &&
+      allViews.every((v) => v.classList.contains("tdm-cam-is-floating"));
+    camViews.classList.toggle("tdm-cam-all-floating", allFloating);
+    document.body.classList.toggle("tdm-cam-all-floating", allFloating);
+  }
 }
 
 Hooks.once("init", () => {
