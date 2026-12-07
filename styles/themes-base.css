@@ -370,7 +370,16 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
   display: block;
 }
 
-/* Mantener vídeo, nombre y controles en cámaras flotantes aunque se pliegue la barra izquierda (#camera-views.minimized) */
+/* Mantener vídeo, nombre, forma y controles en cámaras flotantes aunque se pliegue la barra izquierda (#camera-views.minimized) */
+#camera-views.minimized .camera-view.tdm-cam-is-floating {
+  border-radius: 4px !important;
+  flex: none !important;
+}
+
+#camera-views.minimized .camera-view.tdm-cam-is-floating::after {
+  border-radius: inherit !important;
+}
+
 #camera-views.minimized .camera-view.tdm-cam-is-floating .user-camera {
   display: block !important;
 }
