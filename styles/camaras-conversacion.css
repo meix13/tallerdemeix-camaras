@@ -9,8 +9,25 @@
     display: none !important;
 }
 
-/* 0b. OCULTAR BARRA DE CÁMARAS EN FOUNDRY CUANDO ESTÁN EN VENTANA EXTERNA (MÁS ESPACIO PARA EL TABLERO) */
-body.tdm-ext-cams-hidden:not(.do-cam-center-active) #camera-views,
+/* 0b. OCULTAR BARRA DE CÁMARAS EN FOUNDRY CUANDO ESTÁN EN VENTANA EXTERNA (MÁS ESPACIO PARA EL TABLERO)
+   IMPORTANTE: NO usar display:none en #camera-views porque pausa el decodificador de vídeo de Chrome y
+   el AdaptiveStream/Dynacast de LiveKit congela las cámaras en la Ventana Externa. */
+body.tdm-ext-cams-hidden:not(.do-cam-center-active) #camera-views {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 320px !important;
+    min-width: 320px !important;
+    max-width: 320px !important;
+    height: 240px !important;
+    opacity: 0.001 !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
 body.tdm-ext-cams-hidden:not(.do-cam-center-active) #do-cam-resize-handle {
     display: none !important;
     width: 0 !important;

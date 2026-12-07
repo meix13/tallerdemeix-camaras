@@ -845,9 +845,11 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
 
   if (stream) {
     const nextTrackId = stream.getVideoTracks()[0]?.id || "";
-    if (videoEl.dataset.trackId !== nextTrackId) {
+    if (videoEl.dataset.trackId !== nextTrackId || !videoEl.srcObject) {
       videoEl.srcObject = stream;
       videoEl.dataset.trackId = nextTrackId;
+      videoEl.play?.().catch(() => {});
+    } else if (videoEl.paused) {
       videoEl.play?.().catch(() => {});
     }
     videoEl.style.display = "block";
