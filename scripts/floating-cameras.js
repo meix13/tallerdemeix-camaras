@@ -170,8 +170,7 @@ function updateAllFloatingState() {
   const allViews = Array.from(camViews.querySelectorAll(".camera-view[data-user]"));
   const allFloating =
     allViews.length > 0 &&
-    !isCenterModeActive() &&
-    !document.body.classList.contains("tdm-ext-cams-hidden") &&
+    isFloatingAllowedNow() &&
     allViews.every((v) => v.classList.contains("tdm-cam-is-floating"));
   camViews.classList.toggle("tdm-cam-all-floating", allFloating);
   document.body.classList.toggle("tdm-cam-all-floating", allFloating);
