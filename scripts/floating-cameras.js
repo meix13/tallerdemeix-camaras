@@ -213,6 +213,50 @@ export async function resetAllFloatingCameras() {
   updateAllFloatingState();
 }
 
+export function getFloatingWidthSummary() {
+  const layouts = getLayouts();
+  const entries = Object.entries(layouts).filter(([, pos]) => pos && typeof pos.w === "number");
+  const gmId =
+    (game.user?.isGM && layouts[game.user.id] ? game.user.id : null) ||
+    entries.find(([uid]) => game.users?.get(uid)?.isGM)?.[0] ||
+    null;
+  const gmWidth = gmId ? Math.round(layouts[gmId].w) : null;
+  const sampleWidth = entries.length ? Math.round(entries[0][1].w) : 300;
+  return { count: entries.length, gmId, gmWidth, sampleWidth };
+}
+
+export async function setAllFloatingCamerasWidth(widthPx) {
+  const targetW = Math.max(140, Math.min(560, Math.round(Number(widthPx) || 300)));
+  const layouts = getLayouts();
+  const keys = Object.keys(layouts);
+  if (!keys.length) return { updated: 0, width: targetW };
+
+  for (const uid of keys) {
+    const cur = layouts[uid];
+    if (!cur) continue;
+    const clamped = clampPosition(cur.x ?? 80, cur.y ?? 80, targetW);
+    clamped.z = cur.z || _topZIndex;
+    layouts[uid] = clamped;
+    const cardEl = document.querySelector(`#camera-views .camera-view[data-user="${uid}"]`);
+    if (cardEl) applyFloatStyleToCard(cardEl, clamped);
+  }
+  await saveLayouts(layouts);
+  updateAllFloatingState();
+  return { updated: keys.length, width: targetW };
+}
+
+export async function matchAllFloatingToGM() {
+  const summary = getFloatingWidthSummary();
+  let gmW = summary.gmWidth;
+  if (!gmW && game.user?.isGM) {
+    const gmCard = document.querySelector(`#camera-views .camera-view[data-user="${game.user.id}"]`);
+    if (gmCard) gmW = Math.round(gmCard.getBoundingClientRect().width);
+  }
+  if (!gmW) return { updated: 0, width: 0, missingGM: true };
+  const res = await setAllFloatingCamerasWidth(gmW);
+  return { ...res, missingGM: false };
+}
+
 function startDragFloating(ev, cardEl, userId) {
   if (!isFloatingAllowedNow() || !cardEl.classList.contains("tdm-cam-is-floating") || ev.button !== 0) return;
   if (ev.target.closest("button, select, input, a, .tdm-cam-float-resize")) return;
@@ -480,6 +524,9 @@ Hooks.once("ready", () => {
   window.TallerDeMeixCamaras = window.TallerDeMeixCamaras || {};
   window.TallerDeMeixCamaras.toggleFloatCamera = toggleFloatCamera;
   window.TallerDeMeixCamaras.resetAllFloatingCameras = resetAllFloatingCameras;
+  window.TallerDeMeixCamaras.setAllFloatingCamerasWidth = setAllFloatingCamerasWidth;
+  window.TallerDeMeixCamaras.matchAllFloatingToGM = matchAllFloatingToGM;
+  window.TallerDeMeixCamaras.getFloatingWidthSummary = getFloatingWidthSummary;
 });
 
 Hooks.on("renderCameraViews", () => {

@@ -1784,6 +1784,17 @@ function renderGmModalContent(backdrop, conf) {
                         <input type="range" id="do-cam-normw-slider" min="160" max="560" step="10" value="${currentNormalWidth}" style="width:160px;" />
                     </div>
 
+                    <div class="do-cam-gm-row" style="flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+                        <label for="do-cam-floatw-input">${t("TDM_CAM.Float.WidthLabel")}</label>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <input type="number" id="do-cam-floatw-input" min="140" max="560" step="10" value="${window.TallerDeMeixCamaras?.getFloatingWidthSummary?.()?.gmWidth || window.TallerDeMeixCamaras?.getFloatingWidthSummary?.()?.sampleWidth || 300}" style="width:78px;padding:3px 6px;border-radius:5px;border:1px solid rgba(217,138,71,0.45);background:#130f1a;color:#efe6d8;font-weight:700;text-align:center;" />
+                            <span style="font-size:11px;color:#a69b90;">px</span>
+                            <button type="button" class="do-cam-btn" id="do-cam-floatw-apply" title="${t("TDM_CAM.Float.ApplyWidthTitle")}">${t("TDM_CAM.Float.ApplyWidth")}</button>
+                            <button type="button" class="do-cam-btn do-cam-btn-amber" id="do-cam-floatw-match-gm" title="${t("TDM_CAM.Float.MatchGMTitle")}">${t("TDM_CAM.Float.MatchGM")}</button>
+                            <button type="button" class="do-cam-btn" id="do-cam-floatw-dock-all" title="${t("TDM_CAM.Float.ResetAllTitle")}">${t("TDM_CAM.Float.ResetAll")}</button>
+                        </div>
+                    </div>
+
                     <div class="do-cam-gm-row">
                         <label for="do-cam-allow-peek-cb" style="cursor:pointer;">${t("TDM_CAM.CfgAllowPeek")}</label>
                         <input type="checkbox" id="do-cam-allow-peek-cb" ${conf.allowPlayerPeek ? "checked" : ""} />
@@ -1821,6 +1832,35 @@ function renderGmModalContent(backdrop, conf) {
     `;
 
     backdrop.querySelector("#do-cam-modal-close")?.addEventListener("click", () => backdrop.remove());
+
+    backdrop.querySelector("#do-cam-floatw-apply")?.addEventListener("click", async () => {
+        const inp = backdrop.querySelector("#do-cam-floatw-input");
+        const val = Number(inp?.value || 300);
+        const res = await window.TallerDeMeixCamaras?.setAllFloatingCamerasWidth?.(val);
+        if (!res || res.updated === 0) {
+            ui.notifications?.warn(t("TDM_CAM.Float.NoneFloating"));
+        } else {
+            if (inp) inp.value = String(res.width);
+            ui.notifications?.info(t("TDM_CAM.Float.AppliedWidth", { count: res.updated, width: res.width }));
+        }
+    });
+
+    backdrop.querySelector("#do-cam-floatw-match-gm")?.addEventListener("click", async () => {
+        const res = await window.TallerDeMeixCamaras?.matchAllFloatingToGM?.();
+        if (!res || res.missingGM) {
+            ui.notifications?.warn(t("TDM_CAM.Float.NoGMCamera"));
+        } else if (res.updated === 0) {
+            ui.notifications?.warn(t("TDM_CAM.Float.NoneFloating"));
+        } else {
+            const inp = backdrop.querySelector("#do-cam-floatw-input");
+            if (inp) inp.value = String(res.width);
+            ui.notifications?.info(t("TDM_CAM.Float.MatchedGM", { count: res.updated, width: res.width }));
+        }
+    });
+
+    backdrop.querySelector("#do-cam-floatw-dock-all")?.addEventListener("click", async () => {
+        await window.TallerDeMeixCamaras?.resetAllFloatingCameras?.();
+    });
 
     backdrop.querySelector("#do-cam-modal-toggle-active")?.addEventListener("click", async () => {
         const nextActive = !conf.active;
