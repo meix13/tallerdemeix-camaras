@@ -347,6 +347,16 @@ function resolveUserIdFromLiveKitParticipant(participant, lkClient) {
     return null;
 }
 
+function getConfiguredUserAudioState(uid) {
+    const clientCfg = game.webrtc?.settings?.client || {};
+    const uCfg = (uid && clientCfg.users?.[uid]) || {};
+    const rawVol = uCfg.volume;
+    const hasConfiguredVol = rawVol !== undefined && rawVol !== null && Number.isFinite(Number(rawVol));
+    const vol = hasConfiguredVol ? Math.min(1, Math.max(0, Number(rawVol))) : null;
+    const isMuted = Boolean(clientCfg.muteAll) || Boolean(uCfg.muted) || (vol !== null && vol <= 0);
+    return { vol, isMuted, hasConfiguredVol };
+}
+
 function enforcePrivateRoomIsolation(conf) {
     const activeConf = conf || getConfig();
     const camViews = getCameraViewsElement();
@@ -361,7 +371,7 @@ function enforcePrivateRoomIsolation(conf) {
             setClass(viewEl, "do-cam-private-isolated", !allowed);
 
             viewEl.querySelectorAll("video, audio").forEach(mediaEl => {
-                applyMediaElementIsolation(mediaEl, allowed, isSelf);
+                applyMediaElementIsolation(mediaEl, allowed, isSelf, uid);
             });
         });
     }
@@ -371,7 +381,7 @@ function enforcePrivateRoomIsolation(conf) {
         if (!uid) return;
         const isSelf = uid === game.user?.id;
         const allowed = isSelf || canLocalUserCommunicateWith(uid, activeConf);
-        applyMediaElementIsolation(mediaEl, allowed, isSelf);
+        applyMediaElementIsolation(mediaEl, allowed, isSelf, uid);
     });
 
     try {
@@ -393,6 +403,8 @@ function enforcePrivateRoomIsolation(conf) {
                     participant.tracks
                 ].filter(m => m && typeof m.values === "function");
 
+                let restoredAnyTrackForUser = false;
+
                 for (const pubMap of pubMaps) {
                     for (const pub of pubMap.values()) {
                         if (pub?.trackName === "tdm-bgm-audio") continue;
@@ -405,32 +417,48 @@ function enforcePrivateRoomIsolation(conf) {
 
                         if (typeof track.setVolume === "function") {
                             if (!allowed) {
-                                if (track._doSavedVolume === undefined) {
+                                if (!track._doPrivIsolated) {
                                     const currentVol =
                                         typeof track.getVolume === "function"
                                             ? track.getVolume()
                                             : typeof track.volume === "number"
                                                 ? track.volume
                                                 : 1;
-                                    track._doSavedVolume = Number.isFinite(currentVol) && currentVol > 0 ? currentVol : 1;
+                                    track._doSavedVolume = Number.isFinite(currentVol) ? currentVol : 1;
+                                    track._doPrivIsolated = true;
                                 }
                                 try { track.setVolume(0); } catch {}
-                            } else {
-                                const restoreVol =
-                                    Number.isFinite(track._doSavedVolume) && track._doSavedVolume > 0
-                                        ? track._doSavedVolume
-                                        : 1;
+                            } else if (track._doPrivIsolated) {
+                                const cfg = getConfiguredUserAudioState(uid);
+                                let restoreVol;
+                                if (cfg.isMuted) {
+                                    restoreVol = 0;
+                                } else if (cfg.hasConfiguredVol) {
+                                    restoreVol = cfg.vol;
+                                } else if (Number.isFinite(track._doSavedVolume)) {
+                                    restoreVol = track._doSavedVolume;
+                                } else {
+                                    restoreVol = 1;
+                                }
                                 try { track.setVolume(restoreVol); } catch {}
+                                delete track._doPrivIsolated;
                                 delete track._doSavedVolume;
+                                restoredAnyTrackForUser = true;
                             }
                         }
 
                         if (Array.isArray(track.attachedElements)) {
                             track.attachedElements.forEach(el => {
-                                applyMediaElementIsolation(el, allowed, false);
+                                applyMediaElementIsolation(el, allowed, false, uid);
                             });
                         }
                     }
+                }
+
+                if (restoredAnyTrackForUser) {
+                    try {
+                        lkClient?.applyUserAudioVolume?.(uid);
+                    } catch {}
                 }
             }
         }
@@ -453,15 +481,10 @@ function enforcePrivateRoomIsolation(conf) {
                 if (camEl) setClass(camEl, "do-is-speaking", false);
             }
         }
-    } else {
-        // Al volver a la Sala Principal, reaplicar los volúmenes configurados por cada usuario en LiveKit
-        try {
-            game.webrtc?.client?._liveKitClient?.applyAllUserAudioVolumes?.();
-        } catch (_e) {}
     }
 }
 
-function applyMediaElementIsolation(mediaEl, allowed, isSelf) {
+function applyMediaElementIsolation(mediaEl, allowed, isSelf, uid = null) {
     if (!mediaEl || isSelf) return;
 
     if (!allowed) {
@@ -482,10 +505,27 @@ function applyMediaElementIsolation(mediaEl, allowed, isSelf) {
         }
     } else {
         if (mediaEl.dataset.doPrivMuted === "1") {
-            mediaEl.muted = mediaEl.dataset.doPrevMuted === "1";
+            const targetUid = uid || mediaEl.dataset.tdmLivekitUser || mediaEl.dataset.user || null;
+            const prevMuted = mediaEl.dataset.doPrevMuted === "1";
             const prevVol = parseFloat(mediaEl.dataset.doPrevVol);
-            if (!isNaN(prevVol)) {
-                try { mediaEl.volume = prevVol; } catch {}
+            const isVideoMutedOriginally = mediaEl.tagName === "VIDEO" && prevMuted;
+
+            if (targetUid && !isVideoMutedOriginally) {
+                const cfg = getConfiguredUserAudioState(targetUid);
+                mediaEl.muted = cfg.isMuted;
+                const targetVol = cfg.isMuted
+                    ? 0
+                    : cfg.hasConfiguredVol
+                        ? cfg.vol
+                        : !isNaN(prevVol)
+                            ? prevVol
+                            : 1;
+                try { mediaEl.volume = targetVol; } catch {}
+            } else {
+                mediaEl.muted = prevMuted;
+                if (!isNaN(prevVol)) {
+                    try { mediaEl.volume = prevVol; } catch {}
+                }
             }
             delete mediaEl.dataset.doPrivMuted;
             delete mediaEl.dataset.doPrevMuted;
