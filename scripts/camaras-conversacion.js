@@ -2005,29 +2005,34 @@ Hooks.once("init", () => {
 });
 
 Hooks.on("getSceneControlButtons", (controls) => {
+    if (!game.user?.isGM) return;
+    const isV13Plus = Number(game.release?.generation || 12) >= 13;
     const toolData = {
         name: "dorso-camaras-conversacion",
         title: t("TDM_CAM.ToolTitle"),
         icon: "fa-solid fa-users-viewfinder",
-        visible: game.user?.isGM,
+        order: 1,
+        visible: true,
         button: true,
-        onClick: () => openGmModal(),
-        onChange: () => openGmModal()
+        ...(isV13Plus ? { onChange: () => openGmModal() } : { onClick: () => openGmModal() })
     };
 
     if (Array.isArray(controls)) {
-        const tokenControl = controls.find(c => c.name === "token" || c.name === "tokens");
-        if (tokenControl && Array.isArray(tokenControl.tools)) {
-            tokenControl.tools.push(toolData);
+        let group = controls.find(c => c.name === "tallerdemeix");
+        if (!group) {
+            group = { name: "tallerdemeix", title: "El Taller de Meix", icon: "fa-solid fa-hammer", layer: "tokens", visible: true, tools: [] };
+            controls.push(group);
         }
+        if (!group.tools.some(item => item.name === toolData.name)) group.tools.push(toolData);
     } else if (controls && typeof controls === "object") {
-        const tokenControl = controls.tokens || controls.token;
-        if (tokenControl && tokenControl.tools) {
-            if (Array.isArray(tokenControl.tools)) {
-                tokenControl.tools.push(toolData);
-            } else {
-                tokenControl.tools["dorso-camaras-conversacion"] = toolData;
-            }
+        if (!controls.tallerdemeix) {
+            controls.tallerdemeix = { name: "tallerdemeix", title: "El Taller de Meix", icon: "fa-solid fa-hammer", order: 99, visible: true, onChange: () => {}, tools: {} };
+        }
+        const tools = controls.tallerdemeix.tools;
+        if (Array.isArray(tools)) {
+            if (!tools.some(item => item.name === toolData.name)) tools.push(toolData);
+        } else {
+            tools[toolData.name] = toolData;
         }
     }
 });
