@@ -185,10 +185,11 @@ function updateAllFloatingState() {
 }
 
 function getSelfAvState() {
-  const clientSettings = game.webrtc?.settings?.client;
-  const muted = Boolean(clientSettings?.muted);
-  const hidden = Boolean(clientSettings?.hidden);
-  return { muted, hidden };
+  const uid = game.user?.id;
+  const userSettings = uid ? game.webrtc?.settings?.getUser?.(uid) : null;
+  const muted = Boolean(userSettings?.muted);
+  const hidden = Boolean(userSettings?.hidden);
+  return { muted, hidden, userSettings };
 }
 
 function syncSelfAvControlsState() {
@@ -235,19 +236,24 @@ function ensureSelfAvControls(cardEl, userId) {
   muteBtn.addEventListener("click", async (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
-    const { muted } = getSelfAvState();
+    const { muted, userSettings } = getSelfAvState();
+    if (muted && userSettings && userSettings.canBroadcastAudio === false) {
+      ui.notifications?.warn("WEBRTC.WarningCannotEnableAudio", { localize: true });
+      return;
+    }
     const next = !muted;
     try {
       if (typeof game.webrtc?.settings?.set === "function") {
-        await game.webrtc.settings.set("client", "muted", next);
+        await game.webrtc.settings.set("client", `users.${userId}.muted`, next);
       } else if (typeof game.webrtc?.client?.toggleAudio === "function") {
         await game.webrtc.client.toggleAudio(!next);
       }
+      ui.webrtc?.render?.({ parts: ["controls", userId] });
     } catch (err) {
       console.warn(`${CAM_MODULE_ID} | Could not toggle mic:`, err);
     }
     syncSelfAvControlsState();
-    setTimeout(syncSelfAvControlsState, 120);
+    setTimeout(syncSelfAvControlsState, 160);
   });
 
   const camBtn = document.createElement("button");
@@ -258,19 +264,24 @@ function ensureSelfAvControls(cardEl, userId) {
   camBtn.addEventListener("click", async (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
-    const { hidden } = getSelfAvState();
+    const { hidden, userSettings } = getSelfAvState();
+    if (!hidden && userSettings && userSettings.canBroadcastVideo === false) {
+      ui.notifications?.warn("WEBRTC.WarningCannotEnableVideo", { localize: true });
+      return;
+    }
     const next = !hidden;
     try {
       if (typeof game.webrtc?.settings?.set === "function") {
-        await game.webrtc.settings.set("client", "hidden", next);
+        await game.webrtc.settings.set("client", `users.${userId}.hidden`, next);
       } else if (typeof game.webrtc?.client?.toggleVideo === "function") {
         await game.webrtc.client.toggleVideo(!next);
       }
+      ui.webrtc?.render?.({ parts: ["controls", userId] });
     } catch (err) {
       console.warn(`${CAM_MODULE_ID} | Could not toggle camera:`, err);
     }
     syncSelfAvControlsState();
-    setTimeout(syncSelfAvControlsState, 120);
+    setTimeout(syncSelfAvControlsState, 160);
   });
 
   const cfgBtn = document.createElement("button");
@@ -282,8 +293,12 @@ function ensureSelfAvControls(cardEl, userId) {
   cfgBtn.addEventListener("click", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
-    const AVConfigCls = foundry?.applications?.settings?.menus?.AVConfig ?? globalThis.AVConfig;
-    if (AVConfigCls) new AVConfigCls().render(true);
+    if (typeof game.webrtc?.config?.render === "function") {
+      game.webrtc.config.render({ force: true });
+    } else {
+      const AVConfigCls = foundry?.applications?.settings?.menus?.AVConfig ?? globalThis.AVConfig;
+      if (AVConfigCls) new AVConfigCls().render(true);
+    }
   });
 
   bar.append(muteBtn, camBtn, cfgBtn);
