@@ -361,10 +361,13 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
 
 body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating .user-camera,
 body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating .user-avatar {
-  display: block !important;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
+}
+
+body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating .user-avatar {
+  display: block !important;
 }
 
 /* Controles rápidos propios (silenciar micro, ocultar cámara, ajustes A/V) al pasar el ratón sobre tu cámara flotante */
@@ -451,40 +454,48 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
   display: block;
 }
 
-/* Mantener vídeo, nombre, proporción 4:3 y controles en cámaras flotantes aunque se pliegue la barra izquierda (#camera-views.minimized) */
-#camera-views.minimized .camera-view.tdm-cam-is-floating {
+/* Mantener vídeo, nombre, proporción 4:3 y controles en cámaras flotantes aunque se pliegue la barra izquierda (#camera-views.minimized o v12 .webrtc-dock-minimized) */
+#camera-views.minimized .camera-view.tdm-cam-is-floating,
+#camera-views.webrtc-dock-minimized .camera-view.tdm-cam-is-floating {
   border-radius: 4px !important;
   flex: none !important;
+  width: var(--tdm-float-w, 240px) !important;
   height: auto !important;
   aspect-ratio: var(--tdm-cam-aspect, 4 / 3) !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
 }
 
-#camera-views.minimized .camera-view.tdm-cam-is-floating::after {
+#camera-views.minimized .camera-view.tdm-cam-is-floating::after,
+#camera-views.webrtc-dock-minimized .camera-view.tdm-cam-is-floating::after {
   border-radius: inherit !important;
 }
 
-#camera-views.minimized .camera-view.tdm-cam-is-floating .video-container {
+#camera-views.minimized .camera-view.tdm-cam-is-floating .video-container,
+#camera-views.webrtc-dock-minimized .camera-view.tdm-cam-is-floating .video-container {
   position: relative !important;
   width: 100% !important;
   height: 100% !important;
   overflow: hidden !important;
 }
 
-#camera-views.minimized .camera-view.tdm-cam-is-floating .user-camera {
-  display: block !important;
+#camera-views.minimized .camera-view.tdm-cam-is-floating .user-camera,
+#camera-views.webrtc-dock-minimized .camera-view.tdm-cam-is-floating .user-camera {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
 }
 
 #camera-views.minimized .camera-view.tdm-cam-is-floating .player-name,
-#camera-views.minimized .camera-view.tdm-cam-is-floating .notification-bar {
+#camera-views.minimized .camera-view.tdm-cam-is-floating .notification-bar,
+#camera-views.webrtc-dock-minimized .camera-view.tdm-cam-is-floating .player-name,
+#camera-views.webrtc-dock-minimized .camera-view.tdm-cam-is-floating .notification-bar {
   display: flex !important;
 }
 
-#camera-views.minimized .camera-view.tdm-cam-is-floating .user-avatar {
+#camera-views.minimized .camera-view.tdm-cam-is-floating .user-avatar,
+#camera-views.webrtc-dock-minimized .camera-view.tdm-cam-is-floating .user-avatar {
+  display: block !important;
   aspect-ratio: unset !important;
   width: 100% !important;
   height: 100% !important;
@@ -516,10 +527,11 @@ body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #
   display: none !important;
 }
 
+/* En Foundry v12, .camera-box-dock está en la propia .camera-view: nunca colapsar las tarjetas flotantes */
 body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating .scrollable,
 body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating .camera-container,
 body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating .camera-grid,
-body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating .camera-box-dock {
+body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views.tdm-cam-all-floating .camera-box-dock:not(.tdm-cam-is-floating) {
   width: 0 !important;
   height: 0 !important;
   overflow: visible !important;

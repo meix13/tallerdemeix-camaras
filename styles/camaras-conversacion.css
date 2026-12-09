@@ -126,6 +126,19 @@ body.do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.came
     object-fit: cover !important;
 }
 
+/* En barra superior/inferior (v12/v13/v14) garantizar proporción 4:3 explícita en cada tarjeta para que los temas
+   que posicionan .video-container de forma absoluta no colapsen la altura de .camera-view a 0px en Foundry v12 */
+body:not(.do-cam-center-active) #camera-views:not(.minimized):not(.webrtc-dock-minimized).camera-position-top .camera-view:not(.tdm-cam-is-floating):not(.camera-box-popout),
+body:not(.do-cam-center-active) #camera-views:not(.minimized):not(.webrtc-dock-minimized).camera-position-bottom .camera-view:not(.tdm-cam-is-floating):not(.camera-box-popout),
+body.do-cam-player-peek #camera-views:not(.minimized):not(.webrtc-dock-minimized).camera-position-top .camera-view:not(.tdm-cam-is-floating):not(.camera-box-popout),
+body.do-cam-player-peek #camera-views:not(.minimized):not(.webrtc-dock-minimized).camera-position-bottom .camera-view:not(.tdm-cam-is-floating):not(.camera-box-popout) {
+    width: var(--av-width, 240px) !important;
+    height: auto !important;
+    aspect-ratio: var(--tdm-cam-aspect, 4 / 3) !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+}
+
 /* Tirador de arrastre lateral (#do-cam-resize-handle) para ensanchar/estrechar la barra izquierda */
 #do-cam-resize-handle {
     position: absolute;
@@ -161,6 +174,7 @@ body.do-cam-is-resizing-bar #do-cam-resize-handle .do-cam-resize-grip {
 /* Ocultar el tirador cuando las cámaras están en el Centro, minimizadas o en barra horizontal */
 body.do-cam-center-active:not(.do-cam-player-peek) #do-cam-resize-handle,
 #camera-views.minimized #do-cam-resize-handle,
+#camera-views.webrtc-dock-minimized #do-cam-resize-handle,
 #camera-views.horizontal #do-cam-resize-handle,
 #camera-views.camera-position-bottom #do-cam-resize-handle,
 #camera-views.camera-position-top #do-cam-resize-handle {
