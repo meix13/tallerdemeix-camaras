@@ -79,6 +79,13 @@ function clampPosition(x, y, width) {
 function ensureFloatingVideoVisible(cardEl, userId) {
   const vid = cardEl?.querySelector("video.user-camera");
   if (!vid) return;
+  // Si el usuario tiene su cámara oculta (o está bloqueado), no forzar la visibilidad del <video>
+  // mientras LiveKit termina de cerrar la pista (evita parpadeo avatar <-> cámara).
+  const uSettings = userId ? game.webrtc?.settings?.getUser?.(userId) : null;
+  if (uSettings && (uSettings.hidden || uSettings.blocked)) {
+    vid.hidden = true;
+    return;
+  }
   const lkClient = game.webrtc?.client?._liveKitClient;
   const vTrack = lkClient?.getUserVideoTrack?.(userId);
   const hasLiveTrack = Boolean(vTrack?.mediaStreamTrack && vTrack.mediaStreamTrack.readyState === "live" && !vTrack.isMuted);
@@ -248,7 +255,8 @@ function ensureSelfAvControls(cardEl, userId) {
       } else if (typeof game.webrtc?.client?.toggleAudio === "function") {
         await game.webrtc.client.toggleAudio(!next);
       }
-      ui.webrtc?.render?.({ parts: ["controls", userId] });
+      // Re-renderizar solo "controls" (no la tarjeta de vídeo) evita saltos de posición al silenciar micro
+      ui.webrtc?.render?.({ parts: ["controls"] });
     } catch (err) {
       console.warn(`${CAM_MODULE_ID} | Could not toggle mic:`, err);
     }
@@ -271,12 +279,16 @@ function ensureSelfAvControls(cardEl, userId) {
     }
     const next = !hidden;
     try {
+      // Ocultar el <video> inmediatamente si se está apagando la cámara para evitar parpadeo avatar <-> vídeo
+      const vid = cardEl.querySelector("video.user-camera");
+      if (vid && next) vid.hidden = true;
       if (typeof game.webrtc?.settings?.set === "function") {
         await game.webrtc.settings.set("client", `users.${userId}.hidden`, next);
       } else if (typeof game.webrtc?.client?.toggleVideo === "function") {
         await game.webrtc.client.toggleVideo(!next);
       }
-      ui.webrtc?.render?.({ parts: ["controls", userId] });
+      // Dejar que AVMaster/LiveKit dispare un único render limpio al completar el cambio de pista
+      ui.webrtc?.render?.({ parts: ["controls"] });
     } catch (err) {
       console.warn(`${CAM_MODULE_ID} | Could not toggle camera:`, err);
     }
