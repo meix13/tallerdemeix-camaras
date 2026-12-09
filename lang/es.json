@@ -191,6 +191,11 @@
   "TDM_CAM.Float.NoGMCamera": "No se detectó el ancho de la cámara del GM. Saca primero la cámara del GM o escribe el ancho en px.",
   "TDM_CAM.Float.AppliedWidth": "{count} cámara(s) flotante(s) ajustada(s) a {width}px.",
   "TDM_CAM.Float.MatchedGM": "{count} cámara(s) flotante(s) igualada(s) a la del GM ({width}px).",
+  "TDM_CAM.Float.MuteMic": "Silenciar mi micrófono",
+  "TDM_CAM.Float.UnmuteMic": "Activar mi micrófono",
+  "TDM_CAM.Float.HideCam": "Ocultar mi cámara",
+  "TDM_CAM.Float.ShowCam": "Mostrar mi cámara",
+  "TDM_CAM.Float.OpenAVConfig": "Abrir configuración de Audio/Vídeo",
 
   "TDM_CAM.Mock.BtnStart": "Demo (4)",
   "TDM_CAM.Mock.BtnStop": "Quitar Demo",

@@ -191,6 +191,11 @@
   "TDM_CAM.Float.NoGMCamera": "Could not detect the GM camera width. Detach the GM camera first or type a width in px.",
   "TDM_CAM.Float.AppliedWidth": "{count} floating camera(s) resized to {width}px.",
   "TDM_CAM.Float.MatchedGM": "{count} floating camera(s) matched to GM size ({width}px).",
+  "TDM_CAM.Float.MuteMic": "Mute my microphone",
+  "TDM_CAM.Float.UnmuteMic": "Unmute my microphone",
+  "TDM_CAM.Float.HideCam": "Hide my camera",
+  "TDM_CAM.Float.ShowCam": "Show my camera",
+  "TDM_CAM.Float.OpenAVConfig": "Open Audio/Video configuration",
 
   "TDM_CAM.Mock.BtnStart": "Demo (4)",
   "TDM_CAM.Mock.BtnStop": "Clear Demo",

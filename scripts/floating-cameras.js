@@ -174,6 +174,121 @@ function updateAllFloatingState() {
     allViews.every((v) => v.classList.contains("tdm-cam-is-floating"));
   camViews.classList.toggle("tdm-cam-all-floating", allFloating);
   document.body.classList.toggle("tdm-cam-all-floating", allFloating);
+
+  if (allFloating) {
+    requestAnimationFrame(() => {
+      allViews.forEach((v) => {
+        ensureFloatingVideoVisible(v, v.dataset.user);
+      });
+    });
+  }
+}
+
+function getSelfAvState() {
+  const clientSettings = game.webrtc?.settings?.client;
+  const muted = Boolean(clientSettings?.muted);
+  const hidden = Boolean(clientSettings?.hidden);
+  return { muted, hidden };
+}
+
+function syncSelfAvControlsState() {
+  const uid = game.user?.id;
+  if (!uid) return;
+  const bar = document.querySelector(`#camera-views .camera-view[data-user="${uid}"] .tdm-cam-self-av-bar`);
+  if (!bar) return;
+
+  const { muted, hidden } = getSelfAvState();
+  bar.classList.toggle("has-off-state", muted || hidden);
+
+  const muteBtn = bar.querySelector('[data-action="self-toggle-mute"]');
+  if (muteBtn) {
+    muteBtn.classList.toggle("is-off", muted);
+    muteBtn.title = muted ? t("TDM_CAM.Float.UnmuteMic") : t("TDM_CAM.Float.MuteMic");
+    const icon = muteBtn.querySelector("i");
+    if (icon) icon.className = muted ? "fas fa-microphone-slash" : "fas fa-microphone";
+  }
+
+  const camBtn = bar.querySelector('[data-action="self-toggle-video"]');
+  if (camBtn) {
+    camBtn.classList.toggle("is-off", hidden);
+    camBtn.title = hidden ? t("TDM_CAM.Float.ShowCam") : t("TDM_CAM.Float.HideCam");
+    const icon = camBtn.querySelector("i");
+    if (icon) icon.className = hidden ? "fas fa-video-slash" : "fas fa-video";
+  }
+}
+
+function ensureSelfAvControls(cardEl, userId) {
+  if (!cardEl || !userId || userId !== game.user?.id) return;
+  if (cardEl.querySelector(":scope > .tdm-cam-self-av-bar")) {
+    syncSelfAvControlsState();
+    return;
+  }
+
+  const bar = document.createElement("div");
+  bar.className = "tdm-cam-self-av-bar";
+
+  const muteBtn = document.createElement("button");
+  muteBtn.type = "button";
+  muteBtn.className = "tdm-cam-self-av-btn";
+  muteBtn.dataset.action = "self-toggle-mute";
+  muteBtn.innerHTML = `<i class="fas fa-microphone"></i>`;
+  muteBtn.addEventListener("click", async (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const { muted } = getSelfAvState();
+    const next = !muted;
+    try {
+      if (typeof game.webrtc?.settings?.set === "function") {
+        await game.webrtc.settings.set("client", "muted", next);
+      } else if (typeof game.webrtc?.client?.toggleAudio === "function") {
+        await game.webrtc.client.toggleAudio(!next);
+      }
+    } catch (err) {
+      console.warn(`${CAM_MODULE_ID} | Could not toggle mic:`, err);
+    }
+    syncSelfAvControlsState();
+    setTimeout(syncSelfAvControlsState, 120);
+  });
+
+  const camBtn = document.createElement("button");
+  camBtn.type = "button";
+  camBtn.className = "tdm-cam-self-av-btn";
+  camBtn.dataset.action = "self-toggle-video";
+  camBtn.innerHTML = `<i class="fas fa-video"></i>`;
+  camBtn.addEventListener("click", async (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const { hidden } = getSelfAvState();
+    const next = !hidden;
+    try {
+      if (typeof game.webrtc?.settings?.set === "function") {
+        await game.webrtc.settings.set("client", "hidden", next);
+      } else if (typeof game.webrtc?.client?.toggleVideo === "function") {
+        await game.webrtc.client.toggleVideo(!next);
+      }
+    } catch (err) {
+      console.warn(`${CAM_MODULE_ID} | Could not toggle camera:`, err);
+    }
+    syncSelfAvControlsState();
+    setTimeout(syncSelfAvControlsState, 120);
+  });
+
+  const cfgBtn = document.createElement("button");
+  cfgBtn.type = "button";
+  cfgBtn.className = "tdm-cam-self-av-btn";
+  cfgBtn.dataset.action = "self-open-av-config";
+  cfgBtn.title = t("TDM_CAM.Float.OpenAVConfig");
+  cfgBtn.innerHTML = `<i class="fas fa-sliders-h"></i>`;
+  cfgBtn.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const AVConfigCls = foundry?.applications?.settings?.menus?.AVConfig ?? globalThis.AVConfig;
+    if (AVConfigCls) new AVConfigCls().render(true);
+  });
+
+  bar.append(muteBtn, camBtn, cfgBtn);
+  cardEl.appendChild(bar);
+  syncSelfAvControlsState();
 }
 
 export async function toggleFloatCamera(userId) {
@@ -400,7 +515,7 @@ function bindCardInteractions(cardEl, layouts) {
     const isInteractiveTarget = (target) =>
       Boolean(
         target?.closest?.(
-          "input, select, button, a, range-picker, .webrtc-volume-slider, .user-controls, .control-bar, .notification-bar, .volume-bar, .tdm-cam-popout-btn, .tdm-cam-float-resize"
+          "input, select, button, a, range-picker, .webrtc-volume-slider, .user-controls, .control-bar, .notification-bar, .volume-bar, .tdm-cam-popout-btn, .tdm-cam-float-resize, .tdm-cam-self-av-bar"
         )
       );
 
@@ -489,6 +604,7 @@ function bindCardInteractions(cardEl, layouts) {
     });
   }
 
+  ensureSelfAvControls(cardEl, userId);
   applyFloatStyleToCard(cardEl, layouts[userId] || null);
 }
 
@@ -501,6 +617,7 @@ export function refreshFloatingCameras() {
       if (v.srcObject && v.paused) v.play?.().catch(() => {});
     });
   });
+  syncSelfAvControlsState();
   updateResetButtonVisibility(layouts);
   updateAllFloatingState();
 }
