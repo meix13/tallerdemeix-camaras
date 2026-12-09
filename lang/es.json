@@ -134,6 +134,9 @@
   "TDM_CAM.Themes.Polaroid": "Polaroid (Clásico envejecido · Kalam)",
   "TDM_CAM.Themes.Fantasy": "Fantasía / Medieval (Marco dorado · Cinzel)",
   "TDM_CAM.Themes.SciFi": "Sci-Fi / Cyberpunk (Marco HUD · Orbitron)",
+  "TDM_CAM.Themes.Confidencial": "Expediente Confidencial (Carpeta investigación · Kalam)",
+  "TDM_CAM.Themes.Camara": "Cámara VHS / CCTV (Monitor retro REC · Orbitron)",
+  "TDM_CAM.Themes.Credencial": "Credencial de Agente (Acceso táctico · Montserrat)",
 
   "TDM_CAM.Editor.OpenBtn": "Tema",
   "TDM_CAM.Editor.OpenBtnTitle": "Personalizar marco de cámara y tema visual",

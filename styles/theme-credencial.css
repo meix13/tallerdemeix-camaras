@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Tema 6: Credencial de Agente (Security Access táctico + Montserrat)
+   Ajustado de forma independiente para barra lateral y Modo Centro.
+   ========================================================================== */
+
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) {
+  background: transparent !important;
+  background-image: none !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.76));
+  transform: none !important;
+  overflow: visible !important;
+}
+
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom)::after,
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Encajar el vídeo dentro de la ventana interior de la acreditación */
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container {
+  position: absolute !important;
+  top: 13% !important;
+  left: 8.5% !important;
+  right: 8.5% !important;
+  bottom: 17% !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: hidden !important;
+  background: #0a1420 !important;
+  border-radius: 4px !important;
+}
+
+/* Banda inferior azul táctico a la derecha de "ID / AGENTE:" — Barra lateral */
+body[data-tdm-cam-theme="credencial"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="credencial"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  top: auto !important;
+  left: 30% !important;
+  right: 6% !important;
+  bottom: 4.5% !important;
+  height: 10% !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="credencial"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="credencial"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: "Montserrat", sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #e0f2fe !important;
+  text-align: left !important;
+  text-shadow: 0 0 6px rgba(56, 189, 248, 0.55) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
+  display: none !important;
+}
+
+/* Banda inferior — Modo Conversación al Centro */
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  left: 30% !important;
+  right: 6% !important;
+  bottom: 4.5% !important;
+  height: 10% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  background: transparent !important;
+  border: none !important;
+  font-family: "Montserrat", sans-serif !important;
+  font-size: clamp(14px, 2.1vh, 22px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #e0f2fe !important;
+  text-align: left !important;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.7) !important;
+}
+
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom) {
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 5px rgba(125, 211, 252, 0.75));
+  transform: none !important;
+}

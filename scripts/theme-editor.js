@@ -93,7 +93,10 @@ function getLiveVideoStreamForUser(userId) {
 
 const BUILTIN_FRAME_URLS = {
   fantasy: `modules/${CAM_MODULE_ID}/assets/frames/frame-fantasy.png`,
-  scifi: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`
+  scifi: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`,
+  confidencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-confidencial.png`,
+  camara: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.png`,
+  credencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.png`
 };
 
 export function openThemeEditorModal() {
@@ -150,6 +153,9 @@ export function openThemeEditorModal() {
               <option value="polaroid" ${worldTheme === "polaroid" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Polaroid"))}</option>
               <option value="fantasy" ${worldTheme === "fantasy" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Fantasy"))}</option>
               <option value="scifi" ${worldTheme === "scifi" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.SciFi"))}</option>
+              <option value="confidencial" ${worldTheme === "confidencial" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Confidencial"))}</option>
+              <option value="camara" ${worldTheme === "camara" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Camara"))}</option>
+              <option value="credencial" ${worldTheme === "credencial" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Credencial"))}</option>
             </select>
           </div>
           <div>
@@ -466,8 +472,15 @@ export function openThemeEditorModal() {
     } else {
       card.dataset.previewTheme = activeWorldTheme;
       if (modeBadge) {
-        modeBadge.textContent =
-          activeWorldTheme === "fantasy" ? "Fantasía" : activeWorldTheme === "scifi" ? "Sci-Fi" : "Polaroid";
+        const badgeLabels = {
+          polaroid: "Polaroid",
+          fantasy: "Fantasía",
+          scifi: "Sci-Fi",
+          confidencial: "Confidencial",
+          camara: "VHS / CCTV",
+          credencial: "Credencial"
+        };
+        modeBadge.textContent = badgeLabels[activeWorldTheme] || activeWorldTheme;
       }
       card.style.removeProperty("box-shadow");
       const builtinFrame = BUILTIN_FRAME_URLS[activeWorldTheme];

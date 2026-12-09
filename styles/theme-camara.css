@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Tema 5: Cámara VHS / CCTV (Monitor CRT retro + REC + Orbitron)
+   Ajustado de forma independiente para barra lateral y Modo Centro.
+   ========================================================================== */
+
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) {
+  background: #0c0e0d !important;
+  background-image: none !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78) !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view:not(.tdm-cam-has-custom)::after,
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Encajar el vídeo dentro de la pantalla CRT sin tapar la banda inferior SUJETO / ID */
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container {
+  position: absolute !important;
+  top: 4.5% !important;
+  left: 3.5% !important;
+  right: 3.5% !important;
+  bottom: 15.5% !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: hidden !important;
+  background: #070a08 !important;
+  border-radius: 6px !important;
+}
+
+/* Banda inferior CRT a la derecha de "SUJETO / ID:" — Barra lateral */
+body[data-tdm-cam-theme="camara"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="camara"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  top: auto !important;
+  left: 32% !important;
+  right: 12% !important;
+  bottom: 3.6% !important;
+  height: 9.8% !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="camara"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="camara"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: "Orbitron", monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #f5e6b8 !important;
+  text-align: left !important;
+  text-shadow: 0 0 6px rgba(245, 230, 184, 0.6) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
+  display: none !important;
+}
+
+/* Banda inferior CRT — Modo Conversación al Centro */
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  left: 32% !important;
+  right: 12% !important;
+  bottom: 3.6% !important;
+  height: 9.8% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  background: transparent !important;
+  border: none !important;
+  font-family: "Orbitron", monospace !important;
+  font-size: clamp(13px, 2vh, 21px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #f5e6b8 !important;
+  text-align: left !important;
+  text-shadow: 0 0 8px rgba(245, 230, 184, 0.72) !important;
+}
+
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="camara"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom) {
+  box-shadow: 0 0 0 2px #4ade80, 0 0 24px rgba(74, 222, 128, 0.65) !important;
+  transform: none !important;
+}

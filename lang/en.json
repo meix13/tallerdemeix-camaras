@@ -134,6 +134,9 @@
   "TDM_CAM.Themes.Polaroid": "Polaroid (Vintage Classic · Kalam)",
   "TDM_CAM.Themes.Fantasy": "Fantasy / Medieval (Ornate Gold · Cinzel)",
   "TDM_CAM.Themes.SciFi": "Sci-Fi / Cyberpunk (Cyan HUD · Orbitron)",
+  "TDM_CAM.Themes.Confidencial": "Confidential Case File (Investigation Folder · Kalam)",
+  "TDM_CAM.Themes.Camara": "VHS / CCTV Camera (Retro REC Monitor · Orbitron)",
+  "TDM_CAM.Themes.Credencial": "Agent Credential (Tactical Security Access · Montserrat)",
 
   "TDM_CAM.Editor.OpenBtn": "Theme",
   "TDM_CAM.Editor.OpenBtnTitle": "Customize camera frame and visual theme",

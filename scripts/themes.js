@@ -67,6 +67,54 @@ export const THEME_PRESETS = {
     portraitCorner: "bottom-left",
     portraitShape: "circle",
     portraitPct: 22
+  },
+  confidencial: {
+    id: "confidencial",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-confidencial.png`,
+    fontFamily: "Kalam",
+    fontSize: 16,
+    textColor: "#241910",
+    textAlign: "left",
+    offsetX: 0,
+    offsetY: 0,
+    textShadow: 0,
+    frameShadow: 65,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitShape: "circle",
+    portraitPct: 22
+  },
+  camara: {
+    id: "camara",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.png`,
+    fontFamily: "Orbitron",
+    fontSize: 13,
+    textColor: "#f5e6b8",
+    textAlign: "left",
+    offsetX: 0,
+    offsetY: 0,
+    textShadow: 45,
+    frameShadow: 75,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitShape: "circle",
+    portraitPct: 22
+  },
+  credencial: {
+    id: "credencial",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.png`,
+    fontFamily: "Montserrat",
+    fontSize: 14,
+    textColor: "#e0f2fe",
+    textAlign: "left",
+    offsetX: 0,
+    offsetY: 0,
+    textShadow: 50,
+    frameShadow: 70,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitShape: "circle",
+    portraitPct: 22
   }
 };
 
@@ -367,7 +415,10 @@ Hooks.once("init", () => {
     choices: {
       polaroid: "TDM_CAM.Themes.Polaroid",
       fantasy: "TDM_CAM.Themes.Fantasy",
-      scifi: "TDM_CAM.Themes.SciFi"
+      scifi: "TDM_CAM.Themes.SciFi",
+      confidencial: "TDM_CAM.Themes.Confidencial",
+      camara: "TDM_CAM.Themes.Camara",
+      credencial: "TDM_CAM.Themes.Credencial"
     },
     default: "polaroid",
     onChange: () => {

@@ -423,9 +423,12 @@ function buildPopoutDocument(win) {
       text-align: center; color: #94a3b8; font-size: 1rem; margin: auto;
     }
 
-    /* ---------- Temas Fantasía, Sci-Fi y Personalizado en Ventana Externa ---------- */
+    /* ---------- Temas Fantasía, Sci-Fi, Confidencial, VHS, Credencial y Personalizado en Ventana Externa ---------- */
     .polaroid[data-theme="fantasy"],
     .polaroid[data-theme="scifi"],
+    .polaroid[data-theme="confidencial"],
+    .polaroid[data-theme="camara"],
+    .polaroid[data-theme="credencial"],
     .polaroid[data-theme="custom"] {
       padding: 0 !important;
       background: #120e18 !important;
@@ -433,30 +436,87 @@ function buildPopoutDocument(win) {
       transform: none !important;
       overflow: hidden !important;
     }
+    .polaroid[data-theme="confidencial"],
+    .polaroid[data-theme="credencial"] {
+      background: transparent !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.72));
+    }
     .polaroid[data-theme="fantasy"]::before,
     .polaroid[data-theme="scifi"]::before,
+    .polaroid[data-theme="confidencial"]::before,
+    .polaroid[data-theme="camara"]::before,
+    .polaroid[data-theme="credencial"]::before,
     .polaroid[data-theme="custom"]::before,
     .polaroid[data-theme="fantasy"]::after,
     .polaroid[data-theme="scifi"]::after,
+    .polaroid[data-theme="confidencial"]::after,
+    .polaroid[data-theme="camara"]::after,
+    .polaroid[data-theme="credencial"]::after,
     .polaroid[data-theme="custom"]::after {
       display: none !important;
     }
     .polaroid[data-theme="fantasy"] .video-frame,
     .polaroid[data-theme="scifi"] .video-frame,
+    .polaroid[data-theme="confidencial"] .video-frame,
+    .polaroid[data-theme="camara"] .video-frame,
+    .polaroid[data-theme="credencial"] .video-frame,
     .polaroid[data-theme="custom"] .video-frame {
       border-radius: 8px;
       box-shadow: none;
     }
+    .polaroid[data-theme="confidencial"] .video-frame {
+      position: absolute !important;
+      inset: 15% 7.5% 18% 7.5% !important;
+      width: auto !important;
+      height: auto !important;
+      border-radius: 3px;
+    }
+    .polaroid[data-theme="camara"] .video-frame {
+      position: absolute !important;
+      inset: 4.5% 3.5% 15.5% 3.5% !important;
+      width: auto !important;
+      height: auto !important;
+      border-radius: 6px;
+    }
+    .polaroid[data-theme="credencial"] .video-frame {
+      position: absolute !important;
+      inset: 13% 8.5% 17% 8.5% !important;
+      width: auto !important;
+      height: auto !important;
+      border-radius: 4px;
+    }
     .polaroid[data-theme="fantasy"] .bottom-name,
     .polaroid[data-theme="scifi"] .bottom-name,
+    .polaroid[data-theme="confidencial"] .bottom-name,
+    .polaroid[data-theme="camara"] .bottom-name,
+    .polaroid[data-theme="credencial"] .bottom-name,
     .polaroid[data-theme="custom"] .bottom-name {
       left: 12px; right: 12px; bottom: 10px;
       height: auto;
       z-index: 12;
       pointer-events: none;
     }
+    .polaroid[data-theme="confidencial"] .bottom-name {
+      left: 34%; right: 19%; bottom: 4.5%; height: 14%;
+      justify-content: flex-start !important;
+    }
+    .polaroid[data-theme="camara"] .bottom-name {
+      left: 32%; right: 12%; bottom: 3.6%; height: 9.8%;
+      justify-content: flex-start !important;
+      text-transform: uppercase;
+    }
+    .polaroid[data-theme="credencial"] .bottom-name {
+      left: 30%; right: 6%; bottom: 4.5%; height: 10%;
+      justify-content: flex-start !important;
+      text-transform: uppercase;
+    }
     .polaroid[data-theme="fantasy"] .bottom-name .color-dot,
     .polaroid[data-theme="scifi"] .bottom-name .color-dot,
+    .polaroid[data-theme="confidencial"] .bottom-name .color-dot,
+    .polaroid[data-theme="camara"] .bottom-name .color-dot,
+    .polaroid[data-theme="credencial"] .bottom-name .color-dot,
     .polaroid[data-theme="custom"] .bottom-name .color-dot {
       display: none;
     }
