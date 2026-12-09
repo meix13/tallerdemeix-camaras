@@ -40,12 +40,69 @@ function getFilePickerClass() {
   return globalThis.FilePicker || null;
 }
 
+function closeFoundrySettingsSheet() {
+  try {
+    game.settings?.sheet?.close?.();
+  } catch {
+    // ignore
+  }
+  try {
+    if (foundry?.applications?.instances) {
+      for (const app of foundry.applications.instances.values()) {
+        if (app?.id === "client-settings" || app?.constructor?.name === "SettingsConfig") {
+          app.close?.();
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    for (const app of Object.values(ui.windows || {})) {
+      if (app?.id === "client-settings" || app?.constructor?.name === "SettingsConfig") {
+        app.close?.();
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function getLiveVideoStreamForUser(userId) {
+  if (!userId) return null;
+  try {
+    const lkClient = game.webrtc?.client?._liveKitClient;
+    const vTrack = lkClient?.getUserVideoTrack?.(userId);
+    if (vTrack?.mediaStreamTrack && vTrack.mediaStreamTrack.readyState === "live" && !vTrack.isMuted) {
+      return new MediaStream([vTrack.mediaStreamTrack]);
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    const domVideo = document.querySelector(`#camera-views .camera-view[data-user="${userId}"] video.user-camera`);
+    if (domVideo?.srcObject instanceof MediaStream) {
+      const liveTracks = domVideo.srcObject.getVideoTracks().filter((tr) => tr.readyState === "live");
+      if (liveTracks.length) return new MediaStream(liveTracks);
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+const BUILTIN_FRAME_URLS = {
+  fantasy: `modules/${CAM_MODULE_ID}/assets/frames/frame-fantasy.png`,
+  scifi: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`
+};
+
 export function openThemeEditorModal() {
   if (!game.user?.isGM && !isPlayerCustomAllowed()) {
     ui.notifications?.warn(t("TDM_CAM.Editor.NotAllowed"));
     return;
   }
 
+  closeFoundrySettingsSheet();
   document.getElementById("tdm-cam-theme-editor")?.remove();
 
   let targetUser = game.user;
@@ -123,26 +180,33 @@ export function openThemeEditorModal() {
 
       <div class="tdm-te-body">
         <div class="tdm-te-preview-col">
-          <div class="tdm-te-preview-title">${escapeHtml(t("TDM_CAM.Editor.Preview"))}</div>
-          <div class="tdm-te-preview-stage">
-            <div class="tdm-te-preview-card" id="tdm-te-preview-card">
-              <div class="tdm-te-preview-video">
-                <i class="fas fa-video"></i>
-                <span>4 : 3</span>
-              </div>
-              <div class="tdm-cam-frame-overlay" id="tdm-te-preview-frame"></div>
-              <div class="tdm-cam-portrait-badge" id="tdm-te-preview-portrait" style="display:none;">
-                <img src="${escapeHtml(portraitUrl)}" alt="" />
-              </div>
-              <div class="tdm-te-preview-name" id="tdm-te-preview-name">${escapeHtml(displayName)}</div>
-            </div>
-          </div>
-
           <a class="tdm-te-template-btn" href="${TEMPLATE_FRAME_PATH}" download="tdm-frame-template-800x600.png">
             <i class="fas fa-download"></i>
             <span>${escapeHtml(t("TDM_CAM.Editor.DownloadTemplate"))}</span>
           </a>
           <p class="tdm-te-template-hint">${escapeHtml(t("TDM_CAM.Editor.TemplateHint"))}</p>
+
+          <div class="tdm-te-preview-box">
+            <div class="tdm-te-preview-title">
+              <span>${escapeHtml(t("TDM_CAM.Editor.Preview"))}</span>
+              <span class="tdm-te-preview-badge" id="tdm-te-preview-badge"></span>
+            </div>
+            <div class="tdm-te-preview-stage">
+              <div class="tdm-te-preview-card" id="tdm-te-preview-card">
+                <div class="tdm-te-preview-video" id="tdm-te-preview-video">
+                  <video class="tdm-te-live-video" id="tdm-te-live-video" autoplay playsinline muted></video>
+                  <img class="tdm-te-fallback-avatar" id="tdm-te-fallback-avatar" alt="" />
+                  <i class="fas fa-video"></i>
+                  <span>4 : 3</span>
+                </div>
+                <div class="tdm-cam-frame-overlay" id="tdm-te-preview-frame"></div>
+                <div class="tdm-cam-portrait-badge" id="tdm-te-preview-portrait" style="display:none;">
+                  <img src="${escapeHtml(portraitUrl)}" alt="" />
+                </div>
+                <div class="tdm-te-preview-name" id="tdm-te-preview-name">${escapeHtml(displayName)}</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="tdm-te-form-col">
@@ -307,6 +371,32 @@ export function openThemeEditorModal() {
       portraitPct: $("#tdm-te-ppct")?.value
     });
 
+  const attachLivePreviewMedia = (u) => {
+    const videoWrap = $("#tdm-te-preview-video");
+    const videoEl = $("#tdm-te-live-video");
+    const avatarEl = $("#tdm-te-fallback-avatar");
+    if (!videoWrap || !videoEl) return;
+
+    const uid = u?.id || game.user?.id;
+    const stream = getLiveVideoStreamForUser(uid);
+    if (stream) {
+      videoEl.srcObject = stream;
+      videoEl.play?.().catch(() => {});
+      videoWrap.classList.add("has-live");
+      videoWrap.classList.remove("has-avatar");
+    } else {
+      videoEl.srcObject = null;
+      videoWrap.classList.remove("has-live");
+      const fallbackImg = u?.avatar || getCharacterPortraitForUser(u) || "";
+      if (fallbackImg && avatarEl) {
+        avatarEl.setAttribute("src", fallbackImg);
+        videoWrap.classList.add("has-avatar");
+      } else {
+        videoWrap.classList.remove("has-avatar");
+      }
+    }
+  };
+
   const loadUserIntoForm = (u) => {
     targetUser = u || game.user;
     const d = getDraftFor(targetUser);
@@ -334,11 +424,14 @@ export function openThemeEditorModal() {
     $("#tdm-te-portrait-corner").value = d.portraitCorner;
     $("#tdm-te-portrait-shape").value = d.portraitShape;
     $("#tdm-te-ppct").value = String(d.portraitPct);
+    attachLivePreviewMedia(targetUser);
     updatePreview();
   };
 
   const updatePreview = () => {
     const cfg = readForm();
+    const activeWorldTheme = $("#tdm-te-world-theme")?.value || getWorldTheme() || "polaroid";
+
     $("#tdm-te-fontsize-val").textContent = `${cfg.fontSize}px`;
     $("#tdm-te-sfontsize-val").textContent = `${cfg.sidebarFontSize}px`;
     $("#tdm-te-offsetx-val").textContent = `${cfg.offsetX}px`;
@@ -355,17 +448,40 @@ export function openThemeEditorModal() {
     const frameEl = $("#tdm-te-preview-frame");
     const nameEl = $("#tdm-te-preview-name");
     const badgeEl = $("#tdm-te-preview-portrait");
+    const modeBadge = $("#tdm-te-preview-badge");
 
-    card.style.boxShadow = buildFrameShadowCss(cfg.frameShadow);
-    frameEl.style.backgroundImage = cfg.frameImg ? `url("${cfg.frameImg.replaceAll('"', '\\"')}")` : "none";
+    if (cfg.enabled) {
+      delete card.dataset.previewTheme;
+      if (modeBadge) modeBadge.textContent = "Custom";
+      card.style.boxShadow = buildFrameShadowCss(cfg.frameShadow);
+      frameEl.style.backgroundImage = cfg.frameImg ? `url("${cfg.frameImg.replaceAll('"', '\\"')}")` : "none";
 
-    nameEl.style.display = cfg.enabled && cfg.hideName ? "none" : "block";
-    nameEl.style.fontFamily = getFontStack(cfg.fontFamily);
-    nameEl.style.fontSize = `${cfg.fontSize}px`;
-    nameEl.style.color = cfg.textColor;
-    nameEl.style.textAlign = cfg.textAlign;
-    nameEl.style.textShadow = buildTextShadowCss(cfg.textShadow);
-    nameEl.style.transform = `translate(${cfg.offsetX}px, ${cfg.offsetY}px)`;
+      nameEl.style.display = cfg.hideName ? "none" : "block";
+      nameEl.style.fontFamily = getFontStack(cfg.fontFamily);
+      nameEl.style.fontSize = `${cfg.fontSize}px`;
+      nameEl.style.color = cfg.textColor;
+      nameEl.style.textAlign = cfg.textAlign;
+      nameEl.style.textShadow = buildTextShadowCss(cfg.textShadow);
+      nameEl.style.transform = `translate(${cfg.offsetX}px, ${cfg.offsetY}px)`;
+    } else {
+      card.dataset.previewTheme = activeWorldTheme;
+      if (modeBadge) {
+        modeBadge.textContent =
+          activeWorldTheme === "fantasy" ? "Fantasía" : activeWorldTheme === "scifi" ? "Sci-Fi" : "Polaroid";
+      }
+      card.style.removeProperty("box-shadow");
+      const builtinFrame = BUILTIN_FRAME_URLS[activeWorldTheme];
+      frameEl.style.backgroundImage = builtinFrame ? `url("${builtinFrame}")` : "none";
+
+      nameEl.style.display = "block";
+      nameEl.style.removeProperty("font-family");
+      nameEl.style.removeProperty("font-size");
+      nameEl.style.removeProperty("color");
+      nameEl.style.removeProperty("text-align");
+      nameEl.style.removeProperty("text-shadow");
+      nameEl.style.removeProperty("transform");
+    }
+
     nameEl.style.paddingLeft = "0px";
     nameEl.style.paddingRight = "0px";
 
@@ -396,6 +512,7 @@ export function openThemeEditorModal() {
   });
 
   $("#tdm-te-world-theme")?.addEventListener("change", async (ev) => {
+    updatePreview();
     if (game.user?.isGM) {
       await game.settings.set(CAM_MODULE_ID, "worldTheme", ev.currentTarget.value);
     }
@@ -450,6 +567,8 @@ export function openThemeEditorModal() {
   });
 
   const close = () => {
+    const vid = $("#tdm-te-live-video");
+    if (vid) vid.srcObject = null;
     overlay.remove();
     window.removeEventListener("keydown", onKey);
   };
@@ -477,6 +596,7 @@ export function openThemeEditorModal() {
   });
 
   document.body.appendChild(overlay);
+  attachLivePreviewMedia(targetUser);
   updatePreview();
 }
 

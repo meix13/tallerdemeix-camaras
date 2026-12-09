@@ -326,6 +326,7 @@ body:not(.do-cam-center-active) #camera-views .camera-view[draggable="true"] {
   border-color: #f0ab67;
 }
 
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .tdm-cam-quick-bar,
 body.do-cam-center-active #camera-views .camera-view .tdm-cam-popout-btn,
 body.tdm-ext-cams-hidden #camera-views .camera-view .tdm-cam-popout-btn,
 body.do-cam-center-active #camera-views .camera-view .tdm-cam-float-resize,

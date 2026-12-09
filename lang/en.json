@@ -128,7 +128,7 @@
   "TDM_CAM.Settings.AllowPlayerCustom.Name": "Allow Player Custom Frames",
   "TDM_CAM.Settings.AllowPlayerCustom.Hint": "When enabled, each player can customize their own PNG frame, font, text position, shadows, and character portrait (visible to everyone).",
   "TDM_CAM.Settings.ThemeEditor.Name": "Customize Camera Frame & Theme",
-  "TDM_CAM.Settings.ThemeEditor.Label": "Open Frame Editor",
+  "TDM_CAM.Settings.ThemeEditor.Label": "Open Frame & Theme Editor",
   "TDM_CAM.Settings.ThemeEditor.Hint": "Customize your transparent PNG frame, font, size, text offset, shadows, and character portrait.",
 
   "TDM_CAM.Themes.Polaroid": "Polaroid (Vintage Classic · Kalam)",

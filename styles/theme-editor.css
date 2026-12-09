@@ -5,7 +5,7 @@
 .tdm-te-overlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 95;
   background: rgba(6, 8, 13, 0.8);
   backdrop-filter: blur(4px);
   display: flex;
@@ -99,12 +99,35 @@
   gap: 10px;
 }
 
+.tdm-te-preview-box {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .tdm-te-preview-title {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #f0ab67;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tdm-te-preview-badge {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 1px 7px;
+  border-radius: 999px;
 }
 
 .tdm-te-preview-stage {
@@ -124,6 +147,8 @@
   border-radius: 8px;
   overflow: hidden;
   background: #14101c;
+  box-sizing: border-box;
+  transition: padding 0.15s ease, background-color 0.15s ease, border-radius 0.15s ease;
 }
 
 .tdm-te-preview-video {
@@ -137,6 +162,82 @@
   color: rgba(239, 230, 216, 0.24);
   font-size: 13px;
   background: linear-gradient(135deg, #211b2c 0%, #14101d 55%, #1d1522 100%);
+  overflow: hidden;
+}
+
+.tdm-te-live-video,
+.tdm-te-fallback-avatar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.tdm-te-preview-video.has-live .tdm-te-live-video {
+  display: block;
+}
+
+.tdm-te-preview-video.has-avatar:not(.has-live) .tdm-te-fallback-avatar {
+  display: block;
+}
+
+.tdm-te-preview-video.has-live > i,
+.tdm-te-preview-video.has-live > span,
+.tdm-te-preview-video.has-avatar > i,
+.tdm-te-preview-video.has-avatar > span {
+  display: none;
+}
+
+/* Previsualización fiel de temas predefinidos (Polaroid / Fantasía / Sci-Fi) */
+.tdm-te-preview-card[data-preview-theme="polaroid"] {
+  padding: 9px 9px 36px 9px;
+  border-radius: 3px;
+  background-color: #dcd0b4;
+  background-image:
+    radial-gradient(ellipse at 14% 88%, rgba(128, 92, 50, 0.28) 0%, transparent 56%),
+    radial-gradient(ellipse at 88% 12%, rgba(112, 78, 38, 0.22) 0%, transparent 52%),
+    linear-gradient(160deg, #e5dac0 0%, #d4c5a3 100%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+}
+
+.tdm-te-preview-card[data-preview-theme="polaroid"] .tdm-te-preview-video {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.tdm-te-preview-card[data-preview-theme="polaroid"] .tdm-te-preview-name {
+  bottom: 5px;
+  font-family: "Kalam", cursive;
+  font-size: 16px;
+  color: #241b12;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.tdm-te-preview-card[data-preview-theme="fantasy"] .tdm-te-preview-name {
+  bottom: 10px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f6e5bc;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85);
+}
+
+.tdm-te-preview-card[data-preview-theme="scifi"] .tdm-te-preview-name {
+  bottom: 10px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #a5f3fc;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.9), 0 2px 6px rgba(0, 0, 0, 0.95);
 }
 
 .tdm-te-preview-video i {
