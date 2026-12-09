@@ -135,7 +135,8 @@ export const DEFAULT_CUSTOM_THEME = {
   showPortrait: false,
   portraitCorner: "bottom-left", // "bottom-left" | "bottom-right"
   portraitShape: "circle",       // "circle" | "square" | "none"
-  portraitPct: 22                // % del ancho de la cámara (12..34)
+  portraitPct: 22,               // % del ancho de la cámara (12..34)
+  cameraAspect: "auto"           // "auto" | "4/3" | "16/9"
 };
 
 export const DEFAULT_WORLD_PORTRAIT = {
@@ -157,6 +158,23 @@ export function getWorldTheme() {
   } catch {
     return "polaroid";
   }
+}
+
+export function getWorldAspectRatio() {
+  try {
+    const val = game.settings.get(CAM_MODULE_ID, "worldAspectRatio");
+    return val === "16/9" ? "16/9" : "4/3";
+  } catch {
+    return "4/3";
+  }
+}
+
+export function getEffectiveAspectForUser(user) {
+  const custom = getUserCustomTheme(user);
+  if (custom.cameraAspect === "16/9" || custom.cameraAspect === "4/3") {
+    return custom.cameraAspect;
+  }
+  return getWorldAspectRatio();
 }
 
 export function isPlayerCustomAllowed() {
@@ -191,7 +209,8 @@ export function normalizeCustomTheme(raw) {
     showPortrait: Boolean(src.showPortrait),
     portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
     portraitShape: ["circle", "square", "none"].includes(src.portraitShape) ? src.portraitShape : "circle",
-    portraitPct: num(src.portraitPct, 12, 34, DEFAULT_CUSTOM_THEME.portraitPct)
+    portraitPct: num(src.portraitPct, 12, 34, DEFAULT_CUSTOM_THEME.portraitPct),
+    cameraAspect: ["auto", "4/3", "16/9"].includes(src.cameraAspect) ? src.cameraAspect : "auto"
   };
 }
 
@@ -244,12 +263,18 @@ export function getEffectiveThemeForUser(user) {
           portraitPct: worldPortrait.portraitPct
         };
 
+  const effectiveAspect =
+    custom.cameraAspect === "16/9" || custom.cameraAspect === "4/3"
+      ? custom.cameraAspect
+      : getWorldAspectRatio();
+
   if (canCustom && custom.enabled) {
     return {
       mode: "custom",
       baseThemeId: worldThemeId,
       ...custom,
-      ...portraitBlock
+      ...portraitBlock,
+      cameraAspect: effectiveAspect
     };
   }
   return {
@@ -257,6 +282,7 @@ export function getEffectiveThemeForUser(user) {
     baseThemeId: worldThemeId,
     ...base,
     ...portraitBlock,
+    cameraAspect: effectiveAspect,
     enabled: false
   };
 }
@@ -316,6 +342,12 @@ export function applyThemeToCameraElement(cameraEl, user) {
   cameraEl.classList.toggle("tdm-cam-has-frame", Boolean(eff.frameImg));
   cameraEl.classList.toggle("tdm-cam-hide-name", Boolean(isCustom && eff.hideName));
   cameraEl.dataset.tdmUserTheme = isCustom ? "custom" : eff.baseThemeId;
+
+  // Proporción individual o global de la cámara (4:3 o 16:9)
+  const aspectCss = eff.cameraAspect === "16/9" ? "16 / 9" : "4 / 3";
+  cameraEl.style.setProperty("--tdm-cam-aspect", aspectCss);
+  cameraEl.style.setProperty("--do-cam-aspect", aspectCss);
+  cameraEl.dataset.tdmAspect = eff.cameraAspect || "4/3";
 
   // Variables CSS por tarjeta (solo sobreescriben en custom o cuando aplica)
   cameraEl.style.setProperty("--tdm-cam-portrait-pct", String(eff.portraitPct ?? 22));
@@ -421,6 +453,23 @@ Hooks.once("init", () => {
       credencial: "TDM_CAM.Themes.Credencial"
     },
     default: "polaroid",
+    onChange: () => {
+      applyThemesToAllCameras();
+      window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { scope: "world" } }));
+    }
+  });
+
+  game.settings.register(CAM_MODULE_ID, "worldAspectRatio", {
+    name: "TDM_CAM.Settings.WorldAspect.Name",
+    hint: "TDM_CAM.Settings.WorldAspect.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      "4/3": "TDM_CAM.Aspect.Standard43",
+      "16/9": "TDM_CAM.Aspect.Wide169"
+    },
+    default: "4/3",
     onChange: () => {
       applyThemesToAllCameras();
       window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { scope: "world" } }));

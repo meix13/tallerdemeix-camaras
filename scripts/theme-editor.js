@@ -17,6 +17,7 @@ import {
   getCharacterPortraitForUser,
   getFontStack,
   getUserCustomTheme,
+  getWorldAspectRatio,
   getWorldPortraitConfig,
   getWorldTheme,
   isPlayerCustomAllowed,
@@ -111,6 +112,7 @@ export function openThemeEditorModal() {
   let targetUser = game.user;
   const worldPortrait = getWorldPortraitConfig();
   const worldTheme = getWorldTheme();
+  const worldAspect = getWorldAspectRatio();
 
   const getDraftFor = (u) => ({ ...getUserCustomTheme(u) });
   const draft = getDraftFor(targetUser);
@@ -166,6 +168,15 @@ export function openThemeEditorModal() {
               ${userOptionsHtml}
             </select>
           </div>
+        </div>
+        <div class="tdm-te-section" style="margin-top:8px;">
+          <label class="tdm-te-label" for="tdm-te-world-aspect">
+            <i class="fas fa-expand"></i> ${escapeHtml(t("TDM_CAM.Editor.WorldAspectLabel"))}
+          </label>
+          <select id="tdm-te-world-aspect" class="tdm-te-input">
+            <option value="4/3" ${worldAspect === "4/3" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Standard43"))}</option>
+            <option value="16/9" ${worldAspect === "16/9" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Wide169"))}</option>
+          </select>
         </div>
       </div>
     `
@@ -301,6 +312,18 @@ export function openThemeEditorModal() {
             </div>
           </div>
 
+          <!-- Proporción individual de esta cámara (4:3 o 16:9 — siempre disponible) -->
+          <div class="tdm-te-section tdm-te-portrait-box">
+            <label class="tdm-te-label" for="tdm-te-cam-aspect">
+              <i class="fas fa-arrows-left-right"></i> ${escapeHtml(t("TDM_CAM.Editor.UserAspectLabel"))}
+            </label>
+            <select id="tdm-te-cam-aspect" class="tdm-te-input">
+              <option value="auto" ${draft.cameraAspect === "auto" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Auto"))}</option>
+              <option value="4/3" ${draft.cameraAspect === "4/3" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Standard43"))}</option>
+              <option value="16/9" ${draft.cameraAspect === "16/9" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Wide169"))}</option>
+            </select>
+          </div>
+
           <!-- Retrato del PJ: disponible SIEMPRE, tanto en temas predefinidos como en personalizado -->
           <div class="tdm-te-section tdm-te-portrait-box">
             <label class="tdm-te-check-row">
@@ -374,7 +397,8 @@ export function openThemeEditorModal() {
       showPortrait: $("#tdm-te-show-portrait")?.checked,
       portraitCorner: $("#tdm-te-portrait-corner")?.value,
       portraitShape: $("#tdm-te-portrait-shape")?.value,
-      portraitPct: $("#tdm-te-ppct")?.value
+      portraitPct: $("#tdm-te-ppct")?.value,
+      cameraAspect: $("#tdm-te-cam-aspect")?.value || "auto"
     });
 
   const attachLivePreviewMedia = (u) => {
@@ -430,6 +454,7 @@ export function openThemeEditorModal() {
     $("#tdm-te-portrait-corner").value = d.portraitCorner;
     $("#tdm-te-portrait-shape").value = d.portraitShape;
     $("#tdm-te-ppct").value = String(d.portraitPct);
+    if ($("#tdm-te-cam-aspect")) $("#tdm-te-cam-aspect").value = d.cameraAspect || "auto";
     attachLivePreviewMedia(targetUser);
     updatePreview();
   };
@@ -437,6 +462,8 @@ export function openThemeEditorModal() {
   const updatePreview = () => {
     const cfg = readForm();
     const activeWorldTheme = $("#tdm-te-world-theme")?.value || getWorldTheme() || "polaroid";
+    const activeWorldAspect = $("#tdm-te-world-aspect")?.value || getWorldAspectRatio() || "4/3";
+    const effAspect = cfg.cameraAspect === "16/9" || cfg.cameraAspect === "4/3" ? cfg.cameraAspect : activeWorldAspect;
 
     $("#tdm-te-fontsize-val").textContent = `${cfg.fontSize}px`;
     $("#tdm-te-sfontsize-val").textContent = `${cfg.sidebarFontSize}px`;
@@ -455,6 +482,8 @@ export function openThemeEditorModal() {
     const nameEl = $("#tdm-te-preview-name");
     const badgeEl = $("#tdm-te-preview-portrait");
     const modeBadge = $("#tdm-te-preview-badge");
+
+    card.style.aspectRatio = effAspect === "16/9" ? "16 / 9" : "4 / 3";
 
     if (cfg.enabled) {
       delete card.dataset.previewTheme;
@@ -519,7 +548,7 @@ export function openThemeEditorModal() {
   };
 
   overlay.querySelectorAll("input, select").forEach((el) => {
-    if (el.id === "tdm-te-world-theme" || el.id === "tdm-te-target-user") return;
+    if (el.id === "tdm-te-world-theme" || el.id === "tdm-te-world-aspect" || el.id === "tdm-te-target-user") return;
     el.addEventListener("input", updatePreview);
     el.addEventListener("change", updatePreview);
   });
@@ -528,6 +557,13 @@ export function openThemeEditorModal() {
     updatePreview();
     if (game.user?.isGM) {
       await game.settings.set(CAM_MODULE_ID, "worldTheme", ev.currentTarget.value);
+    }
+  });
+
+  $("#tdm-te-world-aspect")?.addEventListener("change", async (ev) => {
+    updatePreview();
+    if (game.user?.isGM) {
+      await game.settings.set(CAM_MODULE_ID, "worldAspectRatio", ev.currentTarget.value);
     }
   });
 
@@ -576,6 +612,7 @@ export function openThemeEditorModal() {
     $("#tdm-te-portrait-corner").value = d.portraitCorner;
     $("#tdm-te-portrait-shape").value = d.portraitShape;
     $("#tdm-te-ppct").value = String(d.portraitPct);
+    if ($("#tdm-te-cam-aspect")) $("#tdm-te-cam-aspect").value = "auto";
     updatePreview();
   });
 

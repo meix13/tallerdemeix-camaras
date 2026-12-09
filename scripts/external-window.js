@@ -20,6 +20,7 @@ import {
   getCharacterPortraitForUser,
   getEffectiveThemeForUser,
   getFontStack,
+  getUserCustomTheme,
   getWorldTheme
 } from "./themes.js";
 
@@ -886,8 +887,15 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
   applyThemeToPopoutTile(tile, user);
 
   const playerColor = user.color?.css || user.color || "#38bdf8";
+  const userCustomAspect = getUserCustomTheme?.(user)?.cameraAspect;
+  const tileAspect =
+    userCustomAspect === "16/9"
+      ? "16 / 9"
+      : userCustomAspect === "4/3"
+        ? "4 / 3"
+        : aspectRatio;
   tile.style.setProperty("--player-color", playerColor);
-  tile.style.setProperty("--cam-aspect", aspectRatio);
+  tile.style.setProperty("--cam-aspect", tileAspect);
   tile.classList.toggle("is-pinned", isPinned);
   tile.classList.toggle("speaking", isUserSpeakingNow(user.id));
 

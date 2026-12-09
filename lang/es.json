@@ -125,6 +125,13 @@
 
   "TDM_CAM.Settings.WorldTheme.Name": "Tema visual global de las cámaras",
   "TDM_CAM.Settings.WorldTheme.Hint": "Elige el estilo base de los marcos y tipografía para toda la mesa (los jugadores pueden usar su propio tema personalizado si está permitido).",
+  "TDM_CAM.Settings.WorldAspect.Name": "Proporción global de las cámaras (4:3 / 16:9)",
+  "TDM_CAM.Settings.WorldAspect.Hint": "Proporción por defecto para todas las cámaras de la mesa. Cada jugador puede sobreescribir la suya individualmente (ideal para parejas en 16:9).",
+  "TDM_CAM.Aspect.Auto": "Por defecto de la mesa",
+  "TDM_CAM.Aspect.Standard43": "4:3 (Estándar)",
+  "TDM_CAM.Aspect.Wide169": "16:9 (Panorámico / Pareja)",
+  "TDM_CAM.Editor.WorldAspectLabel": "Proporción global (solo GM)",
+  "TDM_CAM.Editor.UserAspectLabel": "Proporción de esta cámara (4:3 o 16:9 — ideal para parejas)",
   "TDM_CAM.Settings.AllowPlayerCustom.Name": "Permitir marco personalizado a los jugadores",
   "TDM_CAM.Settings.AllowPlayerCustom.Hint": "Si está activo, cada jugador puede elegir su propio marco PNG, tipografía, posición del texto, sombras y retrato de PJ (visible para toda la mesa).",
   "TDM_CAM.Settings.ThemeEditor.Name": "Personalizar marco y tema de cámara",

@@ -1982,7 +1982,15 @@ function renderGmModalContent(backdrop, conf) {
     });
 
     backdrop.querySelector("#do-cam-aspect-select")?.addEventListener("change", async (ev) => {
-        await updateConfig({ aspectRatio: ev.target.value });
+        const val = ev.target.value === "16/9" ? "16/9" : "4/3";
+        await updateConfig({ aspectRatio: val });
+        if (game.user?.isGM) {
+            try {
+                await game.settings.set(MODULE_ID, "worldAspectRatio", val);
+            } catch {
+                // ignore
+            }
+        }
     });
 
     backdrop.querySelector("#do-cam-pause-dc-cb")?.addEventListener("change", async (ev) => {

@@ -125,6 +125,13 @@
 
   "TDM_CAM.Settings.WorldTheme.Name": "Global Camera Theme",
   "TDM_CAM.Settings.WorldTheme.Hint": "Choose the base frame & typography theme for the whole table (players can still customize their own frame if allowed).",
+  "TDM_CAM.Settings.WorldAspect.Name": "Global Camera Aspect Ratio (4:3 / 16:9)",
+  "TDM_CAM.Settings.WorldAspect.Hint": "Default aspect ratio for all cameras at the table. Individual players can override their own camera (ideal for couples sharing a 16:9 webcam).",
+  "TDM_CAM.Aspect.Auto": "Table default",
+  "TDM_CAM.Aspect.Standard43": "4:3 (Standard)",
+  "TDM_CAM.Aspect.Wide169": "16:9 (Widescreen / Couple)",
+  "TDM_CAM.Editor.WorldAspectLabel": "Global Aspect Ratio (GM only)",
+  "TDM_CAM.Editor.UserAspectLabel": "This camera's aspect ratio (4:3 or 16:9 — great for couples)",
   "TDM_CAM.Settings.AllowPlayerCustom.Name": "Allow Player Custom Frames",
   "TDM_CAM.Settings.AllowPlayerCustom.Hint": "When enabled, each player can customize their own PNG frame, font, text position, shadows, and character portrait (visible to everyone).",
   "TDM_CAM.Settings.ThemeEditor.Name": "Customize Camera Frame & Theme",

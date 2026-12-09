@@ -343,7 +343,7 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
   min-width: 140px !important;
   max-width: 560px !important;
   height: auto !important;
-  aspect-ratio: 4 / 3 !important;
+  aspect-ratio: var(--tdm-cam-aspect, 4 / 3) !important;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72) !important;
   cursor: grab !important;
   pointer-events: all !important;
@@ -455,8 +455,8 @@ body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-
 #camera-views.minimized .camera-view.tdm-cam-is-floating {
   border-radius: 4px !important;
   flex: none !important;
-  height: calc(var(--tdm-float-w, 240px) * 0.75) !important;
-  aspect-ratio: 4 / 3 !important;
+  height: auto !important;
+  aspect-ratio: var(--tdm-cam-aspect, 4 / 3) !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
 }
