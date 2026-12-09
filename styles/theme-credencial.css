@@ -26,14 +26,17 @@ body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-pe
 
 /* Encajar el vídeo dentro de la ventana interior de la acreditación */
 body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="credencial"]:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="credencial"]:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="credencial"].do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
 body[data-tdm-cam-theme="credencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container {
   position: absolute !important;
   top: 13% !important;
   left: 8.5% !important;
-  right: 8.5% !important;
-  bottom: 17% !important;
-  width: auto !important;
-  height: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 83% !important;
+  height: 70% !important;
   overflow: hidden !important;
   background: #0a1420 !important;
   border-radius: 4px !important;
@@ -89,6 +92,11 @@ body[data-tdm-cam-theme="credencial"].do-cam-player-peek #camera-views .camera-v
 
 body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
   display: none !important;
+}
+
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name * {
+  color: #bae6fd !important;
+  opacity: 0.9 !important;
 }
 
 /* Banda inferior — Modo Conversación al Centro */

@@ -26,14 +26,17 @@ body[data-tdm-cam-theme="confidencial"].do-cam-center-active:not(.do-cam-player-
 
 /* Encajar el vídeo dentro del hueco interior de la carpeta sin asomar por la pestaña superior */
 body[data-tdm-cam-theme="confidencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="confidencial"]:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="confidencial"]:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="confidencial"].do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
 body[data-tdm-cam-theme="confidencial"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container {
   position: absolute !important;
   top: 15% !important;
   left: 7.5% !important;
-  right: 7.5% !important;
-  bottom: 18% !important;
-  width: auto !important;
-  height: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 85% !important;
+  height: 67% !important;
   overflow: hidden !important;
   background: #14100d !important;
   border-radius: 3px !important;
@@ -87,6 +90,11 @@ body[data-tdm-cam-theme="confidencial"].do-cam-player-peek #camera-views .camera
 
 body[data-tdm-cam-theme="confidencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
   display: none !important;
+}
+
+body[data-tdm-cam-theme="confidencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name * {
+  color: #241910 !important;
+  opacity: 0.92 !important;
 }
 
 /* Nombre — Modo Conversación al Centro */
