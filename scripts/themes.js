@@ -115,6 +115,38 @@ export const THEME_PRESETS = {
     portraitCorner: "bottom-left",
     portraitShape: "circle",
     portraitPct: 22
+  },
+  danger: {
+    id: "danger",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-danger.png`,
+    fontFamily: "Bebas Neue",
+    fontSize: 18,
+    textColor: "#f3d27a",
+    textAlign: "left",
+    offsetX: 0,
+    offsetY: 0,
+    textShadow: 75,
+    frameShadow: 75,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitShape: "circle",
+    portraitPct: 22
+  },
+  limpio: {
+    id: "limpio",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.png`,
+    fontFamily: "Cinzel",
+    fontSize: 15,
+    textColor: "#f5e6c8",
+    textAlign: "center",
+    offsetX: 0,
+    offsetY: 0,
+    textShadow: 65,
+    frameShadow: 70,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitShape: "circle",
+    portraitPct: 22
   }
 };
 
@@ -450,7 +482,9 @@ Hooks.once("init", () => {
       scifi: "TDM_CAM.Themes.SciFi",
       confidencial: "TDM_CAM.Themes.Confidencial",
       camara: "TDM_CAM.Themes.Camara",
-      credencial: "TDM_CAM.Themes.Credencial"
+      credencial: "TDM_CAM.Themes.Credencial",
+      danger: "TDM_CAM.Themes.Danger",
+      limpio: "TDM_CAM.Themes.Limpio"
     },
     default: "polaroid",
     onChange: () => {

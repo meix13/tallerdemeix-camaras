@@ -144,6 +144,8 @@
   "TDM_CAM.Themes.Confidencial": "Expediente Confidencial (Carpeta investigación · Kalam)",
   "TDM_CAM.Themes.Camara": "Cámara VHS / CCTV (Monitor retro REC · Orbitron)",
   "TDM_CAM.Themes.Credencial": "Credencial de Agente (Acceso táctico · Montserrat)",
+  "TDM_CAM.Themes.Danger": "Superviviente / Danger (Post-apocalíptico · Bebas Neue)",
+  "TDM_CAM.Themes.Limpio": "Limpio / Clásico (Madera y latón · Cinzel)",
 
   "TDM_CAM.Editor.OpenBtn": "Tema",
   "TDM_CAM.Editor.OpenBtnTitle": "Personalizar marco de cámara y tema visual",

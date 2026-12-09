@@ -430,6 +430,8 @@ function buildPopoutDocument(win) {
     .polaroid[data-theme="confidencial"],
     .polaroid[data-theme="camara"],
     .polaroid[data-theme="credencial"],
+    .polaroid[data-theme="danger"],
+    .polaroid[data-theme="limpio"],
     .polaroid[data-theme="custom"] {
       padding: 0 !important;
       background: #120e18 !important;
@@ -438,7 +440,8 @@ function buildPopoutDocument(win) {
       overflow: hidden !important;
     }
     .polaroid[data-theme="confidencial"],
-    .polaroid[data-theme="credencial"] {
+    .polaroid[data-theme="credencial"],
+    .polaroid[data-theme="danger"] {
       background: transparent !important;
       box-shadow: none !important;
       overflow: visible !important;
@@ -449,12 +452,16 @@ function buildPopoutDocument(win) {
     .polaroid[data-theme="confidencial"]::before,
     .polaroid[data-theme="camara"]::before,
     .polaroid[data-theme="credencial"]::before,
+    .polaroid[data-theme="danger"]::before,
+    .polaroid[data-theme="limpio"]::before,
     .polaroid[data-theme="custom"]::before,
     .polaroid[data-theme="fantasy"]::after,
     .polaroid[data-theme="scifi"]::after,
     .polaroid[data-theme="confidencial"]::after,
     .polaroid[data-theme="camara"]::after,
     .polaroid[data-theme="credencial"]::after,
+    .polaroid[data-theme="danger"]::after,
+    .polaroid[data-theme="limpio"]::after,
     .polaroid[data-theme="custom"]::after {
       display: none !important;
     }
@@ -463,36 +470,49 @@ function buildPopoutDocument(win) {
     .polaroid[data-theme="confidencial"] .video-frame,
     .polaroid[data-theme="camara"] .video-frame,
     .polaroid[data-theme="credencial"] .video-frame,
+    .polaroid[data-theme="danger"] .video-frame,
+    .polaroid[data-theme="limpio"] .video-frame,
     .polaroid[data-theme="custom"] .video-frame {
       border-radius: 8px;
       box-shadow: none;
     }
     .polaroid[data-theme="confidencial"] .video-frame {
       position: absolute !important;
-      inset: 15% 7.5% 18% 7.5% !important;
-      width: auto !important;
-      height: auto !important;
+      top: 15% !important; left: 7.5% !important;
+      width: 85% !important; height: 67% !important;
       border-radius: 3px;
     }
     .polaroid[data-theme="camara"] .video-frame {
       position: absolute !important;
-      inset: 4.5% 3.5% 15.5% 3.5% !important;
-      width: auto !important;
-      height: auto !important;
+      top: 4.5% !important; left: 3.5% !important;
+      width: 93% !important; height: 80% !important;
       border-radius: 6px;
     }
     .polaroid[data-theme="credencial"] .video-frame {
       position: absolute !important;
-      inset: 13% 8.5% 17% 8.5% !important;
-      width: auto !important;
-      height: auto !important;
+      top: 13% !important; left: 8.5% !important;
+      width: 83% !important; height: 70% !important;
       border-radius: 4px;
+    }
+    .polaroid[data-theme="danger"] .video-frame {
+      position: absolute !important;
+      top: 13.5% !important; left: 8.5% !important;
+      width: 83% !important; height: 70% !important;
+      border-radius: 3px;
+    }
+    .polaroid[data-theme="limpio"] .video-frame {
+      position: absolute !important;
+      top: 4.8% !important; left: 3.5% !important;
+      width: 93% !important; height: 79.5% !important;
+      border-radius: 2px;
     }
     .polaroid[data-theme="fantasy"] .bottom-name,
     .polaroid[data-theme="scifi"] .bottom-name,
     .polaroid[data-theme="confidencial"] .bottom-name,
     .polaroid[data-theme="camara"] .bottom-name,
     .polaroid[data-theme="credencial"] .bottom-name,
+    .polaroid[data-theme="danger"] .bottom-name,
+    .polaroid[data-theme="limpio"] .bottom-name,
     .polaroid[data-theme="custom"] .bottom-name {
       left: 12px; right: 12px; bottom: 10px;
       height: auto;
@@ -513,11 +533,22 @@ function buildPopoutDocument(win) {
       justify-content: flex-start !important;
       text-transform: uppercase;
     }
+    .polaroid[data-theme="danger"] .bottom-name {
+      left: 41%; right: 11%; bottom: 4.2%; height: 11.5%;
+      justify-content: flex-start !important;
+      text-transform: uppercase;
+    }
+    .polaroid[data-theme="limpio"] .bottom-name {
+      left: 7%; right: 7%; bottom: 4.2%; height: 10.5%;
+      justify-content: center !important;
+    }
     .polaroid[data-theme="fantasy"] .bottom-name .color-dot,
     .polaroid[data-theme="scifi"] .bottom-name .color-dot,
     .polaroid[data-theme="confidencial"] .bottom-name .color-dot,
     .polaroid[data-theme="camara"] .bottom-name .color-dot,
     .polaroid[data-theme="credencial"] .bottom-name .color-dot,
+    .polaroid[data-theme="danger"] .bottom-name .color-dot,
+    .polaroid[data-theme="limpio"] .bottom-name .color-dot,
     .polaroid[data-theme="custom"] .bottom-name .color-dot {
       display: none;
     }

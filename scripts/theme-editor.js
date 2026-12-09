@@ -97,7 +97,9 @@ const BUILTIN_FRAME_URLS = {
   scifi: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`,
   confidencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-confidencial.png`,
   camara: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.png`,
-  credencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.png`
+  credencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.png`,
+  danger: `modules/${CAM_MODULE_ID}/assets/frames/frame-danger.png`,
+  limpio: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.png`
 };
 
 export function openThemeEditorModal() {
@@ -158,6 +160,8 @@ export function openThemeEditorModal() {
               <option value="confidencial" ${worldTheme === "confidencial" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Confidencial"))}</option>
               <option value="camara" ${worldTheme === "camara" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Camara"))}</option>
               <option value="credencial" ${worldTheme === "credencial" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Credencial"))}</option>
+              <option value="danger" ${worldTheme === "danger" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Danger"))}</option>
+              <option value="limpio" ${worldTheme === "limpio" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Limpio"))}</option>
             </select>
           </div>
           <div>
@@ -507,7 +511,9 @@ export function openThemeEditorModal() {
           scifi: "Sci-Fi",
           confidencial: "Confidencial",
           camara: "VHS / CCTV",
-          credencial: "Credencial"
+          credencial: "Credencial",
+          danger: "Danger",
+          limpio: "Limpio"
         };
         modeBadge.textContent = badgeLabels[activeWorldTheme] || activeWorldTheme;
       }

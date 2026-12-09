@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Tema 7: Superviviente / Danger (Chapa oxidada post-apocalíptica + Bebas Neue)
+   Ajustado de forma independiente para barra lateral, flotantes y Modo Centro.
+   ========================================================================== */
+
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) {
+  background: transparent !important;
+  background-image: none !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.78));
+  transform: none !important;
+  overflow: visible !important;
+}
+
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom)::after,
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Encajar el vídeo dentro del hueco interior del marco metálico oxidado */
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="danger"]:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="danger"]:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="danger"].do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container {
+  position: absolute !important;
+  top: 13.5% !important;
+  left: 8.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 83% !important;
+  height: 70% !important;
+  overflow: hidden !important;
+  background: #14100d !important;
+  border-radius: 3px !important;
+}
+
+/* Nombre sobre la chapa oxidada a la derecha de "SUPERVIVIENTE:" — Barra lateral */
+body[data-tdm-cam-theme="danger"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="danger"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  top: auto !important;
+  left: 41% !important;
+  right: 11% !important;
+  bottom: 4.2% !important;
+  height: 11.5% !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="danger"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="danger"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: "Bebas Neue", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #f3d27a !important;
+  text-align: left !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
+  display: none !important;
+}
+
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name * {
+  color: #f3d27a !important;
+  opacity: 0.92 !important;
+}
+
+/* Nombre — Modo Conversación al Centro */
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  left: 41% !important;
+  right: 11% !important;
+  bottom: 4.2% !important;
+  height: 11.5% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  background: transparent !important;
+  border: none !important;
+  font-family: "Bebas Neue", sans-serif !important;
+  font-size: clamp(18px, 2.8vh, 30px) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #f3d27a !important;
+  text-align: left !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95) !important;
+}
+
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="danger"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom) {
+  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.85)) drop-shadow(0 0 6px rgba(234, 88, 12, 0.7));
+  transform: none !important;
+}

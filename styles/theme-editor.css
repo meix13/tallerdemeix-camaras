@@ -311,6 +311,52 @@
   text-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
 }
 
+.tdm-te-preview-card[data-preview-theme="danger"] {
+  background: transparent;
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.78));
+}
+
+.tdm-te-preview-card[data-preview-theme="danger"] .tdm-te-preview-video {
+  inset: 13.5% 8.5% 16.5% 8.5%;
+  border-radius: 3px;
+}
+
+.tdm-te-preview-card[data-preview-theme="danger"] .tdm-te-preview-name {
+  left: 41%;
+  right: 11%;
+  bottom: 4.5%;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f3d27a;
+  text-align: left;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.tdm-te-preview-card[data-preview-theme="limpio"] {
+  background: #14100d;
+}
+
+.tdm-te-preview-card[data-preview-theme="limpio"] .tdm-te-preview-video {
+  inset: 4.8% 3.5% 15.7% 3.5%;
+  border-radius: 2px;
+}
+
+.tdm-te-preview-card[data-preview-theme="limpio"] .tdm-te-preview-name {
+  left: 7%;
+  right: 7%;
+  bottom: 5%;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #f5e6c8;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
 .tdm-te-preview-video i {
   font-size: 32px;
 }

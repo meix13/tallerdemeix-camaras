@@ -144,6 +144,8 @@
   "TDM_CAM.Themes.Confidencial": "Confidential Case File (Investigation Folder · Kalam)",
   "TDM_CAM.Themes.Camara": "VHS / CCTV Camera (Retro REC Monitor · Orbitron)",
   "TDM_CAM.Themes.Credencial": "Agent Credential (Tactical Security Access · Montserrat)",
+  "TDM_CAM.Themes.Danger": "Survivor / Danger (Post-Apocalyptic · Bebas Neue)",
+  "TDM_CAM.Themes.Limpio": "Clean / Classic (Dark Wood & Brass · Cinzel)",
 
   "TDM_CAM.Editor.OpenBtn": "Theme",
   "TDM_CAM.Editor.OpenBtnTitle": "Customize camera frame and visual theme",

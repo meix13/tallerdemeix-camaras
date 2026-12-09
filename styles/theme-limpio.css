@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Tema 8: Limpio / Clásico (Madera oscura + latón dorado + Cinzel)
+   Ajustado de forma independiente para barra lateral, flotantes y Modo Centro.
+   ========================================================================== */
+
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) {
+  background: #14100d !important;
+  background-image: none !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 5px !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75) !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view:not(.tdm-cam-has-custom)::after,
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Encajar el vídeo dentro del marco de madera sin tapar la banda inferior */
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="limpio"]:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="limpio"]:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="limpio"].do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container {
+  position: absolute !important;
+  top: 4.8% !important;
+  left: 3.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 93% !important;
+  height: 79.5% !important;
+  overflow: hidden !important;
+  background: #0e0b09 !important;
+  border-radius: 2px !important;
+}
+
+/* Nombre centrado en la banda inferior negra con filigrana dorada — Barra lateral */
+body[data-tdm-cam-theme="limpio"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="limpio"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  top: auto !important;
+  left: 7% !important;
+  right: 7% !important;
+  bottom: 4.2% !important;
+  height: 10.5% !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="limpio"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="limpio"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: "Cinzel", Georgia, serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.05em !important;
+  color: #f5e6c8 !important;
+  text-align: center !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
+  display: none !important;
+}
+
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name * {
+  color: #e8d2a8 !important;
+  opacity: 0.92 !important;
+}
+
+/* Nombre — Modo Conversación al Centro */
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  left: 7% !important;
+  right: 7% !important;
+  bottom: 4.2% !important;
+  height: 10.5% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  background: transparent !important;
+  border: none !important;
+  font-family: "Cinzel", Georgia, serif !important;
+  font-size: clamp(14px, 2.2vh, 23px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  color: #f5e6c8 !important;
+  text-align: center !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95) !important;
+}
+
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="limpio"] #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="limpio"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom) {
+  box-shadow: 0 0 0 2px #f0ab67, 0 0 24px rgba(217, 138, 71, 0.72) !important;
+  transform: none !important;
+}
