@@ -151,6 +151,20 @@ function isUserSpeakingNow(userId) {
   return Boolean(participant?.isSpeaking);
 }
 
+function isSpectatorUser(uid) {
+  if (!uid) return false;
+  const u = game.users?.get(uid);
+  if (u?.getFlag?.("tallerdemeix-livekit", "spectatorMode")) return true;
+  if (uid === game.user?.id) {
+    try {
+      if (game.settings.get("tallerdemeix-livekit", "spectatorMode")) return true;
+    } catch {
+      // ignore
+    }
+  }
+  return false;
+}
+
 function collectVisibleUsers() {
   const users = [];
   const seen = new Set();
@@ -158,6 +172,7 @@ function collectVisibleUsers() {
   document.querySelectorAll("#camera-views .camera-view[data-user]").forEach((el) => {
     const uid = el.dataset.user;
     if (!uid || seen.has(uid)) return;
+    if (el.classList.contains("tdm-lk-spectator-hidden") || isSpectatorUser(uid)) return;
     if (isUserIsolatedInPrivateRoom(uid)) return;
     const u = game.users?.get(uid) || window.TallerDeMeixCamaras?.getMockUser?.(uid);
     if (u) {
@@ -169,7 +184,7 @@ function collectVisibleUsers() {
   const lkClient = getLiveKitClient();
   if (lkClient?.liveKitParticipants) {
     for (const uid of lkClient.liveKitParticipants.keys()) {
-      if (seen.has(uid) || isUserIsolatedInPrivateRoom(uid)) continue;
+      if (seen.has(uid) || isSpectatorUser(uid) || isUserIsolatedInPrivateRoom(uid)) continue;
       const u = game.users?.get(uid);
       if (u) {
         seen.add(uid);

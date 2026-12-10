@@ -4,8 +4,10 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap');
 
-/* 0. AISLAMIENTO VISUAL DE SALAS PRIVADAS (APLICA TANTO EN CENTRO COMO EN BARRA NORMAL) */
-#camera-views .camera-view.do-cam-private-isolated {
+/* 0. AISLAMIENTO VISUAL DE SALAS PRIVADAS Y MODO ESPECTADOR (APLICA TANTO EN CENTRO COMO EN BARRA NORMAL) */
+#camera-views .camera-view.do-cam-private-isolated,
+#camera-views .camera-view.tdm-lk-spectator-hidden,
+body.do-cam-center-active #camera-views .camera-view.tdm-lk-spectator-hidden {
     display: none !important;
 }
 

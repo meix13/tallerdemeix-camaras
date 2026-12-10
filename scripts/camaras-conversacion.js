@@ -555,6 +555,9 @@ function getVisibleCameraElements() {
     return Array.from(camViews.querySelectorAll(".camera-container .camera-view")).filter(el => {
         if (el.classList.contains("hidden") || el.hidden) return false;
         if (el.classList.contains("do-cam-private-isolated")) return false;
+        if (el.classList.contains("tdm-lk-spectator-hidden")) return false;
+        const uid = el.dataset.user;
+        if (uid && game.users?.get(uid)?.getFlag?.("tallerdemeix-livekit", "spectatorMode")) return false;
         return true;
     });
 }
