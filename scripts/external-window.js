@@ -1185,6 +1185,10 @@ Hooks.on("renderCameraViews", () => {
   if (popoutWin && !popoutWin.closed) syncPopoutWindow();
 });
 
+window.addEventListener("tdm-livekit-user-media-changed", () => {
+  if (popoutWin && !popoutWin.closed) syncPopoutWindow();
+});
+
 Hooks.on("getSceneControlButtons", (controls) => {
   const isV13Plus = Number(game.release?.generation || 12) >= 13;
   const toolData = {

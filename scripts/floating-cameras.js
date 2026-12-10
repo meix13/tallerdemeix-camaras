@@ -95,13 +95,17 @@ function ensureFloatingVideoVisible(cardEl, userId) {
     if (!curTracks.some((tr) => tr.id === vTrack.mediaStreamTrack.id && tr.readyState === "live")) {
       vid.srcObject = new MediaStream([vTrack.mediaStreamTrack]);
     }
-    vid.hidden = false;
-    vid.removeAttribute("hidden");
-    vid.play?.().catch(() => {});
+    if (vid.hidden) {
+      vid.hidden = false;
+      vid.removeAttribute("hidden");
+    }
+    if (vid.paused) vid.play?.().catch(() => {});
   } else if (vid.srcObject instanceof MediaStream && vid.srcObject.getVideoTracks().some((tr) => tr.readyState === "live")) {
-    vid.hidden = false;
-    vid.removeAttribute("hidden");
-    vid.play?.().catch(() => {});
+    if (vid.hidden) {
+      vid.hidden = false;
+      vid.removeAttribute("hidden");
+    }
+    if (vid.paused) vid.play?.().catch(() => {});
   }
 }
 
@@ -661,6 +665,12 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   refreshFloatingCameras();
   window.addEventListener("resize", () => refreshFloatingCameras());
+
+  const syncFromLiveKit = () => {
+    refreshFloatingCameras();
+    syncSelfAvControlsState();
+  };
+  window.addEventListener("tdm-livekit-user-media-changed", syncFromLiveKit);
 
   const observer = new MutationObserver(() => refreshFloatingCameras());
   observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
