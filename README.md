@@ -1,24 +1,62 @@
 # El Taller de Meix — Cámaras y Salas Privadas (`tallerdemeix-camaras`)
 
-Módulo para **Foundry VTT (v12 / v13 / v14)** que amplía y transforma la experiencia de vídeo y cámaras de tu mesa: lleva las cámaras al **centro de la pantalla** con estética de fotografías **Polaroid envejecidas**, permite crear **Salas Privadas instantáneas**, redimensionar libremente la barra lateral y **sacar las cámaras a una Ventana Externa** para arrastrarlas a un segundo monitor.
+Módulo para **Foundry VTT (v12 / v13 / v14)** que transforma por completo la experiencia de vídeo y cámaras de tu mesa: **8 temas visuales integrados** (+ editor de marcos PNG personalizados por PJ y GM), **cámaras flotantes** arrastrables sobre el tablero, **Modo Conversación al centro**, **Ventana Externa para 2º monitor** y **Salas Privadas instantáneas** sin desconectar LiveKit.
 
-Diseñado para trabajar junto a **[El Taller de Meix — LiveKit A/V](https://tallerdemeix.com)** (`tallerdemeix-livekit`), aunque también es compatible con WebRTC nativo de Foundry.
+Diseñado para trabajar junto a **[El Taller de Meix — LiveKit A/V](https://tallerdemeix.com)** (`tallerdemeix-livekit`), y compatible también con WebRTC nativo de Foundry.
+
+---
+
+## Capturas en acción
+
+| Modo Conversación (Cuadrícula) | Modo Destacar Orador |
+| :---: | :---: |
+| ![Modo Conversación Cuadrícula](docs/images/00a-modo-conversacion-cuadricula.jpg) | ![Modo Destacar Orador](docs/images/00b-modo-destacar-orador.jpg) |
+
+| Ventana Externa (2º Monitor) |
+| :---: |
+| ![Ventana Externa](docs/images/00c-ventana-externa-segundo-monitor.jpg) |
+
+---
+
+## Temas visuales incluidos
+
+Incluye **8 temas completos** listos para elegir en 1 clic (tanto en la barra lateral, en cámaras flotantes, en el Modo Conversación como en la Ventana Externa), además de un **Editor de Marcos PNG** para subir marcos transparentes distintos para cada jugador y el Máster:
+
+| Polaroid | Fantasía Medieval |
+| :---: | :---: |
+| ![Tema Polaroid](docs/images/01-polaroid.jpg) | ![Tema Fantasía Medieval](docs/images/02-fantasia-medieval.jpg) |
+
+| Sci-Fi / Cyberpunk | Clásico Madera |
+| :---: | :---: |
+| ![Tema Sci-Fi](docs/images/03-scifi-cyberpunk.jpg) | ![Tema Clásico Madera](docs/images/04-clasico-madera.jpg) |
+
+| Expediente Confidencial | Cámara de Seguridad (VHS) |
+| :---: | :---: |
+| ![Tema Expediente Confidencial](docs/images/05-expediente-confidencial.jpg) | ![Tema Cámara de Seguridad](docs/images/06-camara-seguridad-vhs.jpg) |
+
+| Credencial de Agentes | Supervivientes |
+| :---: | :---: |
+| ![Tema Credencial de Agentes](docs/images/07-credencial-agentes.jpg) | ![Tema Supervivientes](docs/images/08-supervivientes.jpg) |
+
+---
 
 ## Características principales
 
-1. **Modo Conversación al Centro (estética Polaroid):**
-   - El Máster alterna las cámaras de todos los jugadores entre la barra normal y el centro de la pantalla (con botón flotante, barra de herramientas de escena o atajo `Alt + C`).
-   - Entra en **Pantalla Completa** plegando el sidebar derecho (desplegable encima en cualquier momento) con escalado inteligente sin recortes (`4:3` o `16:9`).
-   - Dos distribuciones: **Cuadrícula** y **Destacar Orador** (manual hasta 2 protagonistas o automático por voz con retardos configurables).
-2. **Ventana Externa para 2º Monitor (para Máster y jugadores):**
-   - Cualquier participante puede abrir las cámaras en una ventana independiente con la **misma estética Polaroid**, arrastrarla a un segundo monitor y maximizarla sin reconectar ni duplicar ancho de banda.
-   - Permite **destacar localmente a 1 o 2 personas** (solo para ti, sin afectar al resto de la mesa), cambiar proporción `4:3 / 16:9`, poner Pantalla Completa y ocultar las cámaras en la ventana principal de Foundry.
-3. **Salas Privadas instantáneas (Máster + X jugadores):**
-   - Crea conversaciones privadas con un clic sin desconectar LiveKit: el grupo privado solo se ve y escucha entre sí mientras el resto sigue hablando con normalidad en la Sala Principal.
-4. **Barra lateral redimensionable en Modo Normal:**
-   - Tirador lateral de arrastre y ajuste deslizante (`160px` a `580px`) con scroll vertical suave.
+1. **8 Temas visuales + Editor de Marcos PNG por PJ y GM:**
+   - Cambia al instante entre *Polaroid, Fantasía Medieval, Sci-Fi, Clásico Madera, Expediente Confidencial, Cámara de Seguridad (VHS), Credencial de Agentes* y *Supervivientes*, o sube tus propios marcos PNG transparentes (`800×600 px`) individuales por personaje.
+   - Retrato de personaje opcional en esquina (circular, cuadrado o PNG sin borde).
+2. **Cámaras Flotantes sobre el tablero:**
+   - Saca cualquier cámara de la barra lateral, arrástrala libremente, redimensiónala a mano o por ancho exacto en píxeles (con botones **Aplicar a todas** e **Igualar a la del GM**). Al sacar todas las cámaras, la barra lateral se oculta automáticamente.
+3. **Modo Conversación al Centro:**
+   - Alterna entre la barra normal y el centro de pantalla (`Alt + C`, barra de herramientas *El Taller de Meix* o píldora flotante del GM) en modo **Cuadrícula** o **Destacar Orador** (manual o automático por voz).
+4. **Ventana Externa para 2º Monitor (para Máster y jugadores):**
+   - Lleva las cámaras a una ventana independiente con la misma estética y temas, con modo **Cuadrícula** o **Lienzo libre**, proporción `4:3 / 16:9`, destacar localmente a 1 o 2 personas y ocultar las cámaras en Foundry sin reconectar ni duplicar ancho de banda.
+5. **Salas Privadas instantáneas (Máster + X jugadores):**
+   - Crea conversaciones privadas en 1 clic sin desconectar LiveKit, conservando intactos los volúmenes individuales configurados en Foundry.
+
+---
 
 ## Instalación
 
-Disponible para suscriptores en **[https://tallerdemeix.com](https://tallerdemeix.com)**.
+Disponible para suscriptores en **[https://tallerdemeix.com](https://tallerdemeix.com)**.  
 Copia tu URL personal de manifiesto desde tu panel de suscriptor y pégala en Foundry VTT → *Add-on Modules → Install Module → Manifest URL*.
