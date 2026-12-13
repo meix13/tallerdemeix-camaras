@@ -539,3 +539,73 @@ body.tdm-cam-all-floating:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #
   margin: 0 !important;
   pointer-events: none !important;
 }
+
+/* ==========================================================================
+   BARRA DE VOLUMEN DE CÁMARAS: SIEMPRE ANCHA, LEGIBLE Y ENCIMA DEL NOMBRE
+   ========================================================================== */
+#camera-views .camera-view .bottom {
+  overflow: visible !important;
+}
+
+#camera-views .camera-view .bottom > .user-controls,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom > .user-controls {
+  position: absolute !important;
+  top: auto !important;
+  bottom: calc(100% + 6px) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: clamp(150px, 84%, 220px) !important;
+  min-width: 150px !important;
+  max-width: 240px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(12, 10, 18, 0.88) !important;
+  border: 1px solid rgba(240, 171, 103, 0.45) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+  color: #f3e8d8 !important;
+  z-index: 28 !important;
+  box-sizing: border-box !important;
+}
+
+/* En temas con .bottom desplazado hacia la derecha, alinear al borde derecho para no salirse de la tarjeta */
+body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls,
+body[data-tdm-cam-theme="camara"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls,
+body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls,
+body[data-tdm-cam-theme="confidencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls {
+  left: auto !important;
+  right: 0 !important;
+  transform: none !important;
+}
+
+#camera-views .camera-view .bottom .volume-bar,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .volume-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 1 1 auto !important;
+  color: #f3e8d8 !important;
+}
+
+#camera-views .camera-view .bottom .volume-bar i {
+  flex: 0 0 auto !important;
+  color: #f0ab67 !important;
+  font-size: 11px !important;
+}
+
+#camera-views .camera-view .bottom .volume-bar range-picker,
+#camera-views .camera-view .bottom .volume-bar input[type="range"],
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .volume-bar range-picker,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .volume-bar input[type="range"] {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 96px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  accent-color: #f0ab67 !important;
+}

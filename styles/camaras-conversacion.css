@@ -544,16 +544,14 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .p
 }
 
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .user-controls {
-    color: #2b221b !important;
-    flex: 0 0 auto !important;
-    position: relative !important;
-    z-index: 25 !important;
+    color: #f3e8d8 !important;
+    z-index: 28 !important;
 }
 
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .user-controls button {
-    color: #2b221b !important;
-    background: rgba(68, 48, 24, 0.12) !important;
-    border-color: rgba(68, 48, 24, 0.25) !important;
+    color: #f3e8d8 !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(240, 171, 103, 0.35) !important;
 }
 
 /* Garantizar que el control de volumen de otros usuarios sea SIEMPRE visible y editable en Modo Grande */
@@ -562,21 +560,11 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .u
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .av-volume,
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view input[type="range"],
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view range-picker {
-    z-index: 25 !important;
+    z-index: 28 !important;
     pointer-events: all !important;
     cursor: pointer !important;
     user-select: auto !important;
-    accent-color: #0284c7;
-}
-
-body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .volume-bar,
-body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom .user-volume,
-body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom input[type="range"],
-body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .bottom range-picker {
-    position: relative !important;
-    flex: 0 0 auto !important;
-    min-width: 74px !important;
-    max-width: 120px !important;
+    accent-color: #f0ab67;
 }
 
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:focus-within {
