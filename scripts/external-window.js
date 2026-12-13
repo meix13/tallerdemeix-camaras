@@ -728,9 +728,12 @@ function applyThemeToPopoutTile(tile, user) {
 
   const frameEl = tile.querySelector(".ext-frame-overlay");
   if (frameEl) {
-    frameEl.style.backgroundImage = eff.frameImg
-      ? `url("${window.location.origin}/${eff.frameImg.replace(/^\/+/, "").replaceAll('"', '\\"')}")`
-      : "none";
+    const rawFrame = String(eff.frameImg || "").trim().replace(/[\r\n\0]/g, "");
+    const safeFrame = rawFrame && !/^(javascript|vbscript|data):/i.test(rawFrame)
+      ? (/^https?:\/\//i.test(rawFrame) ? rawFrame : `${window.location.origin}/${rawFrame.replace(/^\/+/, "")}`)
+          .replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\)/g, "\\)")
+      : "";
+    frameEl.style.backgroundImage = safeFrame ? `url("${safeFrame}")` : "none";
   }
 
   const nameRow = tile.querySelector(".bottom-name");

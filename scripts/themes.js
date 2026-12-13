@@ -409,16 +409,20 @@ export function applyThemeToCameraElement(cameraEl, user) {
     ].forEach((prop) => cameraEl.style.removeProperty(prop));
   }
 
-  // Capa de marco PNG transparente
+  // Capa de marco PNG transparente (URL saneada para evitar inyección CSS)
+  const rawFrame = String(eff.frameImg || "").trim().replace(/[\r\n\0]/g, "");
+  const safeFrameImg = rawFrame && !/^(javascript|vbscript|data):/i.test(rawFrame)
+    ? rawFrame.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\)/g, "\\)")
+    : "";
   let overlay = cameraEl.querySelector(":scope > .tdm-cam-frame-overlay");
-  if (eff.frameImg) {
+  if (safeFrameImg) {
     if (!overlay) {
       overlay = document.createElement("div");
       overlay.className = "tdm-cam-frame-overlay";
       overlay.setAttribute("aria-hidden", "true");
       cameraEl.appendChild(overlay);
     }
-    overlay.style.backgroundImage = `url("${eff.frameImg.replaceAll('"', '\\"')}")`;
+    overlay.style.backgroundImage = `url("${safeFrameImg}")`;
   } else if (overlay) {
     overlay.remove();
   }

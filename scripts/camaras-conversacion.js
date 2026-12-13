@@ -18,6 +18,22 @@ const MODULE_ID = "tallerdemeix-camaras";
 const SOCKET_NAME = `module.${MODULE_ID}`;
 const LOCAL_WIDTH_STORAGE_KEY = "tallerdemeix-camaras.normalWidth";
 
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function sanitizeMediaUrl(url, fallback = "icons/svg/mystery-man.svg") {
+    const cleaned = String(url ?? "").trim().replace(/[\r\n\0]/g, "");
+    if (!cleaned) return fallback;
+    if (/^(javascript|vbscript|data):/i.test(cleaned)) return fallback;
+    return cleaned;
+}
+
 const DEFAULT_CONFIG = {
     active: false,                      // true = Cámaras en el centro (Modo Conversación) | false = Barra normal
     layout: "grid",                     // "grid" (Cuadrícula) | "spotlight" (Destacar Orador)
@@ -980,7 +996,7 @@ function renderOrUpdatePrivateBanner(conf) {
     const isGM = Boolean(game.user?.isGM);
     const amIInPrivate = isUserInPrivateRoom(game.user?.id, conf);
     const participantNames = getPrivateParticipantNames(conf);
-    const namesText = participantNames.length > 0 ? participantNames.join(", ") : t("TDM_CAM.GMOnly");
+    const namesText = escapeHtml(participantNames.length > 0 ? participantNames.join(", ") : t("TDM_CAM.GMOnly"));
 
     banner.className = amIInPrivate ? "is-in-private" : "is-in-main";
 
@@ -1526,19 +1542,21 @@ function renderPrivateModalContent(backdrop, conf) {
         ? `<div class="do-cam-empty-msg">${t("TDM_CAM.NoPlayers")}</div>`
         : players.map(u => {
             const isSelected = selectedSet.has(u.id);
-            const charName = u.character?.name || "";
-            const avatarSrc = u.character?.img || u.avatar || "icons/svg/mystery-man.svg";
+            const safeId = escapeHtml(u.id);
+            const safeName = escapeHtml(u.name);
+            const safeCharName = escapeHtml(u.character?.name || "");
+            const safeAvatarSrc = escapeHtml(sanitizeMediaUrl(u.character?.img || u.avatar, "icons/svg/mystery-man.svg"));
             return `
-                <div class="do-cam-priv-user-card ${isSelected ? "is-selected" : ""} ${u.active ? "is-online" : "is-offline"}" data-user-id="${u.id}" role="button" tabindex="0">
-                    <input type="checkbox" class="do-cam-priv-user-cb" value="${u.id}" ${isSelected ? "checked" : ""} />
-                    <img src="${avatarSrc}" alt="${u.name}" class="do-cam-priv-avatar" />
+                <div class="do-cam-priv-user-card ${isSelected ? "is-selected" : ""} ${u.active ? "is-online" : "is-offline"}" data-user-id="${safeId}" role="button" tabindex="0">
+                    <input type="checkbox" class="do-cam-priv-user-cb" value="${safeId}" ${isSelected ? "checked" : ""} />
+                    <img src="${safeAvatarSrc}" alt="${safeName}" class="do-cam-priv-avatar" />
                     <div class="do-cam-priv-user-meta">
                         <div class="do-cam-priv-user-name">
                             <span class="do-cam-status-dot ${u.active ? "online" : "offline"}"></span>
-                            <strong>${u.name}</strong>
+                            <strong>${safeName}</strong>
                         </div>
                         <div class="do-cam-priv-user-sub">
-                            ${charName ? `${charName}` : (u.active ? t("TDM_CAM.Online") : t("TDM_CAM.Offline"))}
+                            ${safeCharName ? safeCharName : (u.active ? t("TDM_CAM.Online") : t("TDM_CAM.Offline"))}
                         </div>
                     </div>
                     <div class="do-cam-priv-check-icon">
@@ -1696,17 +1714,20 @@ function renderGmModalContent(backdrop, conf) {
 
     const speakerCardsHtml = users.map(u => {
         const isSelected = !conf.spotlightAutoVoice && pinnedSet.has(u.id);
-        const charLabel = u.character?.name ? u.character.name : (u.isGM ? "Máster" : "");
+        const safeId = escapeHtml(u.id);
+        const safeName = escapeHtml(u.name);
+        const safeCharLabel = escapeHtml(u.character?.name ? u.character.name : (u.isGM ? "GM" : ""));
         return `
-            <button type="button" class="do-cam-btn ${isSelected ? "do-cam-btn-amber is-active" : ""}" data-modal-speaker="${u.id}" title="Clic: Destacar a ${u.name} | Ctrl+Clic: Destacar hasta 2 personas a la vez">
+            <button type="button" class="do-cam-btn ${isSelected ? "do-cam-btn-amber is-active" : ""}" data-modal-speaker="${safeId}" title="${safeName}">
                 <i class="fa-solid ${u.isGM ? "fa-crown" : "fa-user"}"></i>
-                <span>${u.name}${charLabel ? ` (${charLabel})` : ""}</span>
+                <span>${safeName}${safeCharLabel ? ` (${safeCharLabel})` : ""}</span>
             </button>
         `;
     }).join("");
 
     const currentNormalWidth = getNormalSidebarWidth();
     const privNames = getPrivateParticipantNames(conf);
+    const safePrivNames = escapeHtml(privNames.join(", ") || t("TDM_CAM.GMOnly"));
 
     backdrop.innerHTML = `
         <div class="do-cam-gm-modal">
@@ -1748,7 +1769,7 @@ function renderGmModalContent(backdrop, conf) {
                 <div class="do-cam-gm-card" style="border-color: ${conf.privateActive ? "#f59e0b" : "#1e293b"};">
                     <div class="do-cam-gm-row">
                         <div class="do-cam-gm-row-text">
-                            <strong>${conf.privateActive ? t("TDM_CAM.CfgPrivActive", { names: privNames.join(", ") || t("TDM_CAM.GMOnly") }) : t("TDM_CAM.CfgPrivIdle")}</strong>
+                            <strong>${conf.privateActive ? t("TDM_CAM.CfgPrivActive", { names: safePrivNames }) : t("TDM_CAM.CfgPrivIdle")}</strong>
                             <span>${t("TDM_CAM.CfgPrivDesc")}</span>
                         </div>
                         <div class="do-cam-gm-row-actions">
@@ -2135,7 +2156,7 @@ Hooks.once("ready", () => {
     if (game.socket) {
         game.socket.on(SOCKET_NAME, (payload) => {
             if (!payload || typeof payload !== "object") return;
-            if (payload.action === "speaking" && payload.userId) {
+            if (payload.action === "speaking" && typeof payload.userId === "string" && game.users?.has(payload.userId)) {
                 handleSpeakingEvent(payload.userId, Boolean(payload.isSpeaking), true);
             }
         });

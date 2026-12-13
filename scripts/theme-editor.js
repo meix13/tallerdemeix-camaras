@@ -493,7 +493,11 @@ export function openThemeEditorModal() {
       delete card.dataset.previewTheme;
       if (modeBadge) modeBadge.textContent = "Custom";
       card.style.boxShadow = buildFrameShadowCss(cfg.frameShadow);
-      frameEl.style.backgroundImage = cfg.frameImg ? `url("${cfg.frameImg.replaceAll('"', '\\"')}")` : "none";
+      const rawFrame = String(cfg.frameImg || "").trim().replace(/[\r\n\0]/g, "");
+      const safeFrame = rawFrame && !/^(javascript|vbscript|data):/i.test(rawFrame)
+        ? rawFrame.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\)/g, "\\)")
+        : "";
+      frameEl.style.backgroundImage = safeFrame ? `url("${safeFrame}")` : "none";
 
       nameEl.style.display = cfg.hideName ? "none" : "block";
       nameEl.style.fontFamily = getFontStack(cfg.fontFamily);
