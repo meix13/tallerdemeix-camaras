@@ -119,14 +119,15 @@ export function openThemeEditorModal() {
 
   const getDraftFor = (u) => ({ ...getUserCustomTheme(u) });
   const draft = getDraftFor(targetUser);
-  let portraitUrl = getCharacterPortraitForUser(targetUser);
-  let displayName = targetUser?.character?.name || targetUser?.name || "Jugador";
-
   // Si el GM tiene activado el retrato global y no tiene override propio, precargar los valores globales en el editor
   const initShowPortrait = draft.showPortrait || (targetUser?.isGM && worldPortrait.showPortrait);
+  const initPortraitSource = draft.showPortrait ? draft.portraitSource : worldPortrait.portraitSource;
   const initPortraitCorner = draft.showPortrait ? draft.portraitCorner : worldPortrait.portraitCorner;
   const initPortraitShape = draft.showPortrait ? draft.portraitShape : worldPortrait.portraitShape;
   const initPortraitPct = draft.showPortrait ? draft.portraitPct : worldPortrait.portraitPct;
+
+  let portraitUrl = getCharacterPortraitForUser(targetUser, initPortraitSource);
+  let displayName = targetUser?.character?.name || targetUser?.name || "Jugador";
 
   const overlay = document.createElement("div");
   overlay.id = "tdm-cam-theme-editor";
@@ -182,6 +183,23 @@ export function openThemeEditorModal() {
             <option value="4/3" ${worldAspect === "4/3" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Standard43"))}</option>
             <option value="16/9" ${worldAspect === "16/9" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Wide169"))}</option>
           </select>
+        </div>
+        <div class="tdm-te-section" style="margin-top:8px;">
+          <label class="tdm-te-label">
+            <i class="fas fa-copy"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyConfigLabel"))}
+          </label>
+          <div class="tdm-te-file-row">
+            <select id="tdm-te-copy-from" class="tdm-te-input">
+              <option value="">— ${escapeHtml(t("TDM_CAM.Editor.CopyFromPlaceholder"))} —</option>
+              ${userOptionsHtml}
+            </select>
+            <button type="button" class="tdm-te-btn-sec" id="tdm-te-copy-from-btn" title="${escapeHtml(t("TDM_CAM.Editor.CopyFromTitle"))}">
+              <i class="fas fa-clone"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyFromBtn"))}
+            </button>
+            <button type="button" class="tdm-te-btn-sec" id="tdm-te-copy-all-btn" title="${escapeHtml(t("TDM_CAM.Editor.CopyAllTitle"))}">
+              <i class="fas fa-users"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyAllBtn"))}
+            </button>
+          </div>
         </div>
       </div>
     `
@@ -255,6 +273,26 @@ export function openThemeEditorModal() {
                 <input type="checkbox" id="tdm-te-hide-name" ${draft.hideName ? "checked" : ""} />
                 <span>${escapeHtml(t("TDM_CAM.Editor.HideName"))}</span>
               </label>
+            </div>
+
+            <div class="tdm-te-section" style="padding:8px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(217,138,71,0.22);">
+              <label class="tdm-te-label" style="color:#f0ab67;">
+                <i class="fas fa-crop-simple"></i> ${escapeHtml(t("TDM_CAM.Editor.VideoFitSection"))}
+              </label>
+              <div class="tdm-te-section" style="margin-top:4px;">
+                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoScale"))}: <strong id="tdm-te-vscale-val">${draft.videoScale}%</strong></label>
+                <input type="range" id="tdm-te-vscale" min="40" max="130" step="1" value="${draft.videoScale}" class="tdm-te-range" />
+              </div>
+              <div class="tdm-te-grid-2" style="margin-top:4px;">
+                <div class="tdm-te-section">
+                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoOffsetX"))}: <strong id="tdm-te-voffsetx-val">${draft.videoOffsetX}%</strong></label>
+                  <input type="range" id="tdm-te-voffsetx" min="-40" max="40" step="0.5" value="${draft.videoOffsetX}" class="tdm-te-range" />
+                </div>
+                <div class="tdm-te-section">
+                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoOffsetY"))}: <strong id="tdm-te-voffsety-val">${draft.videoOffsetY}%</strong></label>
+                  <input type="range" id="tdm-te-voffsety" min="-40" max="40" step="0.5" value="${draft.videoOffsetY}" class="tdm-te-range" />
+                </div>
+              </div>
             </div>
 
             <div class="tdm-te-grid-2">
@@ -343,6 +381,13 @@ export function openThemeEditorModal() {
                   </label>`
                 : ""
             }
+            <div class="tdm-te-section" style="margin-top:8px;">
+              <label class="tdm-te-label" for="tdm-te-portrait-source">${escapeHtml(t("TDM_CAM.Editor.PortraitSource"))}</label>
+              <select id="tdm-te-portrait-source" class="tdm-te-input">
+                <option value="portrait" ${initPortraitSource === "portrait" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.SourcePortrait"))}</option>
+                <option value="token" ${initPortraitSource === "token" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.SourceToken"))}</option>
+              </select>
+            </div>
             <div class="tdm-te-grid-2" style="margin-top:8px;">
               <div>
                 <label class="tdm-te-label" for="tdm-te-portrait-corner">${escapeHtml(t("TDM_CAM.Editor.PortraitCorner"))}</label>
@@ -369,9 +414,18 @@ export function openThemeEditorModal() {
       </div>
 
       <footer class="tdm-te-footer">
-        <button type="button" class="tdm-te-btn-sec" id="tdm-te-reset">
-          <i class="fas fa-undo"></i> ${escapeHtml(t("TDM_CAM.Editor.Reset"))}
-        </button>
+        <div class="tdm-te-footer-right">
+          <button type="button" class="tdm-te-btn-sec" id="tdm-te-reset">
+            <i class="fas fa-undo"></i> ${escapeHtml(t("TDM_CAM.Editor.Reset"))}
+          </button>
+          <button type="button" class="tdm-te-btn-sec" id="tdm-te-export" title="${escapeHtml(t("TDM_CAM.Editor.ExportTitle"))}">
+            <i class="fas fa-file-export"></i> ${escapeHtml(t("TDM_CAM.Editor.ExportBtn"))}
+          </button>
+          <button type="button" class="tdm-te-btn-sec" id="tdm-te-import" title="${escapeHtml(t("TDM_CAM.Editor.ImportTitle"))}">
+            <i class="fas fa-file-import"></i> ${escapeHtml(t("TDM_CAM.Editor.ImportBtn"))}
+          </button>
+          <input type="file" id="tdm-te-import-file" accept=".json,application/json" style="display:none;" />
+        </div>
         <div class="tdm-te-footer-right">
           <button type="button" class="tdm-te-btn-sec" data-close>${escapeHtml(t("TDM_CAM.Editor.Cancel"))}</button>
           <button type="button" class="tdm-te-btn-primary" id="tdm-te-save">
@@ -400,9 +454,13 @@ export function openThemeEditorModal() {
       textShadow: $("#tdm-te-tshadow")?.value,
       frameShadow: $("#tdm-te-fshadow")?.value,
       showPortrait: $("#tdm-te-show-portrait")?.checked,
+      portraitSource: $("#tdm-te-portrait-source")?.value || "portrait",
       portraitCorner: $("#tdm-te-portrait-corner")?.value,
       portraitShape: $("#tdm-te-portrait-shape")?.value,
       portraitPct: $("#tdm-te-ppct")?.value,
+      videoScale: $("#tdm-te-vscale")?.value ?? 100,
+      videoOffsetX: $("#tdm-te-voffsetx")?.value ?? 0,
+      videoOffsetY: $("#tdm-te-voffsety")?.value ?? 0,
       cameraAspect: $("#tdm-te-cam-aspect")?.value || "auto"
     });
 
@@ -432,16 +490,7 @@ export function openThemeEditorModal() {
     }
   };
 
-  const loadUserIntoForm = (u) => {
-    targetUser = u || game.user;
-    const d = getDraftFor(targetUser);
-    portraitUrl = getCharacterPortraitForUser(targetUser);
-    displayName = targetUser?.character?.name || targetUser?.name || "Jugador";
-    const nameEl = $("#tdm-te-preview-name");
-    if (nameEl) nameEl.textContent = displayName;
-    const pImg = $("#tdm-te-preview-portrait img");
-    if (pImg) pImg.setAttribute("src", portraitUrl || "");
-
+  const applyDraftToFormFields = (d) => {
     $("#tdm-te-enabled").checked = d.enabled;
     $("#tdm-te-hide-name").checked = d.hideName;
     $("#tdm-te-frame-img").value = d.frameImg;
@@ -456,10 +505,27 @@ export function openThemeEditorModal() {
     $("#tdm-te-tshadow").value = String(d.textShadow);
     $("#tdm-te-fshadow").value = String(d.frameShadow);
     $("#tdm-te-show-portrait").checked = d.showPortrait;
+    if ($("#tdm-te-portrait-source")) $("#tdm-te-portrait-source").value = d.portraitSource || "portrait";
     $("#tdm-te-portrait-corner").value = d.portraitCorner;
     $("#tdm-te-portrait-shape").value = d.portraitShape;
     $("#tdm-te-ppct").value = String(d.portraitPct);
+    if ($("#tdm-te-vscale")) $("#tdm-te-vscale").value = String(d.videoScale ?? 100);
+    if ($("#tdm-te-voffsetx")) $("#tdm-te-voffsetx").value = String(d.videoOffsetX ?? 0);
+    if ($("#tdm-te-voffsety")) $("#tdm-te-voffsety").value = String(d.videoOffsetY ?? 0);
     if ($("#tdm-te-cam-aspect")) $("#tdm-te-cam-aspect").value = d.cameraAspect || "auto";
+  };
+
+  const loadUserIntoForm = (u) => {
+    targetUser = u || game.user;
+    const d = getDraftFor(targetUser);
+    portraitUrl = getCharacterPortraitForUser(targetUser, d.portraitSource || "portrait");
+    displayName = targetUser?.character?.name || targetUser?.name || "Jugador";
+    const nameEl = $("#tdm-te-preview-name");
+    if (nameEl) nameEl.textContent = displayName;
+    const pImg = $("#tdm-te-preview-portrait img");
+    if (pImg) pImg.setAttribute("src", portraitUrl || "");
+
+    applyDraftToFormFields(d);
     attachLivePreviewMedia(targetUser);
     updatePreview();
   };
@@ -478,17 +544,38 @@ export function openThemeEditorModal() {
     $("#tdm-te-tshadow-val").textContent = `${cfg.textShadow}%`;
     $("#tdm-te-fshadow-val").textContent = `${cfg.frameShadow}%`;
     $("#tdm-te-ppct-val").textContent = `${cfg.portraitPct}%`;
+    if ($("#tdm-te-vscale-val")) $("#tdm-te-vscale-val").textContent = `${cfg.videoScale}%`;
+    if ($("#tdm-te-voffsetx-val")) $("#tdm-te-voffsetx-val").textContent = `${cfg.videoOffsetX}%`;
+    if ($("#tdm-te-voffsety-val")) $("#tdm-te-voffsety-val").textContent = `${cfg.videoOffsetY}%`;
+
+    // Actualizar retrato/token en vivo según la fuente seleccionada
+    portraitUrl = getCharacterPortraitForUser(targetUser, cfg.portraitSource || "portrait");
+    const pImg = $("#tdm-te-preview-portrait img");
+    if (pImg && pImg.getAttribute("src") !== (portraitUrl || "")) {
+      pImg.setAttribute("src", portraitUrl || "");
+    }
 
     const fieldsBox = $("#tdm-te-fields");
     if (fieldsBox) fieldsBox.classList.toggle("is-disabled", !cfg.enabled);
 
     const card = $("#tdm-te-preview-card");
+    const videoWrap = $("#tdm-te-preview-video");
     const frameEl = $("#tdm-te-preview-frame");
     const nameEl = $("#tdm-te-preview-name");
     const badgeEl = $("#tdm-te-preview-portrait");
     const modeBadge = $("#tdm-te-preview-badge");
 
     card.style.aspectRatio = effAspect === "16/9" ? "16 / 9" : "4 / 3";
+
+    if (videoWrap) {
+      if (cfg.enabled) {
+        videoWrap.style.transform = `translate(${cfg.videoOffsetX}%, ${cfg.videoOffsetY}%) scale(${cfg.videoScale / 100})`;
+        videoWrap.style.transformOrigin = "center center";
+      } else {
+        videoWrap.style.removeProperty("transform");
+        videoWrap.style.removeProperty("transform-origin");
+      }
+    }
 
     if (cfg.enabled) {
       delete card.dataset.previewTheme;
@@ -559,7 +646,13 @@ export function openThemeEditorModal() {
   };
 
   overlay.querySelectorAll("input, select").forEach((el) => {
-    if (el.id === "tdm-te-world-theme" || el.id === "tdm-te-world-aspect" || el.id === "tdm-te-target-user") return;
+    if (
+      el.id === "tdm-te-world-theme" ||
+      el.id === "tdm-te-world-aspect" ||
+      el.id === "tdm-te-target-user" ||
+      el.id === "tdm-te-copy-from" ||
+      el.id === "tdm-te-import-file"
+    ) return;
     el.addEventListener("input", updatePreview);
     el.addEventListener("change", updatePreview);
   });
@@ -583,6 +676,141 @@ export function openThemeEditorModal() {
     if (picked) loadUserIntoForm(picked);
   });
 
+  // Copiar configuración desde otro PJ/usuario al formulario actual
+  $("#tdm-te-copy-from-btn")?.addEventListener("click", () => {
+    const srcId = $("#tdm-te-copy-from")?.value;
+    if (!srcId) {
+      ui.notifications?.warn(t("TDM_CAM.Editor.CopySelectFirst"));
+      return;
+    }
+    const srcUser = game.users?.get(srcId);
+    if (!srcUser) return;
+    const copied = getUserCustomTheme(srcUser);
+    applyDraftToFormFields(copied);
+    updatePreview();
+    ui.notifications?.info(t("TDM_CAM.Editor.CopiedFrom", { name: srcUser.name }));
+  });
+
+  // Aplicar la configuración actual del formulario a todos los demás jugadores
+  $("#tdm-te-copy-all-btn")?.addEventListener("click", async () => {
+    if (!game.user?.isGM) return;
+    const cfg = readForm();
+    const others = [...(game.users?.values() || [])].filter((u) => u.id !== targetUser?.id);
+    if (!others.length) {
+      ui.notifications?.warn(t("TDM_CAM.NoPlayers"));
+      return;
+    }
+    for (const u of others) {
+      await saveUserCustomTheme(cfg, u);
+    }
+    await saveUserCustomTheme(cfg, targetUser);
+    ui.notifications?.info(t("TDM_CAM.Editor.CopiedAll", { count: others.length + 1 }));
+  });
+
+  // Exportar configuración de temas a JSON (para llevar entre mundos)
+  $("#tdm-te-export")?.addEventListener("click", () => {
+    const payload = {
+      module: CAM_MODULE_ID,
+      version: game.modules.get(CAM_MODULE_ID)?.version || "2.6.0",
+      exportedAt: new Date().toISOString(),
+      currentTheme: readForm()
+    };
+    if (game.user?.isGM) {
+      payload.worldTheme = $("#tdm-te-world-theme")?.value || getWorldTheme();
+      payload.worldAspectRatio = $("#tdm-te-world-aspect")?.value || getWorldAspectRatio();
+      payload.worldPortraitConfig = getWorldPortraitConfig();
+      payload.users = {};
+      for (const u of game.users?.values() || []) {
+        const cfg = getUserCustomTheme(u);
+        payload.users[u.name] = {
+          characterName: u.character?.name || "",
+          isGM: Boolean(u.isGM),
+          customTheme: cfg
+        };
+      }
+    }
+    const json = JSON.stringify(payload, null, 2);
+    const filename = `${CAM_MODULE_ID}-config.json`;
+    if (foundry.utils?.saveDataToFile) {
+      foundry.utils.saveDataToFile(json, "application/json", filename);
+    } else if (globalThis.saveDataToFile) {
+      globalThis.saveDataToFile(json, "application/json", filename);
+    } else {
+      const blob = new Blob([json], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    ui.notifications?.info(t("TDM_CAM.Editor.Exported"));
+  });
+
+  // Importar configuración de temas desde JSON
+  $("#tdm-te-import")?.addEventListener("click", () => {
+    $("#tdm-te-import-file")?.click();
+  });
+
+  $("#tdm-te-import-file")?.addEventListener("change", async (ev) => {
+    const file = ev.currentTarget.files?.[0];
+    ev.currentTarget.value = "";
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON");
+
+      let appliedUsers = 0;
+      if (game.user?.isGM) {
+        if (parsed.worldTheme) {
+          await game.settings.set(CAM_MODULE_ID, "worldTheme", parsed.worldTheme);
+          if ($("#tdm-te-world-theme")) $("#tdm-te-world-theme").value = parsed.worldTheme;
+        }
+        if (parsed.worldAspectRatio === "4/3" || parsed.worldAspectRatio === "16/9") {
+          await game.settings.set(CAM_MODULE_ID, "worldAspectRatio", parsed.worldAspectRatio);
+          if ($("#tdm-te-world-aspect")) $("#tdm-te-world-aspect").value = parsed.worldAspectRatio;
+        }
+        if (parsed.worldPortraitConfig && typeof parsed.worldPortraitConfig === "object") {
+          const wp = parsed.worldPortraitConfig;
+          await game.settings.set(CAM_MODULE_ID, "worldPortraitConfig", {
+            showPortrait: Boolean(wp.showPortrait),
+            portraitSource: wp.portraitSource === "token" ? "token" : "portrait",
+            portraitCorner: wp.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
+            portraitShape: ["circle", "square", "none"].includes(wp.portraitShape) ? wp.portraitShape : "circle",
+            portraitPct: Number.isFinite(Number(wp.portraitPct)) ? Math.min(34, Math.max(12, Number(wp.portraitPct))) : 22
+          });
+          if ($("#tdm-te-world-portrait")) $("#tdm-te-world-portrait").checked = Boolean(wp.showPortrait);
+        }
+        if (parsed.users && typeof parsed.users === "object") {
+          const entries = Object.entries(parsed.users);
+          for (const u of game.users?.values() || []) {
+            const byUser = parsed.users[u.name];
+            const byChar = !byUser && u.character?.name
+              ? entries.find(([, val]) => val?.characterName && val.characterName === u.character.name)?.[1]
+              : null;
+            const match = byUser || byChar;
+            if (match?.customTheme) {
+              await saveUserCustomTheme(match.customTheme, u);
+              appliedUsers++;
+            }
+          }
+        }
+        if (appliedUsers === 0 && parsed.currentTheme) {
+          await saveUserCustomTheme(parsed.currentTheme, targetUser);
+          appliedUsers = 1;
+        }
+        loadUserIntoForm(targetUser);
+      } else if (parsed.currentTheme) {
+        applyDraftToFormFields(normalizeCustomTheme(parsed.currentTheme));
+        updatePreview();
+        appliedUsers = 1;
+      }
+      ui.notifications?.info(t("TDM_CAM.Editor.Imported", { count: appliedUsers }));
+    } catch (err) {
+      console.error(`${CAM_MODULE_ID} | Error importando configuración:`, err);
+      ui.notifications?.error(t("TDM_CAM.Editor.ImportError"));
+    }
+  });
+
   $("#tdm-te-pick-frame")?.addEventListener("click", () => {
     const FP = getFilePickerClass();
     if (!FP) return;
@@ -604,26 +832,8 @@ export function openThemeEditorModal() {
   });
 
   $("#tdm-te-reset")?.addEventListener("click", () => {
-    const d = DEFAULT_CUSTOM_THEME;
-    $("#tdm-te-enabled").checked = false;
-    $("#tdm-te-hide-name").checked = false;
-    $("#tdm-te-frame-img").value = d.frameImg;
-    $("#tdm-te-font").value = d.fontFamily;
-    $("#tdm-te-fontsize").value = String(d.fontSize);
-    $("#tdm-te-sfontsize").value = String(d.sidebarFontSize);
-    $("#tdm-te-color").value = d.textColor;
-    $("#tdm-te-align").value = d.textAlign;
-    $("#tdm-te-offsetx").value = String(d.offsetX);
-    $("#tdm-te-offsety").value = String(d.offsetY);
-    $("#tdm-te-soffsety").value = String(d.sidebarOffsetY);
-    $("#tdm-te-tshadow").value = String(d.textShadow);
-    $("#tdm-te-fshadow").value = String(d.frameShadow);
-    $("#tdm-te-show-portrait").checked = d.showPortrait;
+    applyDraftToFormFields(DEFAULT_CUSTOM_THEME);
     if ($("#tdm-te-world-portrait")) $("#tdm-te-world-portrait").checked = false;
-    $("#tdm-te-portrait-corner").value = d.portraitCorner;
-    $("#tdm-te-portrait-shape").value = d.portraitShape;
-    $("#tdm-te-ppct").value = String(d.portraitPct);
-    if ($("#tdm-te-cam-aspect")) $("#tdm-te-cam-aspect").value = "auto";
     updatePreview();
   });
 
@@ -646,6 +856,7 @@ export function openThemeEditorModal() {
     if (game.user?.isGM && $("#tdm-te-world-portrait")) {
       await game.settings.set(CAM_MODULE_ID, "worldPortraitConfig", {
         showPortrait: Boolean($("#tdm-te-world-portrait").checked),
+        portraitSource: cfg.portraitSource,
         portraitCorner: cfg.portraitCorner,
         portraitShape: cfg.portraitShape,
         portraitPct: cfg.portraitPct

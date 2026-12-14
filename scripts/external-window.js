@@ -763,7 +763,21 @@ function applyThemeToPopoutTile(tile, user) {
     tile.style.removeProperty("box-shadow");
   }
 
-  const portraitUrl = eff.showPortrait ? getCharacterPortraitForUser(user) : "";
+  const videoFrame = tile.querySelector(".video-frame");
+  if (videoFrame) {
+    if (eff.mode === "custom") {
+      const vScale = (eff.videoScale ?? 100) / 100;
+      const vOx = eff.videoOffsetX ?? 0;
+      const vOy = eff.videoOffsetY ?? 0;
+      videoFrame.style.transform = `translate(${vOx}%, ${vOy}%) scale(${vScale})`;
+      videoFrame.style.transformOrigin = "center center";
+    } else {
+      videoFrame.style.removeProperty("transform");
+      videoFrame.style.removeProperty("transform-origin");
+    }
+  }
+
+  const portraitUrl = eff.showPortrait ? getCharacterPortraitForUser(user, eff.portraitSource) : "";
   const showPortrait = Boolean(eff.showPortrait && portraitUrl);
   const badge = tile.querySelector(".ext-portrait-badge");
   tile.classList.toggle("has-portrait-left", showPortrait && eff.portraitCorner === "bottom-left");

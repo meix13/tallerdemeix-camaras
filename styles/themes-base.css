@@ -158,6 +158,12 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.td
   overflow: hidden !important;
 }
 
+#camera-views .camera-view.tdm-cam-has-custom .video-container,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-has-custom .video-container {
+  transform: translate(var(--tdm-cam-video-offset-x, 0%), var(--tdm-cam-video-offset-y, 0%)) scale(var(--tdm-cam-video-scale, 1)) !important;
+  transform-origin: center center !important;
+}
+
 #camera-views .camera-view.tdm-cam-has-custom::before,
 #camera-views .camera-view.tdm-cam-has-custom::after,
 body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-cam-has-custom::before,
@@ -242,6 +248,34 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.td
   justify-content: center;
   gap: 5px;
   margin-bottom: 6px;
+}
+
+/* En dock horizontal (arriba o abajo), apilar Tema y Demo en vertical para ahorrar espacio */
+#camera-views.horizontal > .tdm-cam-quick-bar,
+#camera-views.top > .tdm-cam-quick-bar,
+#camera-views.bottom > .tdm-cam-quick-bar,
+#camera-views.camera-position-top > .tdm-cam-quick-bar,
+#camera-views.camera-position-bottom > .tdm-cam-quick-bar {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  margin: 0 4px !important;
+  flex: 0 0 auto !important;
+  gap: 4px !important;
+}
+
+/* Tamaño correcto de las cámaras Demo en dock horizontal (arriba / abajo, v12–v14) */
+body:not(.do-cam-center-active) #camera-views.horizontal .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.top .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.bottom .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.camera-position-top .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.camera-position-bottom .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating) {
+  height: 100% !important;
+  width: auto !important;
+  min-width: 120px !important;
+  aspect-ratio: var(--tdm-cam-aspect, 4 / 3) !important;
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
 }
 
 .tdm-cam-quick-btn {

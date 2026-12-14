@@ -2,7 +2,7 @@
   "id": "tallerdemeix-camaras",
   "title": "El Taller de Meix - Cameras & Private Rooms",
   "description": "Enhance Foundry VTT A/V cameras with 8 built-in themes + custom PNG frames per character, character portrait overlays, Center Conversation Mode (Grid & Speaker Spotlight), floating/resizable cameras, External Window for 2nd monitor / OBS, and instant GM Private Rooms.",
-  "version": "2.5.7",
+  "version": "2.6.0",
   "compatibility": {
     "minimum": "12",
     "verified": "14.369",
@@ -62,5 +62,5 @@
   "license": "https://github.com/meix13/tallerdemeix-camaras/blob/main/LICENSE",
   "bugs": "https://github.com/meix13/tallerdemeix-camaras/issues",
   "manifest": "https://github.com/meix13/tallerdemeix-camaras/releases/latest/download/module.json",
-  "download": "https://github.com/meix13/tallerdemeix-camaras/releases/download/v2.5.5/module.zip"
+  "download": "https://github.com/meix13/tallerdemeix-camaras/releases/download/v2.6.0/module.zip"
 }

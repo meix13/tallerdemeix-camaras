@@ -167,14 +167,19 @@ export const DEFAULT_CUSTOM_THEME = {
   textShadow: 75,
   frameShadow: 65,
   showPortrait: false,
+  portraitSource: "portrait",    // "portrait" | "token"
   portraitCorner: "bottom-left", // "bottom-left" | "bottom-right"
   portraitShape: "circle",       // "circle" | "square" | "none"
   portraitPct: 22,               // % del ancho de la cámara (12..34)
+  videoScale: 100,               // % de escala del vídeo dentro del marco personalizado (40..130)
+  videoOffsetX: 0,               // % desplazamiento horizontal del vídeo (-40..40)
+  videoOffsetY: 0,               // % desplazamiento vertical del vídeo (-40..40)
   cameraAspect: "auto"           // "auto" | "4/3" | "16/9"
 };
 
 export const DEFAULT_WORLD_PORTRAIT = {
   showPortrait: false,
+  portraitSource: "portrait",
   portraitCorner: "bottom-left",
   portraitShape: "circle",
   portraitPct: 22
@@ -241,9 +246,13 @@ export function normalizeCustomTheme(raw) {
     textShadow: num(src.textShadow, 0, 100, 75),
     frameShadow: num(src.frameShadow, 0, 100, 65),
     showPortrait: Boolean(src.showPortrait),
+    portraitSource: src.portraitSource === "token" ? "token" : "portrait",
     portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
     portraitShape: ["circle", "square", "none"].includes(src.portraitShape) ? src.portraitShape : "circle",
     portraitPct: num(src.portraitPct, 12, 34, DEFAULT_CUSTOM_THEME.portraitPct),
+    videoScale: num(src.videoScale, 40, 130, DEFAULT_CUSTOM_THEME.videoScale),
+    videoOffsetX: num(src.videoOffsetX, -40, 40, DEFAULT_CUSTOM_THEME.videoOffsetX),
+    videoOffsetY: num(src.videoOffsetY, -40, 40, DEFAULT_CUSTOM_THEME.videoOffsetY),
     cameraAspect: ["auto", "4/3", "16/9"].includes(src.cameraAspect) ? src.cameraAspect : "auto"
   };
 }
@@ -255,6 +264,7 @@ export function getWorldPortraitConfig() {
     const pct = Number(src.portraitPct);
     return {
       showPortrait: Boolean(src.showPortrait),
+      portraitSource: src.portraitSource === "token" ? "token" : "portrait",
       portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
       portraitShape: ["circle", "square", "none"].includes(src.portraitShape) ? src.portraitShape : "circle",
       portraitPct: Number.isFinite(pct) ? Math.min(34, Math.max(12, pct)) : 22
@@ -286,12 +296,14 @@ export function getEffectiveThemeForUser(user) {
     canCustom && custom.showPortrait
       ? {
           showPortrait: true,
+          portraitSource: custom.portraitSource,
           portraitCorner: custom.portraitCorner,
           portraitShape: custom.portraitShape,
           portraitPct: custom.portraitPct
         }
       : {
           showPortrait: worldPortrait.showPortrait,
+          portraitSource: worldPortrait.portraitSource,
           portraitCorner: worldPortrait.portraitCorner,
           portraitShape: worldPortrait.portraitShape,
           portraitPct: worldPortrait.portraitPct
@@ -321,8 +333,15 @@ export function getEffectiveThemeForUser(user) {
   };
 }
 
-export function getCharacterPortraitForUser(user) {
+export function getCharacterPortraitForUser(user, source = "portrait") {
   if (!user) return "";
+  if (source === "token") {
+    const tokenImg =
+      user.character?.prototypeToken?.texture?.src ||
+      user.character?.prototypeToken?.img ||
+      "";
+    if (tokenImg && !String(tokenImg).includes("mystery-man")) return tokenImg;
+  }
   const charImg = user.character?.img;
   if (charImg && !String(charImg).includes("mystery-man")) return charImg;
   const av = user.avatar;
@@ -396,6 +415,9 @@ export function applyThemeToCameraElement(cameraEl, user) {
     cameraEl.style.setProperty("--tdm-cam-sidebar-offset-y", `${eff.sidebarOffsetY}px`);
     cameraEl.style.setProperty("--tdm-cam-text-shadow", buildTextShadowCss(eff.textShadow));
     cameraEl.style.setProperty("--tdm-cam-frame-shadow", buildFrameShadowCss(eff.frameShadow));
+    cameraEl.style.setProperty("--tdm-cam-video-scale", String((eff.videoScale ?? 100) / 100));
+    cameraEl.style.setProperty("--tdm-cam-video-offset-x", `${eff.videoOffsetX ?? 0}%`);
+    cameraEl.style.setProperty("--tdm-cam-video-offset-y", `${eff.videoOffsetY ?? 0}%`);
   } else {
     [
       "--tdm-cam-font",
@@ -407,7 +429,10 @@ export function applyThemeToCameraElement(cameraEl, user) {
       "--tdm-cam-offset-y",
       "--tdm-cam-sidebar-offset-y",
       "--tdm-cam-text-shadow",
-      "--tdm-cam-frame-shadow"
+      "--tdm-cam-frame-shadow",
+      "--tdm-cam-video-scale",
+      "--tdm-cam-video-offset-x",
+      "--tdm-cam-video-offset-y"
     ].forEach((prop) => cameraEl.style.removeProperty(prop));
   }
 
@@ -429,8 +454,8 @@ export function applyThemeToCameraElement(cameraEl, user) {
     overlay.remove();
   }
 
-  // Retrato del PJ en esquina inferior (con auto-alineación de texto)
-  const portraitUrl = eff.showPortrait ? getCharacterPortraitForUser(user) : "";
+  // Retrato o Token del PJ en esquina inferior (con auto-alineación de texto)
+  const portraitUrl = eff.showPortrait ? getCharacterPortraitForUser(user, eff.portraitSource) : "";
   const showBadge = Boolean(eff.showPortrait && portraitUrl);
   cameraEl.classList.toggle("tdm-has-portrait-left", showBadge && eff.portraitCorner === "bottom-left");
   cameraEl.classList.toggle("tdm-has-portrait-right", showBadge && eff.portraitCorner === "bottom-right");

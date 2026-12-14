@@ -87,7 +87,9 @@ function makeMockUser(index, actor) {
     name: baseName,
     color: { css: color, toString: () => color },
     avatar: actor?.img || "icons/svg/mystery-man.svg",
-    character: actor ? { id: actor.id, name: actor.name, img: actor.img } : null,
+    character: actor
+      ? { id: actor.id, name: actor.name, img: actor.img, prototypeToken: actor.prototypeToken }
+      : null,
     getFlag: () => undefined
   };
 }
@@ -98,7 +100,9 @@ function updateMockUserActor(mockId, actorId) {
   const actor = actorId ? game.actors?.get(actorId) : null;
   const idx = Number(mockId.replace("tdm-mock-", "")) - 1;
 
-  mock.character = actor ? { id: actor.id, name: actor.name, img: actor.img } : null;
+  mock.character = actor
+    ? { id: actor.id, name: actor.name, img: actor.img, prototypeToken: actor.prototypeToken }
+    : null;
   mock.avatar = actor?.img || "icons/svg/mystery-man.svg";
   mock.name = actor?.name || `${t("TDM_CAM.Mock.PlayerPrefix")} ${idx + 1}`;
 
@@ -114,25 +118,30 @@ function renderMockCamerasIntoDOM() {
   if (!_mockActive) return;
   const container =
     document.querySelector("#camera-views .camera-container") ||
+    document.querySelector("#camera-views .camera-grid") ||
+    document.querySelector("#camera-views .scrollable") ||
     document.querySelector("#camera-views");
   if (!container) return;
 
+  const isV12 = Number(game.release?.generation || 12) < 13;
   const actors = getAvailableActors();
 
   for (const mock of mockUsersMap.values()) {
     if (document.querySelector(`#camera-views .camera-view[data-user="${mock.id}"]`)) continue;
 
     const view = document.createElement("div");
-    view.className = "camera-view tdm-mock-cam";
+    view.className = isV12 ? "camera-view camera-box-dock tdm-mock-cam" : "camera-view tdm-mock-cam";
     view.dataset.user = mock.id;
     view.innerHTML = `
       <div class="video-container">
         <video class="user-camera" autoplay muted playsinline></video>
       </div>
       <div class="bottom">
-        <span class="player-name">${mock.name}</span>
+        <span class="player-name"></span>
       </div>
     `;
+    const nameSpan = view.querySelector(".player-name");
+    if (nameSpan) nameSpan.textContent = mock.name;
 
     // Selector discreto de PJ en la esquina superior izquierda de cada cámara demo
     if (actors.length > 0) {

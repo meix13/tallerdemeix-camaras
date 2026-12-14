@@ -1271,8 +1271,15 @@ function clampGmBarCoords(bar, left, top) {
 
 function computeSafeBottomLeftOffset() {
     let highestFromBottom = 42;
+    const camViews = document.getElementById("camera-views");
+    const isBottomDock = Boolean(
+        camViews &&
+        (camViews.classList.contains("bottom") || camViews.classList.contains("camera-position-bottom"))
+    );
     const candidates = [
         document.getElementById("players"),
+        document.getElementById("hotbar"),
+        isBottomDock ? camViews : null,
         document.querySelector("#camera-views > .user-controls"),
         document.querySelector("#camera-views .user-controls")
     ];
@@ -1283,8 +1290,8 @@ function computeSafeBottomLeftOffset() {
         if (style.display === "none" || style.visibility === "hidden") continue;
         const rect = el.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) continue;
-        // Solo elementos que ocupen la zona inferior izquierda
-        if (rect.left < 340 && rect.bottom > window.innerHeight - 360) {
+        // Solo elementos que ocupen la zona inferior izquierda (o el dock inferior completo)
+        if ((rect.left < 340 || el === camViews) && rect.bottom > window.innerHeight - 360) {
             const topFromBottom = window.innerHeight - rect.top;
             if (topFromBottom > highestFromBottom && topFromBottom < window.innerHeight - 120) {
                 highestFromBottom = topFromBottom;
@@ -2163,4 +2170,11 @@ Hooks.once("ready", () => {
     }
 
     syncConversationModeState();
+});
+
+Hooks.on("renderCameraViews", () => {
+    if (!game.user?.isGM) return;
+    setTimeout(() => {
+        renderOrUpdateGmBar(getConfig());
+    }, 60);
 });
