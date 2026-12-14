@@ -475,6 +475,11 @@ export function applyThemeToCameraElement(cameraEl, user) {
   const showBadge = Boolean(eff.showPortrait && portraitUrl);
   cameraEl.classList.toggle("tdm-has-portrait-left", showBadge && eff.portraitCorner === "bottom-left");
   cameraEl.classList.toggle("tdm-has-portrait-right", showBadge && eff.portraitCorner === "bottom-right");
+  if (showBadge) {
+    cameraEl.style.setProperty("overflow", "visible", "important");
+  } else {
+    cameraEl.style.removeProperty("overflow");
+  }
 
   let badge = cameraEl.querySelector(":scope > .tdm-cam-portrait-badge");
   if (showBadge) {
