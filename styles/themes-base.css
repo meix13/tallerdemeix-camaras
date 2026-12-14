@@ -281,15 +281,32 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.td
   gap: 4px !important;
 }
 
-/* Tamaño correcto de las cámaras Demo en dock horizontal (arriba / abajo, v12–v14) */
-body:not(.do-cam-center-active) #camera-views.horizontal .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
-body:not(.do-cam-center-active) #camera-views.top .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
-body:not(.do-cam-center-active) #camera-views.bottom .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
-body:not(.do-cam-center-active) #camera-views.camera-position-top .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating),
-body:not(.do-cam-center-active) #camera-views.camera-position-bottom .camera-view.tdm-mock-cam:not(.tdm-cam-is-floating) {
+/* Tamaño correcto de TODAS las cámaras (reales y Demo) en dock horizontal (arriba / abajo, v12–v14):
+   como los temas posicionan .video-container en absolute, .camera-view necesita altura y aspect-ratio explícitos
+   para no colapsar a 0px (punto verde) ni quedarse diminuta */
+body:not(.do-cam-center-active) #camera-views.horizontal > .scrollable,
+body:not(.do-cam-center-active) #camera-views.top > .scrollable,
+body:not(.do-cam-center-active) #camera-views.bottom > .scrollable {
   height: 100% !important;
+}
+
+body:not(.do-cam-center-active) #camera-views.horizontal .camera-container,
+body:not(.do-cam-center-active) #camera-views.top .camera-container,
+body:not(.do-cam-center-active) #camera-views.bottom .camera-container {
+  height: 100% !important;
+  align-items: center !important;
+  padding: 6px 8px !important;
+  box-sizing: border-box !important;
+}
+
+body:not(.do-cam-center-active) #camera-views.horizontal .camera-view:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.top .camera-view:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.bottom .camera-view:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.camera-position-top .camera-view:not(.tdm-cam-is-floating),
+body:not(.do-cam-center-active) #camera-views.camera-position-bottom .camera-view:not(.tdm-cam-is-floating) {
+  height: calc(var(--av-height, 180px) - 16px) !important;
+  min-height: 140px !important;
   width: auto !important;
-  min-width: 120px !important;
   aspect-ratio: var(--tdm-cam-aspect, 4 / 3) !important;
   flex: 0 0 auto !important;
   box-sizing: border-box !important;
