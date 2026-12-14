@@ -91,16 +91,22 @@
   .tdm-te-body {
     grid-template-columns: 1fr;
   }
+  .tdm-te-preview-col {
+    position: static;
+  }
 }
 
 .tdm-te-preview-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  position: sticky;
+  top: 0;
+  align-self: start;
 }
 
 .tdm-te-preview-box {
-  margin-top: auto;
+  margin-top: 4px;
   display: flex;
   flex-direction: column;
   gap: 8px;
