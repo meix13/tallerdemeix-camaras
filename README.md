@@ -4,43 +4,17 @@ Módulo para **Foundry VTT (v12 / v13 / v14)** que transforma por completo la ex
 
 Diseñado para trabajar junto a **[El Taller de Meix — LiveKit A/V](https://tallerdemeix.com)** (`tallerdemeix-livekit`), y compatible también con WebRTC nativo de Foundry.
 
----
-
-## Capturas en acción
-
-| Modo Conversación (Cuadrícula) | Modo Destacar Orador |
-| :---: | :---: |
-| ![Modo Conversación Cuadrícula](docs/images/00a-modo-conversacion-cuadricula.jpg) | ![Modo Destacar Orador](docs/images/00b-modo-destacar-orador.jpg) |
-
-| Ventana Externa (2º Monitor) |
-| :---: |
-| ![Ventana Externa](docs/images/00c-ventana-externa-segundo-monitor.jpg) |
+> Puedes ver capturas, temas y vídeos de demostración en **[tallerdemeix.com](https://tallerdemeix.com/#modulo/tallerdemeix-camaras)**.
 
 ---
 
 ## Temas visuales incluidos
 
-Incluye **temas visuales completos** listos para elegir en 1 clic (tanto en la barra lateral, en cámaras flotantes, en el Modo Conversación como en la Ventana Externa), además de un **Editor de Marcos PNG** para subir marcos transparentes distintos para cada jugador y el Máster:
+Incluye **8 temas visuales** listos para elegir en 1 clic (Polaroid, Fantasía Medieval, Sci-Fi, Clásico Madera/Limpio, Expediente Confidencial, Cámara de Seguridad VHS, Credencial de Agentes y Danger), tanto en la barra lateral, en cámaras flotantes, en el Modo Conversación como en la Ventana Externa, además de un **Editor de Marcos PNG** para subir marcos transparentes distintos para cada jugador y el Máster:
 
 > **Diferencia entre la edición pública (Foundry VTT / GitHub) y la descarga desde El Taller de Meix:**
 > - **Edición pública (GitHub / Foundry VTT):** Todos los marcos integrados están construidos **100% en CSS y SVG vectorial** (sin imágenes generadas por IA) para cumplir íntegramente la política de contenido visual de Foundry VTT, e incluye la plantilla `800×600 px` para que subas tus propios marcos PNG.
 > - **Descarga desde [El Taller de Meix](https://tallerdemeix.com):** Incluye además los **7 marcos ilustrados en PNG** (generados con apoyo de IA y retocados manualmente) listos para usar.
-
-| Polaroid | Fantasía Medieval |
-| :---: | :---: |
-| ![Tema Polaroid](docs/images/01-polaroid.jpg) | ![Tema Fantasía Medieval](docs/images/02-fantasia-medieval.jpg) |
-
-| Sci-Fi / Cyberpunk | Clásico Madera |
-| :---: | :---: |
-| ![Tema Sci-Fi](docs/images/03-scifi-cyberpunk.jpg) | ![Tema Clásico Madera](docs/images/04-clasico-madera.jpg) |
-
-| Expediente Confidencial | Cámara de Seguridad (VHS) |
-| :---: | :---: |
-| ![Tema Expediente Confidencial](docs/images/05-expediente-confidencial.jpg) | ![Tema Cámara de Seguridad](docs/images/06-camara-seguridad-vhs.jpg) |
-
-| Credencial de Agentes | Supervivientes |
-| :---: | :---: |
-| ![Tema Credencial de Agentes](docs/images/07-credencial-agentes.jpg) | ![Tema Supervivientes](docs/images/08-supervivientes.jpg) |
 
 ---
 
