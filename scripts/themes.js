@@ -8,6 +8,8 @@
  *  - Sincronización en tiempo real para toda la mesa (user flags + socket).
  */
 
+import { TALLER_FRAME_EXT } from "./taller-frames-override.js";
+
 export const CAM_MODULE_ID = "tallerdemeix-camaras";
 export const CAM_SOCKET_NAME = `module.${CAM_MODULE_ID}`;
 export const TEMPLATE_FRAME_PATH = `modules/${CAM_MODULE_ID}/assets/frames/template-frame-800x600.png`;
@@ -39,7 +41,7 @@ export const THEME_PRESETS = {
   },
   fantasy: {
     id: "fantasy",
-    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-fantasy.png`,
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-fantasy.${TALLER_FRAME_EXT}`,
     fontFamily: "Cinzel",
     fontSize: 15,
     textColor: "#f5d796",
@@ -54,7 +56,7 @@ export const THEME_PRESETS = {
   },
   scifi: {
     id: "scifi",
-    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`,
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.${TALLER_FRAME_EXT}`,
     fontFamily: "Orbitron",
     fontSize: 13,
     textColor: "#0f172a",
@@ -70,7 +72,7 @@ export const THEME_PRESETS = {
   },
   confidencial: {
     id: "confidencial",
-    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-confidencial.png`,
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-confidencial.${TALLER_FRAME_EXT}`,
     fontFamily: "Kalam",
     fontSize: 16,
     textColor: "#241910",
@@ -86,7 +88,7 @@ export const THEME_PRESETS = {
   },
   camara: {
     id: "camara",
-    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.png`,
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.${TALLER_FRAME_EXT}`,
     fontFamily: "Orbitron",
     fontSize: 13,
     textColor: "#f5e6b8",
@@ -102,7 +104,7 @@ export const THEME_PRESETS = {
   },
   credencial: {
     id: "credencial",
-    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.png`,
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.${TALLER_FRAME_EXT}`,
     fontFamily: "Montserrat",
     fontSize: 14,
     textColor: "#e0f2fe",
@@ -118,7 +120,7 @@ export const THEME_PRESETS = {
   },
   danger: {
     id: "danger",
-    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-danger.png`,
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-danger.${TALLER_FRAME_EXT}`,
     fontFamily: "Bebas Neue",
     fontSize: 18,
     textColor: "#f3d27a",
@@ -134,7 +136,7 @@ export const THEME_PRESETS = {
   },
   limpio: {
     id: "limpio",
-    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.png`,
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.${TALLER_FRAME_EXT}`,
     fontFamily: "Cinzel",
     fontSize: 15,
     textColor: "#f5e6c8",

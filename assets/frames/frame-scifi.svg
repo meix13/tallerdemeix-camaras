@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanbar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#metal)" fill-rule="evenodd" d="M24,0 H776 L800,24 V576 L776,600 H24 L0,576 V24 Z M36,34 H764 V522 H36 Z"/>
+  <path d="M36,34 H764 V522 H36 Z" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  <path d="M12,38 V12 H38 M762,12 H788 V38 M12,562 V588 H38 M762,588 H788 V562" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+  <rect x="10" y="210" width="8" height="140" rx="2" fill="#0284c7" opacity="0.8"/>
+  <rect x="782" y="210" width="8" height="140" rx="2" fill="#0284c7" opacity="0.8"/>
+  <polygon points="180,534 620,534 602,584 198,584" fill="url(#cyanbar)" stroke="#e0f2fe" stroke-width="2"/>
+</svg>

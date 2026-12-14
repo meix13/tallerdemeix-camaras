@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="manila" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7d3ad"/>
+      <stop offset="50%" stop-color="#d5bc8d"/>
+      <stop offset="100%" stop-color="#bda06e"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#manila)" fill-rule="evenodd" d="M12,26 H46 L60,4 H240 L256,26 H788 V588 H12 Z M44,44 H756 V514 H44 Z"/>
+  <rect x="44" y="44" width="712" height="470" fill="none" stroke="#8c6d46" stroke-width="3"/>
+  <g transform="translate(88 18) rotate(-4)">
+    <rect x="0" y="0" width="150" height="32" rx="3" fill="#f5e9d0" stroke="#b91c1c" stroke-width="2.5"/>
+    <text x="75" y="22" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="16" fill="#b91c1c" letter-spacing="2">CONFIDENCIAL</text>
+  </g>
+  <path d="M56,12 V42 A8,8 0 0 0 72,42 V16 A5,5 0 0 0 62,16 V36" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+  <text x="540" y="28" font-family="monospace" font-size="14" font-weight="bold" fill="#5c4427">EXPEDIENTE // CASE FILE</text>
+  <rect x="90" y="524" width="440" height="52" rx="2" fill="#f3e5c8" stroke="#a68a5c" stroke-width="2"/>
+  <path d="M76,536 L104,520 L110,530 L82,546 Z" fill="#e5d7b8" opacity="0.85"/>
+  <path d="M514,562 L542,546 L548,556 L520,572 Z" fill="#e5d7b8" opacity="0.85"/>
+</svg>

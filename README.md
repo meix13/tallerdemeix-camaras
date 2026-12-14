@@ -20,7 +20,11 @@ Diseñado para trabajar junto a **[El Taller de Meix — LiveKit A/V](https://ta
 
 ## Temas visuales incluidos
 
-Incluye **8 temas completos** listos para elegir en 1 clic (tanto en la barra lateral, en cámaras flotantes, en el Modo Conversación como en la Ventana Externa), además de un **Editor de Marcos PNG** para subir marcos transparentes distintos para cada jugador y el Máster:
+Incluye **temas visuales completos** listos para elegir en 1 clic (tanto en la barra lateral, en cámaras flotantes, en el Modo Conversación como en la Ventana Externa), además de un **Editor de Marcos PNG** para subir marcos transparentes distintos para cada jugador y el Máster:
+
+> **Diferencia entre la edición pública (Foundry VTT / GitHub) y la descarga desde El Taller de Meix:**
+> - **Edición pública (GitHub / Foundry VTT):** Todos los marcos integrados están construidos **100% en CSS y SVG vectorial** (sin imágenes generadas por IA) para cumplir íntegramente la política de contenido visual de Foundry VTT, e incluye la plantilla `800×600 px` para que subas tus propios marcos PNG.
+> - **Descarga desde [El Taller de Meix](https://tallerdemeix.com):** Incluye además los **7 marcos ilustrados en PNG** (generados con apoyo de IA y retocados manualmente) listos para usar.
 
 | Polaroid | Fantasía Medieval |
 | :---: | :---: |
@@ -58,5 +62,6 @@ Incluye **8 temas completos** listos para elegir en 1 clic (tanto en la barra la
 
 ## Instalación
 
-Disponible para suscriptores en **[https://tallerdemeix.com](https://tallerdemeix.com)**.  
-Copia tu URL personal de manifiesto desde tu panel de suscriptor y pégala en Foundry VTT → *Add-on Modules → Install Module → Manifest URL*.
+- **Foundry VTT / GitHub (Gratis, 100% CSS/SVG sin assets IA):** Instálalo desde el directorio de módulos de Foundry VTT o usando el manifiesto público de GitHub:  
+  `https://github.com/meix13/tallerdemeix-camaras/releases/latest/download/module.json`
+- **El Taller de Meix (con marcos PNG ilustrados):** Disponible desde tu Área Privada en **[https://tallerdemeix.com](https://tallerdemeix.com)**.

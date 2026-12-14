@@ -7,6 +7,7 @@
  */
 
 import { t } from "./i18n.js";
+import { TALLER_FRAME_EXT } from "./taller-frames-override.js";
 import {
   AVAILABLE_FONTS,
   CAM_MODULE_ID,
@@ -93,13 +94,13 @@ function getLiveVideoStreamForUser(userId) {
 }
 
 const BUILTIN_FRAME_URLS = {
-  fantasy: `modules/${CAM_MODULE_ID}/assets/frames/frame-fantasy.png`,
-  scifi: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.png`,
-  confidencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-confidencial.png`,
-  camara: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.png`,
-  credencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.png`,
-  danger: `modules/${CAM_MODULE_ID}/assets/frames/frame-danger.png`,
-  limpio: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.png`
+  fantasy: `modules/${CAM_MODULE_ID}/assets/frames/frame-fantasy.${TALLER_FRAME_EXT}`,
+  scifi: `modules/${CAM_MODULE_ID}/assets/frames/frame-scifi.${TALLER_FRAME_EXT}`,
+  confidencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-confidencial.${TALLER_FRAME_EXT}`,
+  camara: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.${TALLER_FRAME_EXT}`,
+  credencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.${TALLER_FRAME_EXT}`,
+  danger: `modules/${CAM_MODULE_ID}/assets/frames/frame-danger.${TALLER_FRAME_EXT}`,
+  limpio: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.${TALLER_FRAME_EXT}`
 };
 
 export function openThemeEditorModal() {

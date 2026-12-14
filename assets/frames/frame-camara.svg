@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1.5" fill="#000" opacity="0.16"/>
+    </pattern>
+  </defs>
+  <rect x="26" y="26" width="748" height="500" fill="url(#scanlines)"/>
+  <path fill="#141820" fill-rule="evenodd" d="M0,0 H800 V600 H0 Z M28,28 H772 V524 H28 Z"/>
+  <rect x="28" y="28" width="744" height="496" fill="none" stroke="#475569" stroke-width="2"/>
+  <path d="M46,70 V46 H70 M730,46 H754 V70 M46,482 V506 H70 M730,506 H754 V482" fill="none" stroke="#f5e6b8" stroke-width="3" opacity="0.85"/>
+  <circle cx="62" cy="72" r="7" fill="#ef4444"/>
+  <text x="76" y="78" font-family="monospace" font-size="18" font-weight="bold" fill="#f8fafc">REC</text>
+  <text x="615" y="78" font-family="monospace" font-size="16" fill="#cbd5e1">CAM-04 [HD]</text>
+  <rect x="28" y="534" width="744" height="44" rx="3" fill="#090d14" stroke="#334155" stroke-width="1.5"/>
+  <text x="640" y="562" font-family="monospace" font-size="14" fill="#94a3b8">SP 00:42:18</text>
+</svg>
