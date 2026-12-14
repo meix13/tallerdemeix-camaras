@@ -782,8 +782,13 @@ function applyThemeToPopoutTile(tile, user) {
   const badge = tile.querySelector(".ext-portrait-badge");
   if (badge) {
     badge.style.transform = `translate(${eff.portraitOffsetX ?? 0}%, ${eff.portraitOffsetY ?? 0}%)`;
+    badge.style.zIndex = "18";
   }
-  tile.style.overflow = showPortrait ? "visible" : "";
+  if (showPortrait) {
+    tile.style.setProperty("overflow", "visible", "important");
+  } else {
+    tile.style.removeProperty("overflow");
+  }
   tile.classList.toggle("has-portrait-left", showPortrait && eff.portraitCorner === "bottom-left");
   tile.classList.toggle("has-portrait-right", showPortrait && eff.portraitCorner === "bottom-right");
   tile.style.setProperty("--ext-portrait-pct", String(eff.portraitPct ?? 22));
