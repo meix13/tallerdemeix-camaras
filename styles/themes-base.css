@@ -100,6 +100,23 @@
   height: auto;
   overflow: hidden;
   pointer-events: none;
+  transform: translate(var(--tdm-cam-portrait-ox, 0%), var(--tdm-cam-portrait-oy, 0%));
+}
+
+/* Permitir que el retrato/token sobresalga ligeramente del borde del marco sin recortar el vídeo */
+body #camera-views .camera-view.tdm-has-portrait-left,
+body #camera-views .camera-view.tdm-has-portrait-right,
+body[data-tdm-cam-theme] #camera-views .camera-view.tdm-has-portrait-left,
+body[data-tdm-cam-theme] #camera-views .camera-view.tdm-has-portrait-right,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-has-portrait-left,
+body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.tdm-has-portrait-right {
+  overflow: visible !important;
+}
+
+body #camera-views .camera-view.tdm-has-portrait-left .video-container,
+body #camera-views .camera-view.tdm-has-portrait-right .video-container {
+  overflow: hidden !important;
+  border-radius: inherit;
 }
 
 .tdm-cam-portrait-badge.is-left {

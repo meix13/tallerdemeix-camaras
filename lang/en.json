@@ -183,6 +183,8 @@
   "TDM_CAM.Editor.CornerLeft": "Bottom Left",
   "TDM_CAM.Editor.CornerRight": "Bottom Right",
   "TDM_CAM.Editor.PortraitSize": "Proportional Portrait Size",
+  "TDM_CAM.Editor.PortraitOffsetX": "Portrait Horizontal Offset",
+  "TDM_CAM.Editor.PortraitOffsetY": "Portrait Vertical Offset",
   "TDM_CAM.Editor.PortraitSource": "Character image source",
   "TDM_CAM.Editor.SourcePortrait": "Character Portrait (sheet)",
   "TDM_CAM.Editor.SourceToken": "Character Token (1:1)",

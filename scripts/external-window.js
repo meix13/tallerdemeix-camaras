@@ -780,6 +780,10 @@ function applyThemeToPopoutTile(tile, user) {
   const portraitUrl = eff.showPortrait ? getCharacterPortraitForUser(user, eff.portraitSource) : "";
   const showPortrait = Boolean(eff.showPortrait && portraitUrl);
   const badge = tile.querySelector(".ext-portrait-badge");
+  if (badge) {
+    badge.style.transform = `translate(${eff.portraitOffsetX ?? 0}%, ${eff.portraitOffsetY ?? 0}%)`;
+  }
+  tile.style.overflow = showPortrait ? "visible" : "";
   tile.classList.toggle("has-portrait-left", showPortrait && eff.portraitCorner === "bottom-left");
   tile.classList.toggle("has-portrait-right", showPortrait && eff.portraitCorner === "bottom-right");
   tile.style.setProperty("--ext-portrait-pct", String(eff.portraitPct ?? 22));

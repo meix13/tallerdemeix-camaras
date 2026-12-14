@@ -125,6 +125,8 @@ export function openThemeEditorModal() {
   const initPortraitCorner = draft.showPortrait ? draft.portraitCorner : worldPortrait.portraitCorner;
   const initPortraitShape = draft.showPortrait ? draft.portraitShape : worldPortrait.portraitShape;
   const initPortraitPct = draft.showPortrait ? draft.portraitPct : worldPortrait.portraitPct;
+  const initPortraitOffsetX = draft.showPortrait ? draft.portraitOffsetX : worldPortrait.portraitOffsetX;
+  const initPortraitOffsetY = draft.showPortrait ? draft.portraitOffsetY : worldPortrait.portraitOffsetY;
 
   let portraitUrl = getCharacterPortraitForUser(targetUser, initPortraitSource);
   let displayName = targetUser?.character?.name || targetUser?.name || "Jugador";
@@ -409,6 +411,16 @@ export function openThemeEditorModal() {
               <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitSize"))}: <strong id="tdm-te-ppct-val">${initPortraitPct}%</strong></label>
               <input type="range" id="tdm-te-ppct" min="12" max="34" step="1" value="${initPortraitPct}" class="tdm-te-range" />
             </div>
+            <div class="tdm-te-grid-2" style="margin-top:6px;">
+              <div class="tdm-te-section">
+                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitOffsetX"))}: <strong id="tdm-te-pox-val">${initPortraitOffsetX}%</strong></label>
+                <input type="range" id="tdm-te-pox" min="-60" max="60" step="2" value="${initPortraitOffsetX}" class="tdm-te-range" />
+              </div>
+              <div class="tdm-te-section">
+                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitOffsetY"))}: <strong id="tdm-te-poy-val">${initPortraitOffsetY}%</strong></label>
+                <input type="range" id="tdm-te-poy" min="-60" max="60" step="2" value="${initPortraitOffsetY}" class="tdm-te-range" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -458,6 +470,8 @@ export function openThemeEditorModal() {
       portraitCorner: $("#tdm-te-portrait-corner")?.value,
       portraitShape: $("#tdm-te-portrait-shape")?.value,
       portraitPct: $("#tdm-te-ppct")?.value,
+      portraitOffsetX: $("#tdm-te-pox")?.value ?? 0,
+      portraitOffsetY: $("#tdm-te-poy")?.value ?? 0,
       videoScale: $("#tdm-te-vscale")?.value ?? 100,
       videoOffsetX: $("#tdm-te-voffsetx")?.value ?? 0,
       videoOffsetY: $("#tdm-te-voffsety")?.value ?? 0,
@@ -509,6 +523,8 @@ export function openThemeEditorModal() {
     $("#tdm-te-portrait-corner").value = d.portraitCorner;
     $("#tdm-te-portrait-shape").value = d.portraitShape;
     $("#tdm-te-ppct").value = String(d.portraitPct);
+    if ($("#tdm-te-pox")) $("#tdm-te-pox").value = String(d.portraitOffsetX ?? 0);
+    if ($("#tdm-te-poy")) $("#tdm-te-poy").value = String(d.portraitOffsetY ?? 0);
     if ($("#tdm-te-vscale")) $("#tdm-te-vscale").value = String(d.videoScale ?? 100);
     if ($("#tdm-te-voffsetx")) $("#tdm-te-voffsetx").value = String(d.videoOffsetX ?? 0);
     if ($("#tdm-te-voffsety")) $("#tdm-te-voffsety").value = String(d.videoOffsetY ?? 0);
@@ -544,6 +560,8 @@ export function openThemeEditorModal() {
     $("#tdm-te-tshadow-val").textContent = `${cfg.textShadow}%`;
     $("#tdm-te-fshadow-val").textContent = `${cfg.frameShadow}%`;
     $("#tdm-te-ppct-val").textContent = `${cfg.portraitPct}%`;
+    if ($("#tdm-te-pox-val")) $("#tdm-te-pox-val").textContent = `${cfg.portraitOffsetX}%`;
+    if ($("#tdm-te-poy-val")) $("#tdm-te-poy-val").textContent = `${cfg.portraitOffsetY}%`;
     if ($("#tdm-te-vscale-val")) $("#tdm-te-vscale-val").textContent = `${cfg.videoScale}%`;
     if ($("#tdm-te-voffsetx-val")) $("#tdm-te-voffsetx-val").textContent = `${cfg.videoOffsetX}%`;
     if ($("#tdm-te-voffsety-val")) $("#tdm-te-voffsety-val").textContent = `${cfg.videoOffsetY}%`;
@@ -630,6 +648,7 @@ export function openThemeEditorModal() {
     if (showBadge) {
       badgeEl.style.width = `${cfg.portraitPct}%`;
       badgeEl.style.height = "auto";
+      badgeEl.style.transform = `translate(${cfg.portraitOffsetX}%, ${cfg.portraitOffsetY}%)`;
       badgeEl.classList.toggle("is-left", cfg.portraitCorner === "bottom-left");
       badgeEl.classList.toggle("is-right", cfg.portraitCorner === "bottom-right");
       badgeEl.classList.toggle("is-shape-circle", cfg.portraitShape === "circle");
@@ -776,7 +795,9 @@ export function openThemeEditorModal() {
             portraitSource: wp.portraitSource === "token" ? "token" : "portrait",
             portraitCorner: wp.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
             portraitShape: ["circle", "square", "none"].includes(wp.portraitShape) ? wp.portraitShape : "circle",
-            portraitPct: Number.isFinite(Number(wp.portraitPct)) ? Math.min(34, Math.max(12, Number(wp.portraitPct))) : 22
+            portraitPct: Number.isFinite(Number(wp.portraitPct)) ? Math.min(34, Math.max(12, Number(wp.portraitPct))) : 22,
+            portraitOffsetX: Number.isFinite(Number(wp.portraitOffsetX)) ? Math.min(60, Math.max(-60, Number(wp.portraitOffsetX))) : 0,
+            portraitOffsetY: Number.isFinite(Number(wp.portraitOffsetY)) ? Math.min(60, Math.max(-60, Number(wp.portraitOffsetY))) : 0
           });
           if ($("#tdm-te-world-portrait")) $("#tdm-te-world-portrait").checked = Boolean(wp.showPortrait);
         }
@@ -859,7 +880,9 @@ export function openThemeEditorModal() {
         portraitSource: cfg.portraitSource,
         portraitCorner: cfg.portraitCorner,
         portraitShape: cfg.portraitShape,
-        portraitPct: cfg.portraitPct
+        portraitPct: cfg.portraitPct,
+        portraitOffsetX: cfg.portraitOffsetX,
+        portraitOffsetY: cfg.portraitOffsetY
       });
     }
     await saveUserCustomTheme(cfg, targetUser);

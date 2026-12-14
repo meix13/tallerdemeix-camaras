@@ -183,6 +183,8 @@
   "TDM_CAM.Editor.CornerLeft": "Abajo izquierda",
   "TDM_CAM.Editor.CornerRight": "Abajo derecha",
   "TDM_CAM.Editor.PortraitSize": "Tamaño proporcional del retrato",
+  "TDM_CAM.Editor.PortraitOffsetX": "Mover retrato Izq. / Der.",
+  "TDM_CAM.Editor.PortraitOffsetY": "Mover retrato Arriba / Abajo",
   "TDM_CAM.Editor.PortraitSource": "Imagen del PJ a mostrar",
   "TDM_CAM.Editor.SourcePortrait": "Retrato del PJ (hoja)",
   "TDM_CAM.Editor.SourceToken": "Token del PJ (ficha 1:1)",

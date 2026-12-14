@@ -171,6 +171,8 @@ export const DEFAULT_CUSTOM_THEME = {
   portraitCorner: "bottom-left", // "bottom-left" | "bottom-right"
   portraitShape: "circle",       // "circle" | "square" | "none"
   portraitPct: 22,               // % del ancho de la cámara (12..34)
+  portraitOffsetX: 0,            // % desplazamiento horizontal del retrato/token (-60..60)
+  portraitOffsetY: 0,            // % desplazamiento vertical del retrato/token (-60..60)
   videoScale: 100,               // % de escala del vídeo dentro del marco personalizado (40..130)
   videoOffsetX: 0,               // % desplazamiento horizontal del vídeo (-40..40)
   videoOffsetY: 0,               // % desplazamiento vertical del vídeo (-40..40)
@@ -182,7 +184,9 @@ export const DEFAULT_WORLD_PORTRAIT = {
   portraitSource: "portrait",
   portraitCorner: "bottom-left",
   portraitShape: "circle",
-  portraitPct: 22
+  portraitPct: 22,
+  portraitOffsetX: 0,
+  portraitOffsetY: 0
 };
 
 export function getFontStack(fontId) {
@@ -250,6 +254,8 @@ export function normalizeCustomTheme(raw) {
     portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
     portraitShape: ["circle", "square", "none"].includes(src.portraitShape) ? src.portraitShape : "circle",
     portraitPct: num(src.portraitPct, 12, 34, DEFAULT_CUSTOM_THEME.portraitPct),
+    portraitOffsetX: num(src.portraitOffsetX, -60, 60, 0),
+    portraitOffsetY: num(src.portraitOffsetY, -60, 60, 0),
     videoScale: num(src.videoScale, 40, 130, DEFAULT_CUSTOM_THEME.videoScale),
     videoOffsetX: num(src.videoOffsetX, -40, 40, DEFAULT_CUSTOM_THEME.videoOffsetX),
     videoOffsetY: num(src.videoOffsetY, -40, 40, DEFAULT_CUSTOM_THEME.videoOffsetY),
@@ -262,12 +268,16 @@ export function getWorldPortraitConfig() {
     const raw = game.settings.get(CAM_MODULE_ID, "worldPortraitConfig");
     const src = raw && typeof raw === "object" ? raw : {};
     const pct = Number(src.portraitPct);
+    const ox = Number(src.portraitOffsetX);
+    const oy = Number(src.portraitOffsetY);
     return {
       showPortrait: Boolean(src.showPortrait),
       portraitSource: src.portraitSource === "token" ? "token" : "portrait",
       portraitCorner: src.portraitCorner === "bottom-right" ? "bottom-right" : "bottom-left",
       portraitShape: ["circle", "square", "none"].includes(src.portraitShape) ? src.portraitShape : "circle",
-      portraitPct: Number.isFinite(pct) ? Math.min(34, Math.max(12, pct)) : 22
+      portraitPct: Number.isFinite(pct) ? Math.min(34, Math.max(12, pct)) : 22,
+      portraitOffsetX: Number.isFinite(ox) ? Math.min(60, Math.max(-60, ox)) : 0,
+      portraitOffsetY: Number.isFinite(oy) ? Math.min(60, Math.max(-60, oy)) : 0
     };
   } catch {
     return { ...DEFAULT_WORLD_PORTRAIT };
@@ -299,14 +309,18 @@ export function getEffectiveThemeForUser(user) {
           portraitSource: custom.portraitSource,
           portraitCorner: custom.portraitCorner,
           portraitShape: custom.portraitShape,
-          portraitPct: custom.portraitPct
+          portraitPct: custom.portraitPct,
+          portraitOffsetX: custom.portraitOffsetX,
+          portraitOffsetY: custom.portraitOffsetY
         }
       : {
           showPortrait: worldPortrait.showPortrait,
           portraitSource: worldPortrait.portraitSource,
           portraitCorner: worldPortrait.portraitCorner,
           portraitShape: worldPortrait.portraitShape,
-          portraitPct: worldPortrait.portraitPct
+          portraitPct: worldPortrait.portraitPct,
+          portraitOffsetX: worldPortrait.portraitOffsetX,
+          portraitOffsetY: worldPortrait.portraitOffsetY
         };
 
   const effectiveAspect =
@@ -404,6 +418,8 @@ export function applyThemeToCameraElement(cameraEl, user) {
 
   // Variables CSS por tarjeta (solo sobreescriben en custom o cuando aplica)
   cameraEl.style.setProperty("--tdm-cam-portrait-pct", String(eff.portraitPct ?? 22));
+  cameraEl.style.setProperty("--tdm-cam-portrait-ox", `${eff.portraitOffsetX ?? 0}%`);
+  cameraEl.style.setProperty("--tdm-cam-portrait-oy", `${eff.portraitOffsetY ?? 0}%`);
   if (isCustom) {
     cameraEl.style.setProperty("--tdm-cam-font", getFontStack(eff.fontFamily));
     cameraEl.style.setProperty("--tdm-cam-font-size", `${eff.fontSize}px`);
