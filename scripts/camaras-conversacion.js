@@ -1898,9 +1898,20 @@ function renderGmModalContent(backdrop, conf) {
                         <input type="checkbox" id="do-cam-portrait-cb" ${conf.useCharacterPortraitFallback ? "checked" : ""} />
                     </div>
                 </div>
+                ${buildLiveKitPromoCardHtml()}
             </div>
         </div>
     `;
+
+    backdrop.querySelector("#do-cam-copy-lk-manifest")?.addEventListener("click", async () => {
+        const url = "https://github.com/meix13/tallerdemeix-livekit/releases/latest/download/module.json";
+        try {
+            await navigator.clipboard.writeText(url);
+            ui.notifications?.info(t("TDM_CAM.LiveKitPromo.Copied"));
+        } catch {
+            prompt("Manifest URL:", url);
+        }
+    });
 
     backdrop.querySelector("#do-cam-modal-close")?.addEventListener("click", () => backdrop.remove());
 
@@ -2172,9 +2183,71 @@ Hooks.once("ready", () => {
     syncConversationModeState();
 });
 
+function hasAnyLiveKitClientActive() {
+    return Boolean(
+        game.modules?.get("tallerdemeix-livekit")?.active ||
+        game.modules?.get("avclient-livekit")?.active ||
+        game.webrtc?.client?._liveKitClient
+    );
+}
+
+function buildLiveKitPromoCardHtml() {
+    if (!game.user?.isGM || hasAnyLiveKitClientActive()) return "";
+    return `
+        <div class="do-cam-gm-card" style="border-color:rgba(240,171,103,0.45);background:linear-gradient(180deg, rgba(158,36,41,0.14) 0%, rgba(18,14,24,0.92) 100%);">
+            <div class="do-cam-gm-card-title" style="color:#f0ab67;">
+                <span><i class="fa-solid fa-tower-broadcast"></i> ${t("TDM_CAM.LiveKitPromo.Title")}</span>
+            </div>
+            <div style="font-size:12px;color:#e2d7c7;line-height:1.45;margin-bottom:8px;">
+                ${t("TDM_CAM.LiveKitPromo.Body")}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="do-cam-btn do-cam-btn-amber" id="do-cam-copy-lk-manifest">
+                    <i class="fa-solid fa-copy"></i>
+                    <span>${t("TDM_CAM.LiveKitPromo.CopyManifestBtn")}</span>
+                </button>
+                <a href="https://www.patreon.com/c/tallerdemeix" target="_blank" rel="noopener" class="do-cam-btn" style="text-decoration:none;">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>${t("TDM_CAM.LiveKitPromo.PatreonBtn")}</span>
+                </a>
+                <a href="https://tallerdemeix.com" target="_blank" rel="noopener" class="do-cam-btn" style="text-decoration:none;">
+                    <span>tallerdemeix.com ↗</span>
+                </a>
+            </div>
+        </div>
+    `;
+}
+
 Hooks.on("renderCameraViews", () => {
     if (!game.user?.isGM) return;
     setTimeout(() => {
         renderOrUpdateGmBar(getConfig());
     }, 60);
+});
+
+// Tarjeta discreta recomendando LiveKit en Ajustes de Módulo → Cámaras (solo GM si no tiene ningún LiveKit activo)
+Hooks.on("renderSettingsConfig", (_app, html) => {
+    if (!game.user?.isGM || hasAnyLiveKitClientActive()) return;
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    if (!root || root.querySelector(".tdm-cam-lk-settings-promo")) return;
+
+    const moduleInputs = root.querySelectorAll(`[name^="${MODULE_ID}."]`);
+    if (!moduleInputs.length) return;
+    const lastGroup = moduleInputs[moduleInputs.length - 1].closest(".form-group");
+    if (!lastGroup?.parentElement) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "tdm-cam-lk-settings-promo";
+    wrap.style.cssText = "margin:10px 0 4px;";
+    wrap.innerHTML = buildLiveKitPromoCardHtml();
+    wrap.querySelector("#do-cam-copy-lk-manifest")?.addEventListener("click", async () => {
+        const url = "https://github.com/meix13/tallerdemeix-livekit/releases/latest/download/module.json";
+        try {
+            await navigator.clipboard.writeText(url);
+            ui.notifications?.info(t("TDM_CAM.LiveKitPromo.Copied"));
+        } catch {
+            prompt("Manifest URL:", url);
+        }
+    });
+    lastGroup.insertAdjacentElement("afterend", wrap);
 });

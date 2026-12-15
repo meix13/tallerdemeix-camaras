@@ -265,5 +265,10 @@
   "TDM_CAM.Mock.SelectActorTitle": "Asocia un PJ/Actor del mundo a esta cámara de prueba",
   "TDM_CAM.Mock.NoActor": "Sin PJ",
   "TDM_CAM.Mock.NoCameraViews": "Activa Audio/Video en Foundry primero para mostrar la barra de cámaras.",
-  "TDM_CAM.Mock.Started": "Modo Demo activado: 4 cámaras de prueba creadas localmente (solo visibles para ti)."
+  "TDM_CAM.Mock.Started": "Modo Demo activado: 4 cámaras de prueba creadas localmente (solo visibles para ti).",
+  "TDM_CAM.LiveKitPromo.Title": "Recomendado: El Taller de Meix - LiveKit A/V (Gratis)",
+  "TDM_CAM.LiveKitPromo.Body": "Este módulo funciona con el WebRTC nativo de Foundry, pero con <strong>LiveKit</strong> cada jugador sube su cámara una sola vez (mucho menos lag, sin problemas de router/TURN y Salas Privadas sin cortes). Instala nuestro cliente gratuito <strong>El Taller de Meix - LiveKit A/V</strong> (compatible con servidor propio gratis o nuestro servidor dedicado en Europa vía Patreon).",
+  "TDM_CAM.LiveKitPromo.CopyManifestBtn": "Copiar URL de LiveKit A/V",
+  "TDM_CAM.LiveKitPromo.PatreonBtn": "Servidor Europa (Patreon) ↗",
+  "TDM_CAM.LiveKitPromo.Copied": "URL de instalación de LiveKit A/V copiada. Pégala en Instalar Módulo → URL de Manifiesto."
 }
