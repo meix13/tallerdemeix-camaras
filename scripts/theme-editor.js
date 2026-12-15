@@ -186,9 +186,10 @@ export function openThemeEditorModal() {
             <option value="16/9" ${worldAspect === "16/9" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Wide169"))}</option>
           </select>
         </div>
-        <div class="tdm-te-section" style="margin-top:8px;">
-          <label class="tdm-te-label">
-            <i class="fas fa-copy"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyConfigLabel"))}
+        <div class="tdm-te-section tdm-te-copy-box" style="margin-top:10px;">
+          <label class="tdm-te-label" for="tdm-te-copy-from">
+            <i class="fas fa-download"></i>
+            <span id="tdm-te-copy-from-label">${escapeHtml(t("TDM_CAM.Editor.CopyFromLabel", { name: targetUser.name }))}</span>
           </label>
           <div class="tdm-te-file-row">
             <select id="tdm-te-copy-from" class="tdm-te-input">
@@ -198,6 +199,11 @@ export function openThemeEditorModal() {
             <button type="button" class="tdm-te-btn-sec" id="tdm-te-copy-from-btn" title="${escapeHtml(t("TDM_CAM.Editor.CopyFromTitle"))}">
               <i class="fas fa-clone"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyFromBtn"))}
             </button>
+          </div>
+          <div class="tdm-te-copy-all-row">
+            <span class="tdm-te-copy-all-hint" id="tdm-te-copy-all-hint">
+              <i class="fas fa-share-from-square"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyAllHint", { name: targetUser.name }))}
+            </span>
             <button type="button" class="tdm-te-btn-sec" id="tdm-te-copy-all-btn" title="${escapeHtml(t("TDM_CAM.Editor.CopyAllTitle"))}">
               <i class="fas fa-users"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyAllBtn"))}
             </button>
@@ -254,123 +260,147 @@ export function openThemeEditorModal() {
         <div class="tdm-te-form-col">
           ${gmWorldThemeHtml}
 
-          <label class="tdm-te-check-row tdm-te-enable-row">
-            <input type="checkbox" id="tdm-te-enabled" ${draft.enabled ? "checked" : ""} />
-            <span><strong>${escapeHtml(t("TDM_CAM.Editor.EnableCustom"))}</strong></span>
-          </label>
+          <!-- Pestañas principales debajo de la configuración global -->
+          <div class="tdm-te-tabs" role="tablist">
+            <button type="button" class="tdm-te-tab ${!draft.enabled ? "is-active" : ""}" data-te-tab="portrait" role="tab">
+              <i class="fas fa-id-badge"></i> ${escapeHtml(t("TDM_CAM.Editor.TabPortrait"))}
+            </button>
+            <button type="button" class="tdm-te-tab ${draft.enabled ? "is-active" : ""}" data-te-tab="custom" role="tab">
+              <i class="fas fa-paintbrush"></i> ${escapeHtml(t("TDM_CAM.Editor.TabCustom"))}
+            </button>
+          </div>
 
-          <div class="tdm-te-fields" id="tdm-te-fields">
-            <div class="tdm-te-section">
-              <label class="tdm-te-label" for="tdm-te-frame-img">${escapeHtml(t("TDM_CAM.Editor.FrameImg"))}</label>
-              <div class="tdm-te-file-row">
-                <input type="text" id="tdm-te-frame-img" class="tdm-te-input" value="${escapeHtml(draft.frameImg)}" placeholder="modules/.../mi-marco.png" />
-                <button type="button" class="tdm-te-btn-sec" id="tdm-te-pick-frame" title="FilePicker">
-                  <i class="fas fa-folder-open"></i>
-                </button>
-                <button type="button" class="tdm-te-btn-sec" id="tdm-te-clear-frame" title="${escapeHtml(t("TDM_CAM.Editor.ClearFrame"))}">
-                  <i class="fas fa-times"></i>
-                </button>
-              </div>
-              <label class="tdm-te-check-row" style="margin-top:6px;">
-                <input type="checkbox" id="tdm-te-hide-name" ${draft.hideName ? "checked" : ""} />
-                <span>${escapeHtml(t("TDM_CAM.Editor.HideName"))}</span>
-              </label>
-            </div>
+          <!-- PESTAÑA: TEMA PERSONALIZADO (orden: Activar -> Marco -> Cámara -> Texto -> Retrato) -->
+          <div class="tdm-te-custom-panel" id="tdm-te-custom-panel" style="${draft.enabled ? "" : "display:none;"}">
+            <!-- 1. Activar tema personalizado -->
+            <label class="tdm-te-check-row tdm-te-enable-row">
+              <input type="checkbox" id="tdm-te-enabled" ${draft.enabled ? "checked" : ""} />
+              <span><strong>${escapeHtml(t("TDM_CAM.Editor.EnableCustom"))}</strong></span>
+            </label>
 
-            <div class="tdm-te-section" style="padding:8px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(217,138,71,0.22);">
-              <label class="tdm-te-label" style="color:#f0ab67;">
-                <i class="fas fa-crop-simple"></i> ${escapeHtml(t("TDM_CAM.Editor.VideoFitSection"))}
-              </label>
-              <div class="tdm-te-section" style="margin-top:4px;">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoScale"))}: <strong id="tdm-te-vscale-val">${draft.videoScale}%</strong></label>
-                <input type="range" id="tdm-te-vscale" min="40" max="130" step="1" value="${draft.videoScale}" class="tdm-te-range" />
+            <!-- 2. Ajustes del marco -->
+            <div class="tdm-te-group tdm-te-custom-only" id="tdm-te-group-frame">
+              <div class="tdm-te-group-title">
+                <i class="fas fa-border-all"></i> ${escapeHtml(t("TDM_CAM.Editor.SectionFrame"))}
               </div>
-              <div class="tdm-te-grid-2" style="margin-top:4px;">
-                <div class="tdm-te-section">
-                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoOffsetX"))}: <strong id="tdm-te-voffsetx-val">${draft.videoOffsetX}%</strong></label>
-                  <input type="range" id="tdm-te-voffsetx" min="-40" max="40" step="0.5" value="${draft.videoOffsetX}" class="tdm-te-range" />
-                </div>
-                <div class="tdm-te-section">
-                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoOffsetY"))}: <strong id="tdm-te-voffsety-val">${draft.videoOffsetY}%</strong></label>
-                  <input type="range" id="tdm-te-voffsety" min="-40" max="40" step="0.5" value="${draft.videoOffsetY}" class="tdm-te-range" />
+              <div class="tdm-te-section">
+                <label class="tdm-te-label" for="tdm-te-frame-img">${escapeHtml(t("TDM_CAM.Editor.FrameImg"))}</label>
+                <div class="tdm-te-file-row">
+                  <input type="text" id="tdm-te-frame-img" class="tdm-te-input" value="${escapeHtml(draft.frameImg)}" placeholder="modules/.../mi-marco.png" />
+                  <button type="button" class="tdm-te-btn-sec" id="tdm-te-pick-frame" title="FilePicker">
+                    <i class="fas fa-folder-open"></i>
+                  </button>
+                  <button type="button" class="tdm-te-btn-sec" id="tdm-te-clear-frame" title="${escapeHtml(t("TDM_CAM.Editor.ClearFrame"))}">
+                    <i class="fas fa-times"></i>
+                  </button>
                 </div>
               </div>
-            </div>
-
-            <div class="tdm-te-grid-2">
-              <div class="tdm-te-section">
-                <label class="tdm-te-label" for="tdm-te-font">${escapeHtml(t("TDM_CAM.Editor.Font"))}</label>
-                <select id="tdm-te-font" class="tdm-te-input">${fontOptionsHtml}</select>
-              </div>
-              <div class="tdm-te-section">
-                <label class="tdm-te-label" for="tdm-te-color">${escapeHtml(t("TDM_CAM.Editor.TextColor"))}</label>
-                <input type="color" id="tdm-te-color" class="tdm-te-color" value="${escapeHtml(draft.textColor)}" />
-              </div>
-            </div>
-
-            <div class="tdm-te-grid-2">
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.FontSize"))}: <strong id="tdm-te-fontsize-val">${draft.fontSize}px</strong></label>
-                <input type="range" id="tdm-te-fontsize" min="10" max="36" step="1" value="${draft.fontSize}" class="tdm-te-range" />
-              </div>
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.SidebarFontSize"))}: <strong id="tdm-te-sfontsize-val">${draft.sidebarFontSize}px</strong></label>
-                <input type="range" id="tdm-te-sfontsize" min="8" max="24" step="1" value="${draft.sidebarFontSize}" class="tdm-te-range" />
-              </div>
-            </div>
-
-            <div class="tdm-te-grid-2">
-              <div class="tdm-te-section">
-                <label class="tdm-te-label" for="tdm-te-align">${escapeHtml(t("TDM_CAM.Editor.TextAlign"))}</label>
-                <select id="tdm-te-align" class="tdm-te-input">
-                  <option value="left" ${draft.textAlign === "left" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignLeft"))}</option>
-                  <option value="center" ${draft.textAlign === "center" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignCenter"))}</option>
-                  <option value="right" ${draft.textAlign === "right" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignRight"))}</option>
-                </select>
-              </div>
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.SidebarOffsetY"))}: <strong id="tdm-te-soffsety-val">${draft.sidebarOffsetY}px</strong></label>
-                <input type="range" id="tdm-te-soffsety" min="-40" max="40" step="1" value="${draft.sidebarOffsetY}" class="tdm-te-range" />
-              </div>
-            </div>
-
-            <div class="tdm-te-grid-2">
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.OffsetY"))}: <strong id="tdm-te-offsety-val">${draft.offsetY}px</strong></label>
-                <input type="range" id="tdm-te-offsety" min="-80" max="80" step="1" value="${draft.offsetY}" class="tdm-te-range" />
-              </div>
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.OffsetX"))}: <strong id="tdm-te-offsetx-val">${draft.offsetX}px</strong></label>
-                <input type="range" id="tdm-te-offsetx" min="-80" max="80" step="1" value="${draft.offsetX}" class="tdm-te-range" />
-              </div>
-            </div>
-
-            <div class="tdm-te-grid-2">
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.TextShadow"))}: <strong id="tdm-te-tshadow-val">${draft.textShadow}%</strong></label>
-                <input type="range" id="tdm-te-tshadow" min="0" max="100" step="5" value="${draft.textShadow}" class="tdm-te-range" />
-              </div>
-              <div class="tdm-te-section">
+              <div class="tdm-te-section" style="margin-top:8px;">
                 <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.FrameShadow"))}: <strong id="tdm-te-fshadow-val">${draft.frameShadow}%</strong></label>
                 <input type="range" id="tdm-te-fshadow" min="0" max="100" step="5" value="${draft.frameShadow}" class="tdm-te-range" />
               </div>
             </div>
+
+            <!-- 3. Ajustes de la cámara (formato 4:3 o 16:9 + tamaño y posición) -->
+            <div class="tdm-te-group" id="tdm-te-group-camera">
+              <div class="tdm-te-group-title">
+                <i class="fas fa-video"></i> ${escapeHtml(t("TDM_CAM.Editor.SectionCamera"))}
+              </div>
+              <div class="tdm-te-section">
+                <label class="tdm-te-label" for="tdm-te-cam-aspect">
+                  <i class="fas fa-arrows-left-right"></i> ${escapeHtml(t("TDM_CAM.Editor.UserAspectLabel"))}
+                </label>
+                <select id="tdm-te-cam-aspect" class="tdm-te-input">
+                  <option value="auto" ${draft.cameraAspect === "auto" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Auto"))}</option>
+                  <option value="4/3" ${draft.cameraAspect === "4/3" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Standard43"))}</option>
+                  <option value="16/9" ${draft.cameraAspect === "16/9" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Wide169"))}</option>
+                </select>
+              </div>
+              <div class="tdm-te-custom-only" id="tdm-te-video-fit-controls" style="margin-top:8px;">
+                <div class="tdm-te-section">
+                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoScale"))}: <strong id="tdm-te-vscale-val">${draft.videoScale}%</strong></label>
+                  <input type="range" id="tdm-te-vscale" min="40" max="130" step="1" value="${draft.videoScale}" class="tdm-te-range" />
+                </div>
+                <div class="tdm-te-grid-2" style="margin-top:6px;">
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoOffsetX"))}: <strong id="tdm-te-voffsetx-val">${draft.videoOffsetX}%</strong></label>
+                    <input type="range" id="tdm-te-voffsetx" min="-40" max="40" step="0.5" value="${draft.videoOffsetX}" class="tdm-te-range" />
+                  </div>
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.VideoOffsetY"))}: <strong id="tdm-te-voffsety-val">${draft.videoOffsetY}%</strong></label>
+                    <input type="range" id="tdm-te-voffsety" min="-40" max="40" step="0.5" value="${draft.videoOffsetY}" class="tdm-te-range" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Ajustes del texto (activar/desactivar + tamaños y posiciones) -->
+            <div class="tdm-te-group tdm-te-custom-only" id="tdm-te-group-text">
+              <div class="tdm-te-group-title">
+                <i class="fas fa-font"></i> ${escapeHtml(t("TDM_CAM.Editor.SectionText"))}
+              </div>
+              <label class="tdm-te-check-row" style="margin-bottom:8px;">
+                <input type="checkbox" id="tdm-te-hide-name" ${draft.hideName ? "checked" : ""} />
+                <span>${escapeHtml(t("TDM_CAM.Editor.HideName"))}</span>
+              </label>
+              <div id="tdm-te-text-controls">
+                <div class="tdm-te-grid-2">
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label" for="tdm-te-font">${escapeHtml(t("TDM_CAM.Editor.Font"))}</label>
+                    <select id="tdm-te-font" class="tdm-te-input">${fontOptionsHtml}</select>
+                  </div>
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label" for="tdm-te-color">${escapeHtml(t("TDM_CAM.Editor.TextColor"))}</label>
+                    <input type="color" id="tdm-te-color" class="tdm-te-color" value="${escapeHtml(draft.textColor)}" />
+                  </div>
+                </div>
+                <div class="tdm-te-grid-2" style="margin-top:6px;">
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.FontSize"))}: <strong id="tdm-te-fontsize-val">${draft.fontSize}px</strong></label>
+                    <input type="range" id="tdm-te-fontsize" min="10" max="36" step="1" value="${draft.fontSize}" class="tdm-te-range" />
+                  </div>
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.SidebarFontSize"))}: <strong id="tdm-te-sfontsize-val">${draft.sidebarFontSize}px</strong></label>
+                    <input type="range" id="tdm-te-sfontsize" min="8" max="24" step="1" value="${draft.sidebarFontSize}" class="tdm-te-range" />
+                  </div>
+                </div>
+                <div class="tdm-te-grid-2" style="margin-top:6px;">
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label" for="tdm-te-align">${escapeHtml(t("TDM_CAM.Editor.TextAlign"))}</label>
+                    <select id="tdm-te-align" class="tdm-te-input">
+                      <option value="left" ${draft.textAlign === "left" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignLeft"))}</option>
+                      <option value="center" ${draft.textAlign === "center" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignCenter"))}</option>
+                      <option value="right" ${draft.textAlign === "right" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.AlignRight"))}</option>
+                    </select>
+                  </div>
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.TextShadow"))}: <strong id="tdm-te-tshadow-val">${draft.textShadow}%</strong></label>
+                    <input type="range" id="tdm-te-tshadow" min="0" max="100" step="5" value="${draft.textShadow}" class="tdm-te-range" />
+                  </div>
+                </div>
+                <div class="tdm-te-grid-2" style="margin-top:6px;">
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.OffsetY"))}: <strong id="tdm-te-offsety-val">${draft.offsetY}px</strong></label>
+                    <input type="range" id="tdm-te-offsety" min="-80" max="80" step="1" value="${draft.offsetY}" class="tdm-te-range" />
+                  </div>
+                  <div class="tdm-te-section">
+                    <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.SidebarOffsetY"))}: <strong id="tdm-te-soffsety-val">${draft.sidebarOffsetY}px</strong></label>
+                    <input type="range" id="tdm-te-soffsety" min="-40" max="40" step="1" value="${draft.sidebarOffsetY}" class="tdm-te-range" />
+                  </div>
+                </div>
+                <div class="tdm-te-section" style="margin-top:6px;">
+                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.OffsetX"))}: <strong id="tdm-te-offsetx-val">${draft.offsetX}px</strong></label>
+                  <input type="range" id="tdm-te-offsetx" min="-80" max="80" step="1" value="${draft.offsetX}" class="tdm-te-range" />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Proporción individual de esta cámara (4:3 o 16:9 — siempre disponible) -->
-          <div class="tdm-te-section tdm-te-portrait-box">
-            <label class="tdm-te-label" for="tdm-te-cam-aspect">
-              <i class="fas fa-arrows-left-right"></i> ${escapeHtml(t("TDM_CAM.Editor.UserAspectLabel"))}
-            </label>
-            <select id="tdm-te-cam-aspect" class="tdm-te-input">
-              <option value="auto" ${draft.cameraAspect === "auto" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Auto"))}</option>
-              <option value="4/3" ${draft.cameraAspect === "4/3" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Standard43"))}</option>
-              <option value="16/9" ${draft.cameraAspect === "16/9" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Aspect.Wide169"))}</option>
-            </select>
-          </div>
-
-          <!-- Retrato del PJ: disponible SIEMPRE, tanto en temas predefinidos como en personalizado -->
-          <div class="tdm-te-section tdm-te-portrait-box">
+          <!-- 5. Ajustes del retrato (visible en pestaña Retrato/Token y al final de Tema personalizado) -->
+          <div class="tdm-te-group tdm-te-portrait-box" id="tdm-te-group-portrait">
+            <div class="tdm-te-group-title">
+              <i class="fas fa-user-circle"></i> ${escapeHtml(t("TDM_CAM.Editor.SectionPortrait"))}
+            </div>
             <label class="tdm-te-check-row">
               <input type="checkbox" id="tdm-te-show-portrait" ${initShowPortrait ? "checked" : ""} />
               <span><strong>${escapeHtml(t("TDM_CAM.Editor.ShowPortrait"))}</strong></span>
@@ -383,42 +413,44 @@ export function openThemeEditorModal() {
                   </label>`
                 : ""
             }
-            <div class="tdm-te-section" style="margin-top:8px;">
-              <label class="tdm-te-label" for="tdm-te-portrait-source">${escapeHtml(t("TDM_CAM.Editor.PortraitSource"))}</label>
-              <select id="tdm-te-portrait-source" class="tdm-te-input">
-                <option value="portrait" ${initPortraitSource === "portrait" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.SourcePortrait"))}</option>
-                <option value="token" ${initPortraitSource === "token" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.SourceToken"))}</option>
-              </select>
-            </div>
-            <div class="tdm-te-grid-2" style="margin-top:8px;">
-              <div>
-                <label class="tdm-te-label" for="tdm-te-portrait-corner">${escapeHtml(t("TDM_CAM.Editor.PortraitCorner"))}</label>
-                <select id="tdm-te-portrait-corner" class="tdm-te-input">
-                  <option value="bottom-left" ${initPortraitCorner === "bottom-left" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerLeft"))}</option>
-                  <option value="bottom-right" ${initPortraitCorner === "bottom-right" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerRight"))}</option>
+            <div id="tdm-te-portrait-controls">
+              <div class="tdm-te-section" style="margin-top:8px;">
+                <label class="tdm-te-label" for="tdm-te-portrait-source">${escapeHtml(t("TDM_CAM.Editor.PortraitSource"))}</label>
+                <select id="tdm-te-portrait-source" class="tdm-te-input">
+                  <option value="portrait" ${initPortraitSource === "portrait" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.SourcePortrait"))}</option>
+                  <option value="token" ${initPortraitSource === "token" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.SourceToken"))}</option>
                 </select>
               </div>
-              <div>
-                <label class="tdm-te-label" for="tdm-te-portrait-shape">${escapeHtml(t("TDM_CAM.Editor.PortraitShape"))}</label>
-                <select id="tdm-te-portrait-shape" class="tdm-te-input">
-                  <option value="circle" ${initPortraitShape === "circle" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeCircle"))}</option>
-                  <option value="square" ${initPortraitShape === "square" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeSquare"))}</option>
-                  <option value="none" ${initPortraitShape === "none" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeNone"))}</option>
-                </select>
+              <div class="tdm-te-grid-2" style="margin-top:8px;">
+                <div>
+                  <label class="tdm-te-label" for="tdm-te-portrait-corner">${escapeHtml(t("TDM_CAM.Editor.PortraitCorner"))}</label>
+                  <select id="tdm-te-portrait-corner" class="tdm-te-input">
+                    <option value="bottom-left" ${initPortraitCorner === "bottom-left" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerLeft"))}</option>
+                    <option value="bottom-right" ${initPortraitCorner === "bottom-right" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.CornerRight"))}</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="tdm-te-label" for="tdm-te-portrait-shape">${escapeHtml(t("TDM_CAM.Editor.PortraitShape"))}</label>
+                  <select id="tdm-te-portrait-shape" class="tdm-te-input">
+                    <option value="circle" ${initPortraitShape === "circle" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeCircle"))}</option>
+                    <option value="square" ${initPortraitShape === "square" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeSquare"))}</option>
+                    <option value="none" ${initPortraitShape === "none" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Editor.ShapeNone"))}</option>
+                  </select>
+                </div>
               </div>
-            </div>
-            <div class="tdm-te-section" style="margin-top:8px;">
-              <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitSize"))}: <strong id="tdm-te-ppct-val">${initPortraitPct}%</strong></label>
-              <input type="range" id="tdm-te-ppct" min="12" max="34" step="1" value="${initPortraitPct}" class="tdm-te-range" />
-            </div>
-            <div class="tdm-te-grid-2" style="margin-top:6px;">
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitOffsetX"))}: <strong id="tdm-te-pox-val">${initPortraitOffsetX}%</strong></label>
-                <input type="range" id="tdm-te-pox" min="-60" max="60" step="2" value="${initPortraitOffsetX}" class="tdm-te-range" />
+              <div class="tdm-te-section" style="margin-top:8px;">
+                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitSize"))}: <strong id="tdm-te-ppct-val">${initPortraitPct}%</strong></label>
+                <input type="range" id="tdm-te-ppct" min="12" max="34" step="1" value="${initPortraitPct}" class="tdm-te-range" />
               </div>
-              <div class="tdm-te-section">
-                <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitOffsetY"))}: <strong id="tdm-te-poy-val">${initPortraitOffsetY}%</strong></label>
-                <input type="range" id="tdm-te-poy" min="-60" max="60" step="2" value="${initPortraitOffsetY}" class="tdm-te-range" />
+              <div class="tdm-te-grid-2" style="margin-top:6px;">
+                <div class="tdm-te-section">
+                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitOffsetX"))}: <strong id="tdm-te-pox-val">${initPortraitOffsetX}%</strong></label>
+                  <input type="range" id="tdm-te-pox" min="-60" max="60" step="2" value="${initPortraitOffsetX}" class="tdm-te-range" />
+                </div>
+                <div class="tdm-te-section">
+                  <label class="tdm-te-label">${escapeHtml(t("TDM_CAM.Editor.PortraitOffsetY"))}: <strong id="tdm-te-poy-val">${initPortraitOffsetY}%</strong></label>
+                  <input type="range" id="tdm-te-poy" min="-60" max="60" step="2" value="${initPortraitOffsetY}" class="tdm-te-range" />
+                </div>
               </div>
             </div>
           </div>
@@ -531,6 +563,28 @@ export function openThemeEditorModal() {
     if ($("#tdm-te-cam-aspect")) $("#tdm-te-cam-aspect").value = d.cameraAspect || "auto";
   };
 
+  const setActiveEditorTab = (tabId) => {
+    const customPanel = $("#tdm-te-custom-panel");
+    if (customPanel) customPanel.style.display = tabId === "custom" ? "" : "none";
+    overlay.querySelectorAll(".tdm-te-tab").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.teTab === tabId);
+    });
+  };
+
+  overlay.querySelectorAll(".tdm-te-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setActiveEditorTab(btn.dataset.teTab));
+  });
+
+  const updateCopyLabelsForUser = (u) => {
+    const uName = u?.name || "usuario";
+    const fromLbl = $("#tdm-te-copy-from-label");
+    if (fromLbl) fromLbl.textContent = t("TDM_CAM.Editor.CopyFromLabel", { name: uName });
+    const allHint = $("#tdm-te-copy-all-hint");
+    if (allHint) {
+      allHint.innerHTML = `<i class="fas fa-share-from-square"></i> ${escapeHtml(t("TDM_CAM.Editor.CopyAllHint", { name: uName }))}`;
+    }
+  };
+
   const loadUserIntoForm = (u) => {
     targetUser = u || game.user;
     const d = getDraftFor(targetUser);
@@ -542,6 +596,8 @@ export function openThemeEditorModal() {
     if (pImg) pImg.setAttribute("src", portraitUrl || "");
 
     applyDraftToFormFields(d);
+    updateCopyLabelsForUser(targetUser);
+    setActiveEditorTab(d.enabled ? "custom" : "portrait");
     attachLivePreviewMedia(targetUser);
     updatePreview();
   };
@@ -573,8 +629,13 @@ export function openThemeEditorModal() {
       pImg.setAttribute("src", portraitUrl || "");
     }
 
-    const fieldsBox = $("#tdm-te-fields");
-    if (fieldsBox) fieldsBox.classList.toggle("is-disabled", !cfg.enabled);
+    overlay.querySelectorAll(".tdm-te-custom-only").forEach((el) => {
+      el.classList.toggle("is-disabled", !cfg.enabled);
+    });
+    const textCtrl = $("#tdm-te-text-controls");
+    if (textCtrl) textCtrl.classList.toggle("is-disabled", Boolean(cfg.hideName));
+    const portraitCtrl = $("#tdm-te-portrait-controls");
+    if (portraitCtrl) portraitCtrl.classList.toggle("is-disabled", !cfg.showPortrait);
 
     const card = $("#tdm-te-preview-card");
     const videoWrap = $("#tdm-te-preview-video");

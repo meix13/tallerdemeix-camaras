@@ -576,3 +576,103 @@
 .tdm-te-btn-primary:hover {
   background: #b82c32;
 }
+
+/* Pestañas principales del editor (Retrato/Token vs Tema personalizado) */
+.tdm-te-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tdm-te-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 138, 71, 0.3);
+  background: rgba(15, 11, 20, 0.7);
+  color: #bfb5a8;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tdm-te-tab:hover {
+  border-color: rgba(240, 171, 103, 0.65);
+  color: #efe6d8;
+}
+
+.tdm-te-tab.is-active {
+  background: linear-gradient(180deg, rgba(184, 44, 50, 0.28), rgba(158, 36, 41, 0.18));
+  border-color: #f0ab67;
+  color: #fff8f0;
+  box-shadow: 0 0 0 1px rgba(240, 171, 103, 0.25);
+}
+
+.tdm-te-custom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* Bloques de sección claramente identificados */
+.tdm-te-group {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #15111c;
+  border: 1px solid rgba(217, 138, 71, 0.28);
+  transition: opacity 0.15s ease;
+}
+
+.tdm-te-group-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f0ab67;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(217, 138, 71, 0.2);
+}
+
+.tdm-te-custom-only.is-disabled,
+#tdm-te-text-controls.is-disabled,
+#tdm-te-portrait-controls.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+/* Bloque claro de copiar configuración (dirección origen -> destino) */
+.tdm-te-copy-box {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(217, 138, 71, 0.22);
+}
+
+.tdm-te-copy-all-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(217, 138, 71, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tdm-te-copy-all-hint {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
