@@ -42,6 +42,77 @@ function getFilePickerClass() {
   return globalThis.FilePicker || null;
 }
 
+const PROFILES_DIR = "tdm-camaras-perfiles";
+const PROFILES_FILE = "profiles.json";
+const PROFILES_LS_KEY = "tdm-camaras-saved-profiles-v1";
+
+function readProfilesFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(PROFILES_LS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed) ? parsed : parsed?.profiles;
+    return Array.isArray(list) ? list.filter((p) => p && p.name && p.config) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function loadSavedProfiles() {
+  const FP = getFilePickerClass();
+  if (FP?.browse) {
+    try {
+      const res = await FP.browse("data", PROFILES_DIR);
+      const hasFile = (res?.files || []).some((f) => String(f).endsWith(`/${PROFILES_FILE}`) || f === PROFILES_FILE);
+      if (hasFile) {
+        const resp = await fetch(`${PROFILES_DIR}/${PROFILES_FILE}?t=${Date.now()}`, { cache: "no-store" });
+        if (resp.ok) {
+          const parsed = await resp.json();
+          const list = Array.isArray(parsed) ? parsed : parsed?.profiles;
+          if (Array.isArray(list)) {
+            const clean = list.filter((p) => p && p.name && p.config);
+            try {
+              localStorage.setItem(PROFILES_LS_KEY, JSON.stringify({ profiles: clean }));
+            } catch {
+              // ignore quota
+            }
+            return clean;
+          }
+        }
+      }
+    } catch {
+      // Folder may not exist yet; fall back to localStorage
+    }
+  }
+  return readProfilesFromLocalStorage();
+}
+
+async function persistSavedProfiles(profiles) {
+  const clean = Array.isArray(profiles) ? profiles : [];
+  const payload = { version: 1, updatedAt: new Date().toISOString(), profiles: clean };
+  try {
+    localStorage.setItem(PROFILES_LS_KEY, JSON.stringify(payload));
+  } catch {
+    // ignore quota
+  }
+
+  const FP = getFilePickerClass();
+  const canUpload = Boolean(game.user?.isGM || game.user?.can?.("FILES_UPLOAD"));
+  if (FP?.upload && canUpload) {
+    try {
+      if (FP.createDirectory) {
+        await FP.createDirectory("data", PROFILES_DIR).catch(() => {});
+      }
+      const file = new File([JSON.stringify(payload, null, 2)], PROFILES_FILE, { type: "application/json" });
+      await FP.upload("data", PROFILES_DIR, file, {}, { notify: false });
+      return "server";
+    } catch (err) {
+      console.warn("tallerdemeix-camaras | Could not upload profiles.json, kept in localStorage:", err);
+    }
+  }
+  return "local";
+}
+
 function closeFoundrySettingsSheet() {
   try {
     game.settings?.sheet?.close?.();
@@ -260,17 +331,49 @@ export function openThemeEditorModal() {
         <div class="tdm-te-form-col">
           ${gmWorldThemeHtml}
 
-          <!-- Pestañas principales debajo de la configuración global -->
-          <div class="tdm-te-tabs" role="tablist">
-            <button type="button" class="tdm-te-tab ${!draft.enabled ? "is-active" : ""}" data-te-tab="portrait" role="tab">
-              <i class="fas fa-id-badge"></i> ${escapeHtml(t("TDM_CAM.Editor.TabPortrait"))}
-            </button>
-            <button type="button" class="tdm-te-tab ${draft.enabled ? "is-active" : ""}" data-te-tab="custom" role="tab">
-              <i class="fas fa-paintbrush"></i> ${escapeHtml(t("TDM_CAM.Editor.TabCustom"))}
-            </button>
+          <!-- Perfiles guardados (reutilizables en cualquier mundo) -->
+          <div class="tdm-te-profiles-bar">
+            <label class="tdm-te-label" for="tdm-te-profile-select">
+              <i class="fas fa-bookmark"></i> ${escapeHtml(t("TDM_CAM.Editor.ProfilesLabel"))}
+            </label>
+            <div class="tdm-te-file-row">
+              <select id="tdm-te-profile-select" class="tdm-te-input">
+                <option value="">— ${escapeHtml(t("TDM_CAM.Editor.ProfilesEmpty"))} —</option>
+              </select>
+              <button type="button" class="tdm-te-btn-sec" id="tdm-te-profile-load" title="${escapeHtml(t("TDM_CAM.Editor.ProfileLoadTitle"))}">
+                <i class="fas fa-folder-open"></i> ${escapeHtml(t("TDM_CAM.Editor.ProfileLoadBtn"))}
+              </button>
+              <button type="button" class="tdm-te-btn-sec" id="tdm-te-profile-save-open" title="${escapeHtml(t("TDM_CAM.Editor.ProfileSaveTitle"))}">
+                <i class="fas fa-bookmark"></i> ${escapeHtml(t("TDM_CAM.Editor.ProfileSaveBtn"))}
+              </button>
+              <button type="button" class="tdm-te-btn-sec tdm-te-btn-icon" id="tdm-te-profile-del" title="${escapeHtml(t("TDM_CAM.Editor.ProfileDeleteTitle"))}">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+            <div class="tdm-te-file-row tdm-te-profile-save-row" id="tdm-te-profile-save-row" style="display:none;">
+              <input type="text" id="tdm-te-profile-name" class="tdm-te-input" placeholder="${escapeHtml(t("TDM_CAM.Editor.ProfileNamePlaceholder"))}" />
+              <button type="button" class="tdm-te-btn-primary" id="tdm-te-profile-save-confirm">
+                <i class="fas fa-check"></i> ${escapeHtml(t("TDM_CAM.Editor.ProfileConfirmSave"))}
+              </button>
+              <button type="button" class="tdm-te-btn-sec tdm-te-btn-icon" id="tdm-te-profile-save-cancel" title="${escapeHtml(t("TDM_CAM.Editor.Cancel"))}">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
           </div>
 
-          <!-- PESTAÑA: TEMA PERSONALIZADO (orden: Activar -> Marco -> Cámara -> Texto -> Retrato) -->
+          <!-- Pestañas clásicas conectadas al contenedor inferior -->
+          <div class="tdm-te-tabs-shell">
+            <div class="tdm-te-tabs" role="tablist">
+              <button type="button" class="tdm-te-tab ${!draft.enabled ? "is-active" : ""}" data-te-tab="portrait" role="tab">
+                <i class="fas fa-id-badge"></i> ${escapeHtml(t("TDM_CAM.Editor.TabPortrait"))}
+              </button>
+              <button type="button" class="tdm-te-tab ${draft.enabled ? "is-active" : ""}" data-te-tab="custom" role="tab">
+                <i class="fas fa-paintbrush"></i> ${escapeHtml(t("TDM_CAM.Editor.TabCustom"))}
+              </button>
+            </div>
+
+            <div class="tdm-te-tab-panel-wrap">
+          <!-- PESTAÑA: TEMA PERSONALIZADO (orden: Activar -> Marco -> Cámara -> Texto) -->
           <div class="tdm-te-custom-panel" id="tdm-te-custom-panel" style="${draft.enabled ? "" : "display:none;"}">
             <!-- 1. Activar tema personalizado -->
             <label class="tdm-te-check-row tdm-te-enable-row">
@@ -396,8 +499,8 @@ export function openThemeEditorModal() {
             </div>
           </div>
 
-          <!-- 5. Ajustes del retrato (visible en pestaña Retrato/Token y al final de Tema personalizado) -->
-          <div class="tdm-te-group tdm-te-portrait-box" id="tdm-te-group-portrait">
+          <!-- 5. Ajustes del retrato (visible en pestaña Retrato/Token) -->
+          <div class="tdm-te-group tdm-te-portrait-box" id="tdm-te-group-portrait" style="${draft.enabled ? "display:none;" : ""}">
             <div class="tdm-te-group-title">
               <i class="fas fa-user-circle"></i> ${escapeHtml(t("TDM_CAM.Editor.SectionPortrait"))}
             </div>
@@ -454,6 +557,8 @@ export function openThemeEditorModal() {
               </div>
             </div>
           </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -462,11 +567,11 @@ export function openThemeEditorModal() {
           <button type="button" class="tdm-te-btn-sec" id="tdm-te-reset">
             <i class="fas fa-undo"></i> ${escapeHtml(t("TDM_CAM.Editor.Reset"))}
           </button>
-          <button type="button" class="tdm-te-btn-sec" id="tdm-te-export" title="${escapeHtml(t("TDM_CAM.Editor.ExportTitle"))}">
-            <i class="fas fa-file-export"></i> ${escapeHtml(t("TDM_CAM.Editor.ExportBtn"))}
+          <button type="button" class="tdm-te-btn-sec tdm-te-btn-icon tdm-te-btn-subtle" id="tdm-te-export" title="${escapeHtml(t("TDM_CAM.Editor.ExportTitle"))}">
+            <i class="fas fa-file-export"></i>
           </button>
-          <button type="button" class="tdm-te-btn-sec" id="tdm-te-import" title="${escapeHtml(t("TDM_CAM.Editor.ImportTitle"))}">
-            <i class="fas fa-file-import"></i> ${escapeHtml(t("TDM_CAM.Editor.ImportBtn"))}
+          <button type="button" class="tdm-te-btn-sec tdm-te-btn-icon tdm-te-btn-subtle" id="tdm-te-import" title="${escapeHtml(t("TDM_CAM.Editor.ImportTitle"))}">
+            <i class="fas fa-file-import"></i>
           </button>
           <input type="file" id="tdm-te-import-file" accept=".json,application/json" style="display:none;" />
         </div>
@@ -565,7 +670,9 @@ export function openThemeEditorModal() {
 
   const setActiveEditorTab = (tabId) => {
     const customPanel = $("#tdm-te-custom-panel");
+    const portraitPanel = $("#tdm-te-group-portrait");
     if (customPanel) customPanel.style.display = tabId === "custom" ? "" : "none";
+    if (portraitPanel) portraitPanel.style.display = tabId === "portrait" ? "" : "none";
     overlay.querySelectorAll(".tdm-te-tab").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.teTab === tabId);
     });
@@ -731,7 +838,9 @@ export function openThemeEditorModal() {
       el.id === "tdm-te-world-aspect" ||
       el.id === "tdm-te-target-user" ||
       el.id === "tdm-te-copy-from" ||
-      el.id === "tdm-te-import-file"
+      el.id === "tdm-te-import-file" ||
+      el.id === "tdm-te-profile-select" ||
+      el.id === "tdm-te-profile-name"
     ) return;
     el.addEventListener("input", updatePreview);
     el.addEventListener("change", updatePreview);
@@ -785,6 +894,110 @@ export function openThemeEditorModal() {
     }
     await saveUserCustomTheme(cfg, targetUser);
     ui.notifications?.info(t("TDM_CAM.Editor.CopiedAll", { count: others.length + 1 }));
+  });
+
+  // Perfiles guardados (Data/tdm-camaras-perfiles/profiles.json + localStorage)
+  let savedProfiles = [];
+
+  const renderProfilesDropdown = (selectedId = "") => {
+    const sel = $("#tdm-te-profile-select");
+    if (!sel) return;
+    if (!savedProfiles.length) {
+      sel.innerHTML = `<option value="">— ${escapeHtml(t("TDM_CAM.Editor.ProfilesEmpty"))} —</option>`;
+      return;
+    }
+    const opts = [
+      `<option value="">— ${escapeHtml(t("TDM_CAM.Editor.ProfilesPick", { count: savedProfiles.length }))} —</option>`,
+      ...savedProfiles.map(
+        (p) => `<option value="${escapeHtml(p.id)}" ${p.id === selectedId ? "selected" : ""}>${escapeHtml(p.name)}</option>`
+      )
+    ];
+    sel.innerHTML = opts.join("");
+  };
+
+  loadSavedProfiles().then((list) => {
+    savedProfiles = list;
+    renderProfilesDropdown();
+  });
+
+  $("#tdm-te-profile-save-open")?.addEventListener("click", () => {
+    const row = $("#tdm-te-profile-save-row");
+    const inp = $("#tdm-te-profile-name");
+    if (!row) return;
+    const isHidden = row.style.display === "none";
+    row.style.display = isHidden ? "flex" : "none";
+    if (isHidden && inp) {
+      const selId = $("#tdm-te-profile-select")?.value;
+      const existing = savedProfiles.find((p) => p.id === selId);
+      inp.value = existing?.name || "";
+      inp.focus();
+    }
+  });
+
+  $("#tdm-te-profile-save-cancel")?.addEventListener("click", () => {
+    const row = $("#tdm-te-profile-save-row");
+    if (row) row.style.display = "none";
+  });
+
+  const confirmSaveProfile = async () => {
+    const inp = $("#tdm-te-profile-name");
+    const name = String(inp?.value || "").trim();
+    if (!name) {
+      ui.notifications?.warn(t("TDM_CAM.Editor.ProfileNameRequired"));
+      inp?.focus();
+      return;
+    }
+    const cfg = readForm();
+    const existingIdx = savedProfiles.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+    const id = existingIdx >= 0 ? savedProfiles[existingIdx].id : `prof-${Date.now()}`;
+    const entry = { id, name, savedAt: new Date().toISOString(), config: cfg };
+    if (existingIdx >= 0) savedProfiles[existingIdx] = entry;
+    else savedProfiles.push(entry);
+
+    const where = await persistSavedProfiles(savedProfiles);
+    renderProfilesDropdown(id);
+    const row = $("#tdm-te-profile-save-row");
+    if (row) row.style.display = "none";
+    ui.notifications?.info(
+      t(where === "server" ? "TDM_CAM.Editor.ProfileSavedServer" : "TDM_CAM.Editor.ProfileSavedLocal", { name })
+    );
+  };
+
+  $("#tdm-te-profile-save-confirm")?.addEventListener("click", confirmSaveProfile);
+  $("#tdm-te-profile-name")?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      confirmSaveProfile();
+    }
+  });
+
+  $("#tdm-te-profile-load")?.addEventListener("click", () => {
+    const id = $("#tdm-te-profile-select")?.value;
+    if (!id) {
+      ui.notifications?.warn(t("TDM_CAM.Editor.ProfileSelectFirst"));
+      return;
+    }
+    const found = savedProfiles.find((p) => p.id === id);
+    if (!found?.config) return;
+    const normalized = normalizeCustomTheme(found.config);
+    applyDraftToFormFields(normalized);
+    setActiveEditorTab(normalized.enabled ? "custom" : "portrait");
+    updatePreview();
+    ui.notifications?.info(t("TDM_CAM.Editor.ProfileLoaded", { name: found.name }));
+  });
+
+  $("#tdm-te-profile-del")?.addEventListener("click", async () => {
+    const id = $("#tdm-te-profile-select")?.value;
+    if (!id) {
+      ui.notifications?.warn(t("TDM_CAM.Editor.ProfileSelectFirst"));
+      return;
+    }
+    const found = savedProfiles.find((p) => p.id === id);
+    if (!found) return;
+    savedProfiles = savedProfiles.filter((p) => p.id !== id);
+    await persistSavedProfiles(savedProfiles);
+    renderProfilesDropdown();
+    ui.notifications?.info(t("TDM_CAM.Editor.ProfileDeleted", { name: found.name }));
   });
 
   // Exportar configuración de temas a JSON (para llevar entre mundos)

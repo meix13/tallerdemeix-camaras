@@ -577,12 +577,49 @@
   background: #b82c32;
 }
 
-/* Pestañas principales del editor (Retrato/Token vs Tema personalizado) */
+/* Perfiles guardados (reutilizables entre mundos) */
+.tdm-te-profiles-bar {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(217, 138, 71, 0.25);
+  margin-bottom: 12px;
+}
+
+.tdm-te-profile-save-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(217, 138, 71, 0.22);
+}
+
+.tdm-te-btn-icon {
+  padding: 6px 9px;
+}
+
+.tdm-te-btn-subtle {
+  opacity: 0.72;
+  background: transparent;
+  border-color: rgba(217, 138, 71, 0.22);
+}
+
+.tdm-te-btn-subtle:hover {
+  opacity: 1;
+}
+
+/* Pestañas clásicas conectadas al panel inferior */
+.tdm-te-tabs-shell {
+  display: flex;
+  flex-direction: column;
+}
+
 .tdm-te-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 2;
+  padding-left: 2px;
 }
 
 .tdm-te-tab {
@@ -590,11 +627,12 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(217, 138, 71, 0.3);
-  background: rgba(15, 11, 20, 0.7);
-  color: #bfb5a8;
+  padding: 9px 15px;
+  border-radius: 9px 9px 0 0;
+  border: 1px solid rgba(217, 138, 71, 0.25);
+  border-bottom: 1px solid rgba(240, 171, 103, 0.45);
+  background: rgba(12, 9, 17, 0.78);
+  color: #a69b90;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
@@ -602,22 +640,32 @@
 }
 
 .tdm-te-tab:hover {
-  border-color: rgba(240, 171, 103, 0.65);
+  background: rgba(28, 22, 37, 0.9);
   color: #efe6d8;
 }
 
 .tdm-te-tab.is-active {
-  background: linear-gradient(180deg, rgba(184, 44, 50, 0.28), rgba(158, 36, 41, 0.18));
-  border-color: #f0ab67;
+  background: #171220;
+  border-color: rgba(240, 171, 103, 0.55);
+  border-top: 2px solid #f0ab67;
+  border-bottom-color: #171220;
   color: #fff8f0;
-  box-shadow: 0 0 0 1px rgba(240, 171, 103, 0.25);
+  padding-top: 10px;
+}
+
+.tdm-te-tab-panel-wrap {
+  background: #171220;
+  border: 1px solid rgba(240, 171, 103, 0.55);
+  border-radius: 0 9px 9px 9px;
+  padding: 12px;
+  position: relative;
+  z-index: 1;
 }
 
 .tdm-te-custom-panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 10px;
 }
 
 /* Bloques de sección claramente identificados */
