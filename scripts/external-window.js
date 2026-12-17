@@ -1184,26 +1184,33 @@ export function closeExternalCamerasWindow(closeWindow = true) {
 function injectPopoutButton() {
   const camViews = document.getElementById("camera-views");
   if (!camViews) return;
-  if (camViews.querySelector(".tdm-popout-cam-btn")) return;
 
-  const controls =
-    camViews.querySelector(".camera-controls") ||
-    camViews.querySelector(".control-bar") ||
-    camViews;
+  let bar = camViews.querySelector(":scope > .tdm-cam-quick-bar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.className = "tdm-cam-quick-bar";
+    camViews.prepend(bar);
+  }
+  if (bar.querySelector('[data-action="open-external-window"]')) return;
 
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "tdm-popout-cam-btn";
+  btn.className = "tdm-cam-quick-btn";
+  btn.dataset.action = "open-external-window";
   btn.title = t("TDM_CAM.ExtBtnTitle");
   btn.innerHTML = `<i class="fa-solid fa-up-right-from-square"></i>`;
-  btn.style.cssText =
-    "position:relative;z-index:20;margin:4px;padding:5px 8px;border-radius:6px;border:1px solid rgba(245,158,11,0.55);background:rgba(15,18,28,0.88);color:#fcd34d;cursor:pointer;";
-  btn.onclick = (e) => {
+  btn.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
     openExternalCamerasWindow();
-  };
-  controls.prepend(btn);
+  });
+
+  const themeBtn = bar.querySelector('[data-action="open-theme-editor"]');
+  if (themeBtn) {
+    themeBtn.after(btn);
+  } else {
+    bar.appendChild(btn);
+  }
 }
 
 Hooks.on("renderCameraViews", () => {

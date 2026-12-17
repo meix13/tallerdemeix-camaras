@@ -1215,7 +1215,12 @@ function injectThemeQuickButton() {
       ev.preventDefault();
       openThemeEditorModal();
     });
-    bar.appendChild(btn);
+    const extBtn = bar.querySelector('[data-action="open-external-window"]');
+    if (extBtn) {
+      extBtn.before(btn);
+    } else {
+      bar.appendChild(btn);
+    }
   }
 }
 
