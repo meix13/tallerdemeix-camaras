@@ -503,6 +503,111 @@ export function applyThemeToCameraElement(cameraEl, user) {
   } else if (badge) {
     badge.remove();
   }
+
+  applyNameplateToCameraElement(cameraEl, user);
+}
+
+let _nameplateAltPhase = false;
+let _nameplateTimer = null;
+
+export function getNameplateMode() {
+  try {
+    const val = game.settings.get(CAM_MODULE_ID, "nameplateMode");
+    if (["foundry", "actor", "player", "alternate"].includes(val)) return val;
+  } catch {
+    // ignore
+  }
+  return "foundry";
+}
+
+export function getNameplateInterval() {
+  try {
+    const n = Number(game.settings.get(CAM_MODULE_ID, "nameplateInterval"));
+    if (Number.isFinite(n)) return Math.max(2, Math.min(30, Math.round(n)));
+  } catch {
+    // ignore
+  }
+  return 5;
+}
+
+export function getExternalCameraDisplayName(user) {
+  const actorName = String(user?.character?.name || "").trim();
+  const playerName = String(user?.name || "").trim();
+  const mode = getNameplateMode();
+
+  if (mode === "actor") return actorName || playerName;
+  if (mode === "player") return playerName || actorName;
+  if (mode === "alternate") {
+    if (actorName && playerName && actorName !== playerName) {
+      return _nameplateAltPhase ? playerName : actorName;
+    }
+    return actorName || playerName;
+  }
+
+  // mode === "foundry": respect Foundry's native A/V Nameplates setting
+  try {
+    const npMode = game.webrtc?.settings?.client?.nameplates;
+    // 0: Off, 1: Player Only, 2: Character Only, 3: Both
+    if (npMode === 2) return actorName || playerName;
+    if (npMode === 3) return actorName && actorName !== playerName ? `${actorName} (${playerName})` : (actorName || playerName);
+    if (npMode === 1) return playerName || actorName;
+  } catch {
+    // ignore
+  }
+  return playerName || actorName;
+}
+
+export function applyNameplateToCameraElement(cameraEl, user) {
+  if (!cameraEl || !user) return;
+  const nameEl = cameraEl.querySelector(".player-name");
+  if (!nameEl) return;
+
+  const mode = getNameplateMode();
+  if (mode === "foundry") {
+    if (nameEl.dataset.tdmOrigName !== undefined) {
+      nameEl.textContent = nameEl.dataset.tdmOrigName;
+      delete nameEl.dataset.tdmOrigName;
+    }
+    return;
+  }
+
+  if (nameEl.dataset.tdmOrigName === undefined) {
+    nameEl.dataset.tdmOrigName = nameEl.textContent || "";
+  }
+  const resolved = getExternalCameraDisplayName(user);
+  if (resolved && nameEl.textContent !== resolved) {
+    nameEl.textContent = resolved;
+  }
+}
+
+export function applyNameplatesToAllCameras() {
+  const views = document.querySelectorAll("#camera-views .camera-view[data-user]");
+  views.forEach((el) => {
+    const uid = el.dataset.user;
+    const user = uid
+      ? (game.users?.get(uid) || window.TallerDeMeixCamaras?.getMockUser?.(uid) || null)
+      : null;
+    applyNameplateToCameraElement(el, user);
+  });
+}
+
+export function syncNameplateTimer() {
+  if (_nameplateTimer) {
+    clearInterval(_nameplateTimer);
+    _nameplateTimer = null;
+  }
+  _nameplateAltPhase = false;
+  applyNameplatesToAllCameras();
+  window.dispatchEvent(new CustomEvent("tdm-cam-nameplate-tick"));
+
+  if (getNameplateMode() === "alternate") {
+    const ms = getNameplateInterval() * 1000;
+    _nameplateTimer = setInterval(() => {
+      _nameplateAltPhase = !_nameplateAltPhase;
+      applyNameplatesToAllCameras();
+      window.dispatchEvent(new CustomEvent("tdm-cam-nameplate-tick"));
+    }, ms);
+  }
 }
 
 export function applyThemesToAllCameras() {
@@ -575,6 +680,37 @@ Hooks.once("init", () => {
     }
   });
 
+  game.settings.register(CAM_MODULE_ID, "nameplateMode", {
+    name: "TDM_CAM.Settings.NameplateMode.Name",
+    hint: "TDM_CAM.Settings.NameplateMode.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      foundry: "TDM_CAM.Settings.NameplateMode.Foundry",
+      actor: "TDM_CAM.Settings.NameplateMode.Actor",
+      player: "TDM_CAM.Settings.NameplateMode.Player",
+      alternate: "TDM_CAM.Settings.NameplateMode.Alternate"
+    },
+    default: "foundry",
+    onChange: () => {
+      syncNameplateTimer();
+    }
+  });
+
+  game.settings.register(CAM_MODULE_ID, "nameplateInterval", {
+    name: "TDM_CAM.Settings.NameplateInterval.Name",
+    hint: "TDM_CAM.Settings.NameplateInterval.Hint",
+    scope: "world",
+    config: true,
+    type: Number,
+    range: { min: 2, max: 30, step: 1 },
+    default: 5,
+    onChange: () => {
+      syncNameplateTimer();
+    }
+  });
+
   game.settings.register(CAM_MODULE_ID, "worldPortraitConfig", {
     scope: "world",
     config: false,
@@ -589,6 +725,7 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
   applyThemesToAllCameras();
+  syncNameplateTimer();
 
   game.socket?.on(CAM_SOCKET_NAME, (payload) => {
     if (!payload || payload.action !== "refreshUserTheme") return;
@@ -609,7 +746,7 @@ Hooks.on("updateUser", (user, changes) => {
 });
 
 Hooks.on("updateActor", (actor, changes) => {
-  if (changes?.img !== undefined) {
+  if (changes?.img !== undefined || changes?.name !== undefined) {
     applyThemesToAllCameras();
     window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { actorId: actor?.id } }));
   }

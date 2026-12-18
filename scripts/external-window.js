@@ -19,6 +19,7 @@ import {
   buildTextShadowCss,
   getCharacterPortraitForUser,
   getEffectiveThemeForUser,
+  getExternalCameraDisplayName,
   getFontStack,
   getUserCustomTheme,
   getWorldTheme
@@ -975,7 +976,7 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
   if (badge) badge.textContent = isPinned ? t("TDM_CAM.ExtPinned") : t("TDM_CAM.ExtPin");
 
   const nameText = tile.querySelector(".name-text");
-  if (nameText) nameText.textContent = user.name;
+  if (nameText) nameText.textContent = getExternalCameraDisplayName(user);
   const dot = tile.querySelector(".color-dot");
   if (dot) dot.style.background = playerColor;
 
@@ -1261,6 +1262,9 @@ Hooks.once("ready", () => {
     window.TallerDeMeixCamaras.closeExternalWindow = closeExternalCamerasWindow;
   }
   window.addEventListener("tdm-cam-theme-changed", () => {
+    if (popoutWin && !popoutWin.closed) syncPopoutWindow();
+  });
+  window.addEventListener("tdm-cam-nameplate-tick", () => {
     if (popoutWin && !popoutWin.closed) syncPopoutWindow();
   });
   window.addEventListener("beforeunload", () => closeExternalCamerasWindow(true));
