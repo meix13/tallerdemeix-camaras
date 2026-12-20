@@ -10,11 +10,35 @@ import { t } from "./i18n.js";
 import { applyThemesToAllCameras } from "./themes.js";
 import { refreshFloatingCameras } from "./floating-cameras.js";
 
-const MOCK_COLORS = ["#e11d48", "#38bdf8", "#f59e0b", "#10b981"];
+const MOCK_COLORS = ["#e11d48", "#38bdf8", "#f59e0b", "#10b981", "#a855f7", "#ec4899", "#14b8a6"];
+const MOCK_COUNT_KEY = "tallerdemeix-camaras.mockCount";
 const mockUsersMap = new Map(); // mockId -> virtual user-like object
 const mockTimers = new Map();   // mockId -> interval id
 const mockStreams = new Map();  // mockId -> MediaStream
 let _mockActive = false;
+let _mockCount = (() => {
+  try {
+    const v = Number(localStorage.getItem(MOCK_COUNT_KEY));
+    if (Number.isInteger(v) && v >= 1 && v <= 7) return v;
+  } catch {}
+  return 4;
+})();
+
+export function getMockCount() {
+  return _mockCount;
+}
+
+export function setMockCount(nextCount) {
+  const clamped = Math.max(1, Math.min(7, Math.round(Number(nextCount) || 4)));
+  _mockCount = clamped;
+  try { localStorage.setItem(MOCK_COUNT_KEY, String(clamped)); } catch {}
+  if (_mockActive) {
+    stopMockCameras({ silent: true });
+    startMockCameras({ silent: true });
+  } else {
+    updateMockButtonState();
+  }
+}
 
 export function isMockActive() {
   return _mockActive;
@@ -33,11 +57,11 @@ function getAvailableActors() {
   return [...game.actors.values()].filter((a) => a && a.name);
 }
 
-function pickInitialActors() {
+function pickInitialActors(count = 4) {
   const all = getAvailableActors();
   const withImg = all.filter((a) => a.img && !String(a.img).includes("mystery-man"));
   const rest = all.filter((a) => !withImg.includes(a));
-  return [...withImg, ...rest].slice(0, 4);
+  return [...withImg, ...rest].slice(0, count);
 }
 
 function createAnimatedStream(label, colorHex, seed) {
@@ -181,7 +205,7 @@ function renderMockCamerasIntoDOM() {
   refreshFloatingCameras();
 }
 
-export function startMockCameras() {
+export function startMockCameras({ silent = false } = {}) {
   if (!game.user?.isGM) return;
   if (_mockActive) return;
 
@@ -192,12 +216,13 @@ export function startMockCameras() {
   }
 
   _mockActive = true;
-  const initialActors = pickInitialActors();
+  const count = _mockCount;
+  const initialActors = pickInitialActors(count);
 
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < count; i++) {
     const actor = initialActors[i] || null;
     const mock = makeMockUser(i, actor);
-    const { stream, timer } = createAnimatedStream(mock.name, MOCK_COLORS[i], i + 1);
+    const { stream, timer } = createAnimatedStream(mock.name, MOCK_COLORS[i % MOCK_COLORS.length], i + 1);
     mockUsersMap.set(mock.id, mock);
     mockTimers.set(mock.id, timer);
     mockStreams.set(mock.id, stream);
@@ -205,11 +230,12 @@ export function startMockCameras() {
 
   renderMockCamerasIntoDOM();
   updateMockButtonState();
-  window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { mock: true } }));
-  ui.notifications?.info(t("TDM_CAM.Mock.Started"));
+  window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { mock: true, count } }));
+  window.TallerDeMeixCamaras?.refreshLayout?.();
+  if (!silent) ui.notifications?.info(t("TDM_CAM.Mock.Started"));
 }
 
-export function stopMockCameras() {
+export function stopMockCameras({ silent = false } = {}) {
   _mockActive = false;
   for (const timer of mockTimers.values()) clearInterval(timer);
   for (const stream of mockStreams.values()) {
@@ -222,6 +248,8 @@ export function stopMockCameras() {
   document.querySelectorAll("#camera-views .camera-view.tdm-mock-cam").forEach((el) => el.remove());
   updateMockButtonState();
   window.dispatchEvent(new CustomEvent("tdm-cam-theme-changed", { detail: { mock: false } }));
+  window.TallerDeMeixCamaras?.refreshLayout?.();
+  void silent;
 }
 
 export function toggleMockCameras() {
@@ -234,10 +262,34 @@ export function toggleMockCameras() {
 
 function updateMockButtonState() {
   const btn = document.querySelector('#camera-views .tdm-cam-quick-bar [data-action="toggle-mock-cams"]');
-  if (!btn) return;
-  btn.classList.toggle("is-active", _mockActive);
-  const label = btn.querySelector("span");
-  if (label) label.textContent = _mockActive ? t("TDM_CAM.Mock.BtnStop") : t("TDM_CAM.Mock.BtnStart");
+  if (btn) {
+    btn.classList.toggle("is-active", _mockActive);
+    const label = btn.querySelector("span");
+    if (label) label.textContent = _mockActive ? t("TDM_CAM.Mock.BtnStop") : t("TDM_CAM.Mock.BtnStart");
+  }
+  document.querySelectorAll(".tdm-mock-count-select").forEach((sel) => {
+    sel.style.display = _mockActive ? "" : "none";
+    if (Number(sel.value) !== _mockCount) sel.value = String(_mockCount);
+  });
+}
+
+function buildMockCountSelect() {
+  const sel = document.createElement("select");
+  sel.className = "tdm-mock-count-select";
+  sel.title = "Número de cámaras demo adicionales (1–7)";
+  sel.style.cssText =
+    `display:${_mockActive ? "" : "none"};height:22px;padding:0 4px;border-radius:5px;border:1px solid rgba(217,138,71,0.55);background:rgba(18,14,24,0.92);color:#f5d7a3;font-size:11px;font-weight:700;cursor:pointer;`;
+  for (let n = 1; n <= 7; n++) {
+    const opt = document.createElement("option");
+    opt.value = String(n);
+    opt.textContent = `+${n} Demo`;
+    if (n === _mockCount) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener("pointerdown", (e) => e.stopPropagation());
+  sel.addEventListener("click", (e) => e.stopPropagation());
+  sel.addEventListener("change", (e) => setMockCount(Number(e.currentTarget.value)));
+  return sel;
 }
 
 function injectMockButton() {
@@ -265,12 +317,22 @@ function injectMockButton() {
     });
     bar.appendChild(btn);
   }
+  if (!bar.querySelector(".tdm-mock-count-select")) {
+    bar.appendChild(buildMockCountSelect());
+  }
+
+  // También añadir el selector compacto en la barra superior de Modo Conversación si existe
+  const gmBar = document.getElementById("do-cam-gm-bar");
+  if (gmBar && !gmBar.querySelector(".tdm-mock-count-select")) {
+    gmBar.appendChild(buildMockCountSelect());
+  }
 }
 
 Hooks.on("renderCameraViews", () => {
   injectMockButton();
   if (_mockActive) {
     renderMockCamerasIntoDOM();
+    window.TallerDeMeixCamaras?.refreshLayout?.();
   }
 });
 
@@ -280,5 +342,7 @@ Hooks.once("ready", () => {
   window.TallerDeMeixCamaras.toggleMockCameras = toggleMockCameras;
   window.TallerDeMeixCamaras.startMockCameras = startMockCameras;
   window.TallerDeMeixCamaras.stopMockCameras = stopMockCameras;
+  window.TallerDeMeixCamaras.setMockCount = setMockCount;
+  window.TallerDeMeixCamaras.getMockCount = getMockCount;
   window.TallerDeMeixCamaras.getMockUser = getMockUser;
 });

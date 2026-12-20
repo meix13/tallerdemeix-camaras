@@ -420,6 +420,40 @@ function buildPopoutDocument(win) {
       background: #f59e0b; color: #111; border-color: #f59e0b;
     }
 
+    /* Píldora flotante de volumen al pasar el ratón (solo otros jugadores) */
+    .ext-vol-pill {
+      position: absolute; top: 8px; left: 8px; z-index: 26;
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 9px;
+      background: rgba(11, 13, 22, 0.88);
+      border: 1px solid rgba(240, 171, 103, 0.55);
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    .polaroid:hover .ext-vol-pill,
+    .ext-vol-pill:focus-within,
+    .ext-vol-pill.is-muted {
+      opacity: 1; pointer-events: auto;
+    }
+    .ext-vol-btn {
+      background: none; border: none; color: #f5d7a3;
+      cursor: pointer; padding: 0; font-size: 13px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; flex-shrink: 0;
+    }
+    .ext-vol-btn:hover { color: #fff; }
+    .ext-vol-pill.is-muted .ext-vol-btn { color: #f87171; }
+    .ext-vol-range {
+      width: 88px; height: 6px; cursor: pointer;
+      accent-color: #f0ab67; margin: 0;
+    }
+    .ext-vol-pct {
+      font-size: 10.5px; font-weight: 700; color: #e2e8f0;
+      min-width: 28px; text-align: right; font-variant-numeric: tabular-nums;
+    }
+
     /* Banda inferior Polaroid con nombre en fuente Kalam */
     .bottom-name {
       position: absolute; left: 11px; right: 11px; bottom: 3px;
@@ -817,7 +851,7 @@ function bindFreeCanvasInteractions(win, tile, userId) {
 
   tile.addEventListener("pointerdown", (ev) => {
     if (!freeCanvasMode || ev.button !== 0) return;
-    if (ev.target.closest(".ext-resize-handle")) return;
+    if (ev.target.closest(".ext-resize-handle") || ev.target.closest(".ext-vol-pill")) return;
     ev.preventDefault();
 
     const gridArea = win.document.getElementById("grid-area");
@@ -886,8 +920,69 @@ function bindFreeCanvasInteractions(win, tile, userId) {
   });
 }
 
+function getUserAudioVolume(userId) {
+  try {
+    const uCfg = game.webrtc?.settings?.getUser?.(userId);
+    if (typeof uCfg?.volume === "number" && Number.isFinite(uCfg.volume)) {
+      return Math.max(0, Math.min(1, uCfg.volume));
+    }
+  } catch {}
+  const viewEl = document.querySelector(`#camera-views .camera-view[data-user="${userId}"]`);
+  const rangeEl = viewEl?.querySelector('input[type="range"].volume, input.volume-slider, input[name="volume"], input[type="range"]');
+  if (rangeEl) {
+    const v = parseFloat(rangeEl.value);
+    if (Number.isFinite(v)) return Math.max(0, Math.min(1, v));
+  }
+  return 1;
+}
+
+function setUserAudioVolume(userId, volume) {
+  const vol = Math.max(0, Math.min(1, Number(volume)));
+  if (!Number.isFinite(vol)) return;
+
+  // 1. Actualizar audio/video en la ventana principal de Foundry (efecto inmediato)
+  const viewEl = document.querySelector(`#camera-views .camera-view[data-user="${userId}"]`);
+  if (viewEl) {
+    viewEl.querySelectorAll("audio, video").forEach((m) => {
+      try {
+        m.volume = vol;
+        m.muted = vol <= 0.001;
+      } catch {}
+    });
+    const rangeEl = viewEl.querySelector('input[type="range"].volume, input.volume-slider, input[name="volume"], input[type="range"]');
+    if (rangeEl && Math.abs(parseFloat(rangeEl.value) - vol) > 0.005) {
+      rangeEl.value = String(vol);
+      rangeEl.dispatchEvent(new Event("input", { bubbles: true }));
+      rangeEl.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  // 2. Actualizar pista de audio en LiveKit si existe
+  try {
+    const lkClient = game.webrtc?.client?._liveKitClient;
+    const lkPart = lkClient?.liveKitParticipants?.get?.(userId);
+    lkPart?.audioTrackPublications?.forEach?.((pub) => {
+      pub.track?.attachedElements?.forEach?.((el) => {
+        try {
+          el.volume = vol;
+          el.muted = vol <= 0.001;
+        } catch {}
+      });
+    });
+  } catch {}
+
+  // 3. Persistir en settings WebRTC de Foundry (v12/v13/v14)
+  try {
+    game.webrtc?.settings?.setUser?.(userId, { volume: vol });
+  } catch {}
+  try {
+    game.webrtc?.client?.setUserVolume?.(userId, vol);
+  } catch {}
+}
+
 function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
   let tile = existingMap.get(user.id);
+  const isRemoteRealUser = Boolean(user?.id && user.id !== game.user?.id && !String(user.id).startsWith("mock-"));
   if (!tile) {
     tile = doc.createElement("div");
     tile.className = "polaroid";
@@ -901,6 +996,12 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
       </div>
       <div class="ext-frame-overlay"></div>
       <div class="ext-portrait-badge"><img src="" alt="" /></div>
+      ${isRemoteRealUser ? `
+      <div class="ext-vol-pill" title="Volumen">
+        <button type="button" class="ext-vol-btn" aria-label="Silenciar">🔊</button>
+        <input type="range" class="ext-vol-range" min="0" max="1" step="0.02" value="1" />
+        <span class="ext-vol-pct">100%</span>
+      </div>` : ""}
       <div class="bottom-name">
         <span class="color-dot"></span>
         <span class="name-text"></span>
@@ -909,9 +1010,55 @@ function createOrUpdatePolaroid(doc, existingMap, user, isPinned) {
     `;
     tile.onclick = (ev) => {
       if (freeCanvasMode) return;
+      if (ev.target.closest(".ext-vol-pill")) return;
       ev.preventDefault();
       togglePinUser(user.id, Boolean(ev.ctrlKey || ev.shiftKey));
     };
+
+    const volPill = tile.querySelector(".ext-vol-pill");
+    if (volPill) {
+      const volBtn = volPill.querySelector(".ext-vol-btn");
+      const volRange = volPill.querySelector(".ext-vol-range");
+      const volPct = volPill.querySelector(".ext-vol-pct");
+      let lastNonZeroVol = 1;
+
+      const updateVolVisual = (v) => {
+        const clamped = Math.max(0, Math.min(1, v));
+        if (clamped > 0.01) lastNonZeroVol = clamped;
+        const muted = clamped <= 0.005;
+        volPill.classList.toggle("is-muted", muted);
+        if (volBtn) volBtn.textContent = muted ? "🔇" : clamped < 0.5 ? "🔉" : "🔊";
+        if (volPct) volPct.textContent = `${Math.round(clamped * 100)}%`;
+        if (volRange && Math.abs(parseFloat(volRange.value) - clamped) > 0.005) {
+          volRange.value = String(clamped);
+        }
+      };
+
+      const stopDrag = (ev) => {
+        ev.stopPropagation();
+      };
+      ["pointerdown", "mousedown", "click", "dragstart"].forEach((evt) => {
+        volPill.addEventListener(evt, stopDrag);
+      });
+
+      volRange.addEventListener("input", (ev) => {
+        ev.stopPropagation();
+        const v = parseFloat(volRange.value);
+        updateVolVisual(v);
+        setUserAudioVolume(user.id, v);
+      });
+
+      volBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const cur = parseFloat(volRange.value);
+        const next = cur <= 0.005 ? (lastNonZeroVol > 0.05 ? lastNonZeroVol : 1) : 0;
+        updateVolVisual(next);
+        setUserAudioVolume(user.id, next);
+      });
+
+      updateVolVisual(getUserAudioVolume(user.id));
+    }
 
     // Drag & Drop para reordenar en modo Cuadrícula
     tile.addEventListener("dragstart", (ev) => {

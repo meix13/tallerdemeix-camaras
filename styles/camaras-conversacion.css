@@ -591,25 +591,47 @@ body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-vi
     height: min(84cqh, calc((96cqw - 24px) / 2 / var(--do-cam-ar, 1.3333))) !important;
 }
 
-/* 3 o 4 cámaras (2 columnas x 2 filas) */
+/* 3 o 4 cámaras (2 columnas x 2 filas — nunca 3+1) */
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="3"] .camera-container,
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="4"] .camera-container {
+    --do-tile-h: min(calc((96cqh - 22px) / 2), calc((96cqw - 24px) / 2 / var(--do-cam-ar, 1.3333)));
+    max-width: calc(2 * var(--do-tile-h) * var(--do-cam-ar, 1.3333) + 20px) !important;
+}
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="3"] .camera-view,
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="4"] .camera-view {
     height: min(calc((96cqh - 22px) / 2), calc((96cqw - 24px) / 2 / var(--do-cam-ar, 1.3333))) !important;
 }
 
-/* 5 o 6 cámaras (3 columnas x 2 filas) */
+/* 5 o 6 cámaras (3 columnas x 2 filas — siempre 3+2 o 3+3, nunca 4+1) */
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="5"] .camera-container,
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="6"] .camera-container {
+    --do-tile-h: min(calc((96cqh - 22px) / 2), calc((96cqw - 44px) / 3 / var(--do-cam-ar, 1.3333)));
+    max-width: calc(3 * var(--do-tile-h) * var(--do-cam-ar, 1.3333) + 36px) !important;
+}
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="5"] .camera-view,
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="6"] .camera-view {
     height: min(calc((96cqh - 22px) / 2), calc((96cqw - 44px) / 3 / var(--do-cam-ar, 1.3333))) !important;
 }
 
-/* 7 u 8 cámaras (4 columnas x 2 filas) */
+/* 7 u 8 cámaras (4 columnas x 2 filas — siempre 4+3 o 4+4, nunca 5+2) */
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="7"] .camera-container,
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="8"] .camera-container {
+    --do-tile-h: min(calc((96cqh - 22px) / 2), calc((96cqw - 64px) / 4 / var(--do-cam-ar, 1.3333)));
+    max-width: calc(4 * var(--do-tile-h) * var(--do-cam-ar, 1.3333) + 52px) !important;
+}
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="7"] .camera-view,
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="8"] .camera-view {
     height: min(calc((96cqh - 22px) / 2), calc((96cqw - 64px) / 4 / var(--do-cam-ar, 1.3333))) !important;
 }
 
 /* 9 a 12 cámaras (4 columnas x 3 filas) */
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="9"] .camera-container,
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="10"] .camera-container,
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="11"] .camera-container,
+body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="12"] .camera-container {
+    --do-tile-h: min(calc((96cqh - 42px) / 3), calc((96cqw - 64px) / 4 / var(--do-cam-ar, 1.3333)));
+    max-width: calc(4 * var(--do-tile-h) * var(--do-cam-ar, 1.3333) + 52px) !important;
+}
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="9"] .camera-view,
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="10"] .camera-view,
 body.do-cam-center-active.do-cam-layout-grid:not(.do-cam-player-peek) #camera-views[data-cam-count="11"] .camera-view,

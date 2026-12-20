@@ -662,6 +662,31 @@ function ensureCameraContainerHelpers(conf) {
     }
 }
 
+function syncBalancedGridRowBreaks(conf, visibleCams) {
+    const camViews = getCameraViewsElement();
+    if (!camViews) return;
+    camViews.querySelectorAll(".do-cam-row-break").forEach((el) => el.remove());
+
+    if (!conf?.active || conf.layout !== "grid") return;
+    const count = visibleCams.length;
+    if (count < 3) return;
+
+    let breakAfterIndices = [];
+    if (count === 3 || count === 4) breakAfterIndices = [2];
+    else if (count === 5 || count === 6) breakAfterIndices = [3];
+    else if (count === 7 || count === 8) breakAfterIndices = [4];
+    else if (count >= 9) breakAfterIndices = [4, 8];
+
+    for (const idx of breakAfterIndices) {
+        const target = visibleCams[idx - 1];
+        if (!target || !target.parentElement) continue;
+        const br = document.createElement("div");
+        br.className = "do-cam-row-break";
+        br.style.cssText = "flex:0 0 100% !important;width:100% !important;height:0 !important;margin:0 !important;padding:0 !important;pointer-events:none !important;";
+        target.after(br);
+    }
+}
+
 /**
  * Calcula qué cámara(s) deben ocupar el escenario principal en el modo Destacar Orador
  */
@@ -675,6 +700,7 @@ function updateCameraLayoutAndSpotlight() {
     const visibleCams = getVisibleCameraElements();
     const count = Math.max(1, Math.min(12, visibleCams.length));
     setAttr(camViews, "data-cam-count", count);
+    syncBalancedGridRowBreaks(conf, visibleCams);
 
     const is16x9 = conf.aspectRatio === "16/9";
     const desiredAspect = is16x9 ? "16 / 9" : "4 / 3";
@@ -2114,8 +2140,10 @@ Hooks.once("init", () => {
 
     // API pública para macros o integración con otros módulos
     window.TallerDeMeixCamaras = {
+        ...(window.TallerDeMeixCamaras || {}),
         openConfig: () => openGmModal(),
         openPrivateModal: () => openPrivateRoomModal(),
+        refreshLayout: () => updateCameraLayoutAndSpotlight(),
         activateCenter: (layout = null) => {
             const patch = { active: true };
             if (layout === "grid" || layout === "spotlight") patch.layout = layout;
