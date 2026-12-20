@@ -57,10 +57,10 @@ body.do-cam-player-peek #ui-left {
     max-height: 100vh !important;
 }
 
-/* Aplicar el ancho personalizado a la columna izquierda de cámaras en Modo Normal (cuando no está minimizada ni horizontal).
+/* Aplicar el ancho personalizado a la columna izquierda/derecha de cámaras en Modo Normal (cuando no está minimizada, horizontal ni oculta por Ventana Externa).
    Forzamos left: 0 y top: 0 porque en Foundry v14 ApplicationV2.#applyPosition asigna un left inline centrado en pantalla. */
-body:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top):not(.tdm-cam-all-floating),
-body.do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top):not(.tdm-cam-all-floating) {
+body:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top):not(.tdm-cam-all-floating),
+body.do-cam-player-peek:not(.tdm-ext-cams-hidden) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top):not(.tdm-cam-all-floating) {
     --av-width: var(--do-normal-av-width, 250px) !important;
     width: var(--do-normal-av-width, 250px) !important;
     min-width: 160px !important;
