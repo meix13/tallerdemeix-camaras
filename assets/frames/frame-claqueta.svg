@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="slateGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222427"/>
+      <stop offset="100%" stop-color="#141618"/>
+    </linearGradient>
+    <linearGradient id="hingeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a3d42"/>
+      <stop offset="50%" stop-color="#1f2124"/>
+      <stop offset="100%" stop-color="#111214"/>
+    </linearGradient>
+    <linearGradient id="screwGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5e7eb"/>
+      <stop offset="55%" stop-color="#9ca3af"/>
+      <stop offset="100%" stop-color="#4b5563"/>
+    </linearGradient>
+    <clipPath id="topArmClip">
+      <rect x="26" y="26" width="748" height="37" rx="4"/>
+    </clipPath>
+    <clipPath id="botArmClip">
+      <rect x="26" y="65" width="748" height="37" rx="4"/>
+    </clipPath>
+  </defs>
+
+  <!-- Cuerpo principal de la claqueta con ventana transparente exacta (62..738 x 104..496) -->
+  <path fill="url(#slateGrad)" fill-rule="evenodd" stroke="#0d0e10" stroke-width="2"
+        d="M36,26 H764 A10,10 0 0 1 774,36 V564 A10,10 0 0 1 764,574 H36 A10,10 0 0 1 26,564 V36 A10,10 0 0 1 36,26 Z
+           M62,104 H738 V496 H62 Z"/>
+
+  <!-- Borde sutil interior de la ventana -->
+  <rect x="62" y="104" width="676" height="392" fill="none" stroke="#36393e" stroke-width="1.5"/>
+
+  <!-- Brazo superior de la claqueta (rayas diagonales hacia la derecha) -->
+  <g clip-path="url(#topArmClip)">
+    <rect x="26" y="26" width="748" height="37" fill="#1b1d20"/>
+    <g fill="#ece9e1">
+      <polygon points="136,26 184,26 218,63 170,63"/>
+      <polygon points="228,26 276,26 310,63 262,63"/>
+      <polygon points="320,26 368,26 402,63 354,63"/>
+      <polygon points="412,26 460,26 494,63 446,63"/>
+      <polygon points="504,26 552,26 586,63 538,63"/>
+      <polygon points="596,26 644,26 678,63 630,63"/>
+      <polygon points="688,26 736,26 770,63 722,63"/>
+    </g>
+    <line x1="26" y1="27" x2="774" y2="27" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+  </g>
+
+  <!-- Línea divisoria entre brazos -->
+  <rect x="26" y="63" width="748" height="2.5" fill="#090a0b"/>
+
+  <!-- Brazo inferior de la claqueta (rayas diagonales en chevron opuesto) -->
+  <g clip-path="url(#botArmClip)">
+    <rect x="26" y="65" width="748" height="37" fill="#181a1d"/>
+    <g fill="#ece9e1">
+      <polygon points="170,65 218,65 184,102 136,102"/>
+      <polygon points="262,65 310,65 276,102 228,102"/>
+      <polygon points="354,65 402,65 368,102 320,102"/>
+      <polygon points="446,65 494,65 460,102 412,102"/>
+      <polygon points="538,65 586,65 552,102 504,102"/>
+      <polygon points="630,65 678,65 644,102 596,102"/>
+      <polygon points="722,65 770,65 736,102 688,102"/>
+    </g>
+    <line x1="26" y1="101.5" x2="774" y2="101.5" stroke="#000000" stroke-opacity="0.7" stroke-width="2"/>
+  </g>
+
+  <!-- Bisagra metálica esquina superior izquierda -->
+  <path d="M32,33 H58 L104,76 V97 A5,5 0 0 1 99,102 H32 A5,5 0 0 1 27,97 V38 A5,5 0 0 1 32,33 Z"
+        fill="url(#hingeGrad)" stroke="#4b5058" stroke-width="1.4"/>
+  <!-- 3 tornillos metálicos -->
+  <g>
+    <circle cx="44" cy="48" r="5.5" fill="url(#screwGrad)" stroke="#111" stroke-width="1"/>
+    <line x1="40.5" y1="45" x2="47.5" y2="51" stroke="#222" stroke-width="1.4"/>
+    <circle cx="44" cy="86" r="6" fill="url(#screwGrad)" stroke="#111" stroke-width="1"/>
+    <line x1="40" y1="88.5" x2="48" y2="83.5" stroke="#222" stroke-width="1.4"/>
+    <circle cx="90" cy="86" r="5.5" fill="url(#screwGrad)" stroke="#111" stroke-width="1"/>
+    <line x1="86.5" y1="82.5" x2="93.5" y2="89.5" stroke="#222" stroke-width="1.4"/>
+  </g>
+
+  <!-- Remaches y marcas laterales sutiles -->
+  <g fill="#2b2e33" stroke="#0b0c0d" stroke-width="1">
+    <circle cx="44" cy="122" r="4"/>
+    <circle cx="756" cy="122" r="4"/>
+    <circle cx="44" cy="476" r="4"/>
+    <circle cx="756" cy="476" r="4"/>
+  </g>
+  <g stroke="#d6d3cb" stroke-width="2.5" stroke-opacity="0.75">
+    <line x1="43" y1="190" x2="57" y2="190"/>
+    <line x1="43" y1="270" x2="57" y2="270"/>
+    <line x1="43" y1="350" x2="57" y2="350"/>
+    <line x1="43" y1="430" x2="57" y2="430"/>
+    <line x1="743" y1="190" x2="757" y2="190"/>
+    <line x1="743" y1="270" x2="757" y2="270"/>
+    <line x1="743" y1="350" x2="757" y2="350"/>
+    <line x1="743" y1="430" x2="757" y2="430"/>
+  </g>
+
+  <!-- Pizarra inferior: línea divisoria y marcas -->
+  <line x1="46" y1="509" x2="754" y2="509" stroke="#d9d5cc" stroke-width="2.4" stroke-opacity="0.82"/>
+  <g stroke="#d9d5cc" stroke-width="2.2" stroke-opacity="0.7">
+    <line x1="216" y1="498" x2="216" y2="509"/>
+    <line x1="400" y1="498" x2="400" y2="509"/>
+    <line x1="602" y1="498" x2="602" y2="509"/>
+  </g>
+
+  <!-- Etiqueta ACTOR: y separador vertical -->
+  <text x="54" y="556" font-family="'Bebas Neue', 'Arial Narrow', Impact, sans-serif" font-size="40" font-weight="700" letter-spacing="2.5" fill="#e8e4dc" opacity="0.92">ACTOR:</text>
+  <line x1="194" y1="511" x2="194" y2="565" stroke="#d9d5cc" stroke-width="2.4" stroke-opacity="0.82"/>
+</svg>

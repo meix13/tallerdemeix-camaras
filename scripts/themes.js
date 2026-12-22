@@ -149,6 +149,22 @@ export const THEME_PRESETS = {
     portraitCorner: "bottom-left",
     portraitShape: "circle",
     portraitPct: 22
+  },
+  claqueta: {
+    id: "claqueta",
+    frameImg: `modules/${CAM_MODULE_ID}/assets/frames/frame-claqueta.${TALLER_FRAME_EXT}`,
+    fontFamily: "Kalam",
+    fontSize: 17,
+    textColor: "#f3f1ea",
+    textAlign: "left",
+    offsetX: 0,
+    offsetY: 0,
+    textShadow: 60,
+    frameShadow: 75,
+    showPortrait: false,
+    portraitCorner: "bottom-left",
+    portraitShape: "circle",
+    portraitPct: 22
   }
 };
 
@@ -641,7 +657,8 @@ Hooks.once("init", () => {
       camara: "TDM_CAM.Themes.Camara",
       credencial: "TDM_CAM.Themes.Credencial",
       danger: "TDM_CAM.Themes.Danger",
-      limpio: "TDM_CAM.Themes.Limpio"
+      limpio: "TDM_CAM.Themes.Limpio",
+      claqueta: "TDM_CAM.Themes.Claqueta"
     },
     default: "polaroid",
     onChange: () => {

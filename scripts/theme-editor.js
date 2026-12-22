@@ -171,7 +171,8 @@ const BUILTIN_FRAME_URLS = {
   camara: `modules/${CAM_MODULE_ID}/assets/frames/frame-camara.${TALLER_FRAME_EXT}`,
   credencial: `modules/${CAM_MODULE_ID}/assets/frames/frame-credencial.${TALLER_FRAME_EXT}`,
   danger: `modules/${CAM_MODULE_ID}/assets/frames/frame-danger.${TALLER_FRAME_EXT}`,
-  limpio: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.${TALLER_FRAME_EXT}`
+  limpio: `modules/${CAM_MODULE_ID}/assets/frames/frame-limpio.${TALLER_FRAME_EXT}`,
+  claqueta: `modules/${CAM_MODULE_ID}/assets/frames/frame-claqueta.${TALLER_FRAME_EXT}`
 };
 
 export function openThemeEditorModal() {
@@ -237,6 +238,7 @@ export function openThemeEditorModal() {
               <option value="credencial" ${worldTheme === "credencial" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Credencial"))}</option>
               <option value="danger" ${worldTheme === "danger" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Danger"))}</option>
               <option value="limpio" ${worldTheme === "limpio" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Limpio"))}</option>
+              <option value="claqueta" ${worldTheme === "claqueta" ? "selected" : ""}>${escapeHtml(t("TDM_CAM.Themes.Claqueta"))}</option>
             </select>
           </div>
           <div>
@@ -791,7 +793,8 @@ export function openThemeEditorModal() {
           camara: "VHS / CCTV",
           credencial: "Credencial",
           danger: "Danger",
-          limpio: "Limpio"
+          limpio: "Limpio",
+          claqueta: "Claqueta"
         };
         modeBadge.textContent = badgeLabels[activeWorldTheme] || activeWorldTheme;
       }

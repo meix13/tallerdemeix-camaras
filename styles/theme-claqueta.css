@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Tema 9: Claqueta de Cine (Pizarra de rodaje + Kalam tiza)
+   Ajustado de forma independiente para barra lateral y Modo Centro.
+   Compatible con frame-claqueta.svg (edición pública) y frame-claqueta.png (Taller).
+   ========================================================================== */
+
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) {
+  background: transparent !important;
+  background-image: none !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.78));
+  transform: none !important;
+  overflow: visible !important;
+}
+
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view:not(.tdm-cam-has-custom)::after,
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::before,
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Encajar el vídeo dentro de la ventana interior de la claqueta (7.7%..92.2% x 17.4%..82.7%) */
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="claqueta"]:not(.do-cam-center-active):not(.tdm-ext-cams-hidden) #camera-views .camera-view.tdm-cam-is-floating:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="claqueta"]:not(.do-cam-center-active) #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="claqueta"].do-cam-player-peek #camera-views:not(.minimized):not(.horizontal):not(.camera-position-bottom):not(.camera-position-top) .camera-view:not(.tdm-cam-has-custom) .video-container,
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .video-container {
+  position: absolute !important;
+  top: 17.2% !important;
+  left: 7.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 85% !important;
+  height: 65.8% !important;
+  overflow: hidden !important;
+  background: #101214 !important;
+  border-radius: 2px !important;
+}
+
+/* Banda inferior pizarra a la derecha de "ACTOR: |" — Barra lateral */
+body[data-tdm-cam-theme="claqueta"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom,
+body[data-tdm-cam-theme="claqueta"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  top: auto !important;
+  left: 26% !important;
+  right: 5% !important;
+  bottom: 4.5% !important;
+  height: 10.5% !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="claqueta"]:not(.do-cam-center-active) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name,
+body[data-tdm-cam-theme="claqueta"].do-cam-player-peek #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: "Kalam", cursive !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.03em !important;
+  color: #f3f1ea !important;
+  text-align: left !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name::before {
+  display: none !important;
+}
+
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name * {
+  color: #f3f1ea !important;
+  opacity: 0.92 !important;
+}
+
+/* Banda inferior pizarra — Modo Conversación al Centro */
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom {
+  position: absolute !important;
+  left: 26% !important;
+  right: 5% !important;
+  bottom: 4.5% !important;
+  height: 10.5% !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  z-index: 12 !important;
+}
+
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view:not(.tdm-cam-has-custom) .player-name {
+  background: transparent !important;
+  border: none !important;
+  font-family: "Kalam", cursive !important;
+  font-size: clamp(16px, 2.5vh, 26px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  color: #f3f1ea !important;
+  text-align: left !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Halo al hablar: foco cálido de plató / estudio */
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.speaking:not(.tdm-cam-has-custom),
+body[data-tdm-cam-theme="claqueta"].do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view.do-is-speaking:not(.tdm-cam-has-custom) {
+  filter: drop-shadow(0 0 14px rgba(248, 250, 252, 0.82)) drop-shadow(0 0 5px rgba(251, 191, 36, 0.65));
+  transform: none !important;
+}

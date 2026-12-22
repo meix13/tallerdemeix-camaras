@@ -364,6 +364,30 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
+.tdm-te-preview-card[data-preview-theme="claqueta"] {
+  background: transparent;
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.78));
+}
+
+.tdm-te-preview-card[data-preview-theme="claqueta"] .tdm-te-preview-video {
+  inset: 17.2% 7.5% 17% 7.5%;
+  border-radius: 2px;
+}
+
+.tdm-te-preview-card[data-preview-theme="claqueta"] .tdm-te-preview-name {
+  left: 26%;
+  right: 5%;
+  bottom: 5.5%;
+  font-family: "Kalam", cursive;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f3f1ea;
+  text-align: left;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
 .tdm-te-preview-video i {
   font-size: 32px;
 }

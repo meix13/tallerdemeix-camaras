@@ -640,7 +640,8 @@ body.do-cam-center-active:not(.do-cam-player-peek) #camera-views .camera-view .b
 body[data-tdm-cam-theme="danger"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls,
 body[data-tdm-cam-theme="camara"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls,
 body[data-tdm-cam-theme="credencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls,
-body[data-tdm-cam-theme="confidencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls {
+body[data-tdm-cam-theme="confidencial"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls,
+body[data-tdm-cam-theme="claqueta"] #camera-views .camera-view:not(.tdm-cam-has-custom) .bottom > .user-controls {
   left: auto !important;
   right: 0 !important;
   transform: none !important;
