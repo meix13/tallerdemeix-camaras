@@ -427,8 +427,12 @@ function enforcePrivateRoomIsolation(conf) {
                         const track = pub?.track || pub?.audioTrack || pub?.videoTrack;
                         if (!track) continue;
 
-                        if (track.mediaStreamTrack && track.mediaStreamTrack.enabled !== allowed) {
-                            track.mediaStreamTrack.enabled = allowed;
+                        const keepTracksForRecorder = Boolean(window.__TDM_GRABADOR_KEEP_NORMAL_ROOM__);
+                        if (track.mediaStreamTrack) {
+                            const targetEnabled = keepTracksForRecorder ? true : allowed;
+                            if (track.mediaStreamTrack.enabled !== targetEnabled) {
+                                track.mediaStreamTrack.enabled = targetEnabled;
+                            }
                         }
 
                         if (typeof track.setVolume === "function") {
